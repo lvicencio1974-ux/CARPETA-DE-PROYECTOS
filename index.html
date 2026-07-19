@@ -172,12 +172,14 @@ h1,h2,h3,.font-orbitron{ font-family:'Orbitron',sans-serif; }
 @keyframes polycore-breathe{ 0%,100%{transform:scale(.92);opacity:.6} 50%{transform:scale(1.1);opacity:1} }
 .polycore-face{ position:relative; width:100%; height:100%; display:flex; align-items:center; justify-content:center; filter:drop-shadow(0 0 10px rgba(0,243,255,.75)); transition:transform .3s ease, filter .3s ease; transform-origin:50% 85%; }
 #polycore-btn:hover .polycore-face,#polycore-btn:focus-visible .polycore-face{ transform:rotate(-3deg) scale(1.05); filter:drop-shadow(0 0 16px rgba(0,243,255,1)) brightness(1.2); }
-.polycore-figure{ width:100%; height:100%; overflow:visible; }
-.polycore-circuits path{ stroke-dasharray:140; stroke-dashoffset:0; animation:polycore-flow 3.5s linear infinite; }
-@keyframes polycore-flow{ from{ stroke-dashoffset:140; } to{ stroke-dashoffset:0; } }
-.polycore-eye-dot{ fill:#eafeff; filter:drop-shadow(0 0 3px #22d3ee) drop-shadow(0 0 6px #22d3ee); transition:transform .15s ease; }
-.polycore-mouth-path{ transform-box:fill-box; transform-origin:center; transition:transform .25s ease; }
-#polycore-btn:hover .polycore-mouth-path,#polycore-btn:focus-visible .polycore-mouth-path{ transform:scaleY(1.9); }
+.polycore-figure{
+  width:100%; height:100%; object-fit:cover; object-position:center 15%;
+  border-radius:14px 14px 30px 30px;
+  -webkit-mask-image:radial-gradient(ellipse 72% 88% at 50% 38%, #000 62%, transparent 100%);
+  mask-image:radial-gradient(ellipse 72% 88% at 50% 38%, #000 62%, transparent 100%);
+  filter:brightness(1.12) saturate(1.15);
+  transition:transform .15s ease;
+}
 .polycore-particle{ position:absolute; width:3px; height:3px; border-radius:50%; background:#00f3ff; box-shadow:0 0 6px #00f3ff; animation:polycore-orbit linear infinite; top:44%; left:50%; }
 @keyframes polycore-orbit{ from{ transform:rotate(0deg) translateX(44px) rotate(0deg);} to{ transform:rotate(360deg) translateX(44px) rotate(-360deg);} }
 .polycore-badge{ position:absolute; top:-4px; left:-4px; background:#22c55e; color:#022c3a; font-size:.55rem; font-weight:700; padding:0 4px; border-radius:6px; box-shadow:0 0 6px #22c55e; z-index:2; }
@@ -294,32 +296,7 @@ h1,h2,h3,.font-orbitron{ font-family:'Orbitron',sans-serif; }
   <div class="polycore-projector"></div>
   <div id="polycore-particles"></div>
   <div class="polycore-face">
-    <svg class="polycore-figure" viewBox="0 0 100 140" aria-hidden="true">
-      <defs>
-        <radialGradient id="pcSkin" cx="50%" cy="28%" r="80%">
-          <stop offset="0%" stop-color="#eafeff" stop-opacity=".95"/>
-          <stop offset="55%" stop-color="#38bdf8" stop-opacity=".5"/>
-          <stop offset="100%" stop-color="#0c4a6e" stop-opacity=".12"/>
-        </radialGradient>
-        <linearGradient id="pcCircuit" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#22d3ee"/>
-          <stop offset="100%" stop-color="#fb923c"/>
-        </linearGradient>
-      </defs>
-      <path d="M20,140 C18,100 22,78 32,68 C24,60 24,44 34,34 C30,20 40,8 50,8 C60,8 70,20 66,34 C76,44 76,60 68,68 C78,78 82,100 80,140 Z" fill="url(#pcSkin)" stroke="#67e8f9" stroke-width="1" stroke-opacity=".6"/>
-      <g class="polycore-circuits" stroke="url(#pcCircuit)" stroke-width="1.1" fill="none" opacity=".85">
-        <path d="M36,60 C40,66 46,66 50,72 C54,78 62,76 66,82"/>
-        <path d="M30,90 C38,88 44,94 50,92 C56,90 62,96 70,94"/>
-        <path d="M40,114 C46,110 54,118 60,114"/>
-        <circle cx="50" cy="72" r="2.2" fill="#22d3ee"/>
-        <circle cx="66" cy="82" r="1.6" fill="#fb923c"/>
-        <circle cx="50" cy="92" r="1.8" fill="#22d3ee"/>
-      </g>
-      <ellipse cx="50" cy="26" rx="15" ry="17" fill="url(#pcSkin)" stroke="#67e8f9" stroke-width="1" stroke-opacity=".7"/>
-      <circle class="polycore-eye-dot" id="eye-l" cx="44" cy="24" r="2.3"/>
-      <circle class="polycore-eye-dot" id="eye-r" cx="56" cy="24" r="2.3"/>
-      <path class="polycore-mouth-path" d="M45,33 Q50,35.5 55,33" fill="none" stroke="#0891b2" stroke-width="1.6" stroke-linecap="round"/>
-    </svg>
+    <img class="polycore-figure" src="assets/polycore.png" alt="PolyCore, guía holográfico de la plataforma">
   </div>
   <span class="polycore-badge">IA</span>
 </button>
@@ -637,7 +614,7 @@ const Polycore = {
     this.transcript = $('#polycore-transcript');
     this.progressFill = $('#polycore-progress-fill');
     this.bubble = $('#polycore-bubble');
-    this.eyeL = $('#eye-l'); this.eyeR = $('#eye-r');
+    this.figure = this.btn.querySelector('.polycore-figure');
     this._buildParticles();
     this._buildTranscript();
     this.btn.addEventListener('click', ()=>this.open());
@@ -660,8 +637,8 @@ const Polycore = {
   _lookAt(mx,my){
     const rect = this.btn.getBoundingClientRect();
     const cx = rect.left+rect.width/2, cy = rect.top+rect.height/2;
-    const dx = clamp((mx-cx)/40,-2,2), dy = clamp((my-cy)/40,-2,2);
-    [this.eyeL,this.eyeR].forEach(eye=>{ eye.style.transform = `translate(${dx}px,${dy}px)`; });
+    const dx = clamp((mx-cx)/60,-4,4), dy = clamp((my-cy)/80,-3,3);
+    this.figure.style.transform = `translate(${dx}px,${dy}px) scale(1.04)`;
   },
   _buildTranscript(){
     const sentences = POLYCORE_SPEECH.split(/(?<=[.])\s+/);
