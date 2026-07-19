@@ -317,7 +317,7 @@ h1,h2,h3,.font-orbitron{ font-family:'Orbitron',sans-serif; }
       <div id="polycore-progress-track"><div id="polycore-progress-fill"></div></div>
     </div>
     <div class="flex items-center justify-end gap-2 px-4 py-3 border-t border-cyan-500/20">
-      <button id="polycore-replay" class="explore-btn" style="--cat:0 243 255;pointer-events:auto" >▶ Volver a escuchar</button>
+      <button id="polycore-replay" class="explore-btn" style="--cat:0 243 255;pointer-events:auto" >▶ Repetir</button>
       <button id="polycore-close-2" class="explore-btn" style="--cat:239 68 68;pointer-events:auto">✖ Cerrar</button>
     </div>
   </div>
@@ -669,51 +669,22 @@ const Polycore = {
     this.btn.focus();
   },
   _stopSpeech(){
-    if('speechSynthesis' in window) window.speechSynthesis.cancel();
-    if(this._fallbackTimer) clearInterval(this._fallbackTimer);
+    if(this._revealTimer) clearInterval(this._revealTimer);
     this.isSpeaking = false;
   },
   speakWelcome(){
     this.speak(POLYCORE_SPEECH, this.words);
-  },
-  _pickVoice(){
-    const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
-    return voices.find(v=>v.lang && v.lang.toLowerCase().startsWith('es')) || voices[0] || null;
   },
   speak(text, wordSpans){
     this._stopSpeech();
     this.isSpeaking = true;
     wordSpans.forEach(w=>w.classList.remove('word-current'));
     document.querySelectorAll('.sentence-active').forEach(s=>s.classList.remove('sentence-active'));
+    this.progressFill.style.width = '0%';
 
-    if(!('speechSynthesis' in window)){
-      this._fallbackSpeak(text, wordSpans);
-      return;
-    }
-    const utter = new SpeechSynthesisUtterance(text);
-    const voice = this._pickVoice();
-    if(voice) utter.voice = voice;
-    utter.lang = (voice && voice.lang) || 'es-ES';
-    utter.pitch = 0.75;
-    utter.rate = 0.95;
-
-    let cumulative = 0;
-    const starts = wordSpans.map(w=>{ const s=cumulative; cumulative += w.textContent.length; return s; });
-
-    utter.onboundary = (ev)=>{
-      if(ev.name && ev.name !== 'word') return;
-      let idx = starts.findIndex((s,i)=> ev.charIndex < (starts[i+1] ?? Infinity) && ev.charIndex >= s);
-      if(idx === -1) idx = 0;
-      this._highlightWord(wordSpans, idx);
-    };
-    utter.onend = ()=>{ this.isSpeaking = false; this.progressFill.style.width = '100%'; };
-    utter.onerror = ()=>{ this.isSpeaking = false; };
-    window.speechSynthesis.speak(utter);
-  },
-  _fallbackSpeak(text, wordSpans){
     let i = 0;
-    this._fallbackTimer = setInterval(()=>{
-      if(i >= wordSpans.length){ clearInterval(this._fallbackTimer); this.isSpeaking=false; return; }
+    this._revealTimer = setInterval(()=>{
+      if(i >= wordSpans.length){ clearInterval(this._revealTimer); this.isSpeaking=false; return; }
       this._highlightWord(wordSpans, i);
       i++;
     }, 220);
@@ -734,13 +705,6 @@ const Polycore = {
     this.bubble.textContent = IDLE_SPEECH;
     this.bubble.classList.add('show');
     setTimeout(()=>this.bubble.classList.remove('show'), 5000);
-    if('speechSynthesis' in window){
-      const utter = new SpeechSynthesisUtterance(IDLE_SPEECH);
-      const voice = this._pickVoice();
-      if(voice) utter.voice = voice;
-      utter.pitch = 0.75; utter.rate = 0.95;
-      window.speechSynthesis.speak(utter);
-    }
   }
 };
 
@@ -795,10 +759,6 @@ function init(){
     $('#final-message').classList.remove('hidden');
     requestAnimationFrame(()=>$('#final-message').classList.add('visible'));
   }, 2500);
-
-  if('speechSynthesis' in window){
-    window.speechSynthesis.onvoiceschanged = ()=>{};
-  }
 }
 
 window.addEventListener('load', init);
