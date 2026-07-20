@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluaciones — Academia Extrusión Cast</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  .quiz-option{ display:flex; align-items:center; gap:.6rem; padding:.7rem .9rem; border-radius:10px; border:1px solid rgba(255,255,255,.12); background:rgba(255,255,255,.03); cursor:pointer; transition:all .2s ease; }
+  .quiz-option:hover{ border-color:rgba(0,243,255,.4); background:rgba(0,243,255,.06); }
+  .quiz-option.selected{ border-color:rgba(0,243,255,.8); background:rgba(0,243,255,.12); }
+  .quiz-option.correct{ border-color:rgba(34,255,159,.8); background:rgba(34,255,159,.12); }
+  .quiz-option.wrong{ border-color:rgba(255,59,92,.8); background:rgba(255,59,92,.12); }
+  .qnum{ width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Orbitron',sans-serif; font-size:.65rem; font-weight:800; background:rgba(0,243,255,.12); border:1px solid rgba(0,243,255,.4); color:#7fe8ff; flex-shrink:0; }
+  .score-ring{ width:150px; height:150px; }
+</style>
+</head>
+<body>
+<div id="bg-grid-glow"></div><div id="bg-particles"></div><div id="bg-scanline"></div>
+
+<nav id="site-nav">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+    <a href="index.html" class="flex items-center gap-2">
+      <i data-lucide="atom" class="w-6 h-6 text-cyan-300" style="filter:drop-shadow(0 0 6px #00f3ff)"></i>
+      <span class="nav-logo text-white text-sm sm:text-base">EXTRUSIÓN <span class="text-cyan-300">CAST</span></span>
+    </a>
+    <div class="hidden lg:flex items-center gap-6">
+      <a href="index.html" class="nav-link">Inicio</a>
+      <a href="modulos.html" class="nav-link">Módulos</a>
+      <a href="simulador.html" class="nav-link">Simulador</a>
+      <a href="diagnostico.html" class="nav-link">Diagnóstico</a>
+      <a href="evaluaciones.html" class="nav-link active">Evaluaciones</a>
+      <a href="biblioteca.html" class="nav-link">Biblioteca</a>
+      <a href="dashboard.html" class="nav-link">Panel del Alumno</a>
+      <a href="certificado.html" class="nav-link">Certificación</a>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="dashboard.html" class="hidden sm:flex items-center gap-2 chip"><i data-lucide="zap" class="w-3.5 h-3.5 text-cyan-300"></i><span data-xp-value>0</span> XP</a>
+      <button id="nav-toggle" class="lg:hidden text-cyan-200" aria-label="Abrir menú"><i data-lucide="menu" class="w-6 h-6"></i></button>
+    </div>
+  </div>
+  <div id="mobile-menu" class="lg:hidden px-4 pb-3 flex flex-col gap-3 border-t border-cyan-500/10">
+    <a href="index.html" class="nav-link">Inicio</a>
+    <a href="modulos.html" class="nav-link">Módulos</a>
+    <a href="simulador.html" class="nav-link">Simulador</a>
+    <a href="diagnostico.html" class="nav-link">Diagnóstico de Problemas</a>
+    <a href="evaluaciones.html" class="nav-link">Evaluaciones</a>
+    <a href="biblioteca.html" class="nav-link">Biblioteca Técnica</a>
+    <a href="dashboard.html" class="nav-link">Panel del Alumno</a>
+    <a href="certificado.html" class="nav-link">Certificación</a>
+  </div>
+</nav>
+
+<header class="max-w-5xl mx-auto px-4 sm:px-6 pt-10 pb-4">
+  <div class="section-kicker mb-2">Sistema de Evaluación</div>
+  <h1 class="section-title text-3xl sm:text-4xl text-white mb-3 holo-text">Evaluaciones por Módulo</h1>
+  <p class="text-slate-400 max-w-2xl text-sm">Preguntas de opción múltiple y verdadero/falso extraídas del contenido de cada módulo. Aprueba con 70% o más para desbloquear el módulo como completado y sumar XP.</p>
+</header>
+
+<main class="max-w-5xl mx-auto px-4 sm:px-6 pb-20">
+  <div id="quiz-list" class="grid sm:grid-cols-2 gap-4 mb-10"></div>
+  <div id="quiz-runner" class="hidden"></div>
+</main>
+
+<footer class="border-t border-cyan-500/10 py-8 text-center text-xs text-slate-500">
+  © 2026 Academia Extrusión Cast — Banco de preguntas desarrollado a partir del manual del curso.
+</footer>
+
+<script src="assets/course-data.js"></script>
+<script src="assets/site.js"></script>
+<script>
+(function(){
+  const $=(s,c=document)=>c.querySelector(s);
+  const create=(t,c)=>{const e=document.createElement(t); if(c) e.className=c; return e;};
+  const state = window.App.state;
+
+  function buildList(){
+    const wrap = $('#quiz-list');
+    wrap.innerHTML = '';
+    window.COURSE.MODULES.forEach(m=>{
+      const quiz = window.COURSE.QUIZZES[m.id];
+      if(!quiz) return;
+      const prev = state.quizScores[m.id];
+      const card = create('div','glass glass-hover tile fade-up in');
+      card.innerHTML = `
+        <div class="flex items-center justify-between mb-2">
+          <span class="cat-badge" style="background:rgb(${m.color} / .15); color:rgb(${m.color}); border:1px solid rgb(${m.color} / .4)">${m.code}</span>
+          ${prev ? `<span class="chip" style="border-color:${prev.pct>=70?'rgba(34,255,159,.5)':'rgba(255,204,51,.5)'}">${prev.pct}% último intento</span>` : '<span class="chip">Sin rendir</span>'}
+        </div>
+        <h3 class="text-white font-bold text-sm mb-1">${m.title}</h3>
+        <p class="text-slate-400 text-xs mb-3">${quiz.length} preguntas · Aprobación 70%</p>
+        <button class="btn btn-outline btn-sm" data-start="${m.id}"><i data-lucide="play" class="w-3.5 h-3.5"></i> ${prev?'Reintentar':'Comenzar'}</button>
+      `;
+      wrap.appendChild(card);
+    });
+    wrap.querySelectorAll('[data-start]').forEach(b=> b.addEventListener('click', ()=> startQuiz(parseInt(b.dataset.start,10))));
+  }
+
+  let current = { moduleId:null, qIndex:0, answers:[], questions:[] };
+
+  function startQuiz(moduleId){
+    const mod = window.COURSE.MODULES.find(m=>m.id===moduleId);
+    const questions = window.COURSE.QUIZZES[moduleId];
+    if(!questions){ window.App.showToast('Este módulo aún no tiene evaluación.', 'info'); return; }
+    current = { moduleId, qIndex:0, answers:new Array(questions.length).fill(null), questions, mod };
+    $('#quiz-list').classList.add('hidden');
+    $('#quiz-runner').classList.remove('hidden');
+    renderQuestion();
+  }
+
+  function renderQuestion(){
+    const { questions, qIndex, mod } = current;
+    const q = questions[qIndex];
+    const options = q.type==='tf' ? ['Verdadero','Falso'] : q.options;
+    const selected = current.answers[qIndex];
+
+    const runner = $('#quiz-runner');
+    runner.innerHTML = `
+      <div class="glass p-6 sm:p-8 fade-up in">
+        <div class="flex items-center justify-between mb-4">
+          <span class="chip">${mod.code} — ${mod.title}</span>
+          <span class="text-xs text-slate-400">Pregunta ${qIndex+1} de ${questions.length}</span>
+        </div>
+        <div class="pbar mb-6"><div class="pbar-fill" style="width:${(qIndex/questions.length)*100}%"></div></div>
+
+        <h2 class="text-white font-bold text-lg mb-5">${q.q}</h2>
+        <div class="space-y-2.5" id="options-wrap">
+          ${options.map((opt,i)=>{
+            const val = q.type==='tf' ? (i===0) : i;
+            const isSel = selected===val || (q.type==='tf' && selected===val);
+            return `<div class="quiz-option ${isSel?'selected':''}" data-val="${val}">
+              <span class="qnum">${String.fromCharCode(65+i)}</span>
+              <span class="text-slate-200 text-sm">${opt}</span>
+            </div>`;
+          }).join('')}
+        </div>
+
+        <div class="flex items-center justify-between mt-7">
+          <button id="q-prev" class="btn btn-outline btn-sm" ${qIndex===0?'disabled style="opacity:.35;pointer-events:none;"':''}><i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Anterior</button>
+          <button id="q-quit" class="text-xs text-slate-500 hover:text-red-300">Salir de la evaluación</button>
+          <button id="q-next" class="btn btn-primary btn-sm">${qIndex===questions.length-1?'Finalizar':'Siguiente'} <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></button>
+        </div>
+      </div>`;
+
+    runner.querySelectorAll('.quiz-option').forEach(opt=>{
+      opt.addEventListener('click', ()=>{
+        const raw = opt.dataset.val;
+        current.answers[qIndex] = (raw==='true') ? true : (raw==='false') ? false : parseInt(raw,10);
+        runner.querySelectorAll('.quiz-option').forEach(o=>o.classList.remove('selected'));
+        opt.classList.add('selected');
+      });
+    });
+    $('#q-prev', runner).addEventListener('click', ()=>{ if(qIndex>0){ current.qIndex--; renderQuestion(); } });
+    $('#q-next', runner).addEventListener('click', ()=>{
+      if(current.answers[qIndex]===null){ window.App.showToast('Selecciona una respuesta para continuar.', 'alert-circle'); return; }
+      if(qIndex < questions.length-1){ current.qIndex++; renderQuestion(); }
+      else finishQuiz();
+    });
+    $('#q-quit', runner).addEventListener('click', ()=>{
+      $('#quiz-runner').classList.add('hidden'); $('#quiz-runner').innerHTML='';
+      $('#quiz-list').classList.remove('hidden');
+    });
+    if(window.lucide) lucide.createIcons();
+  }
+
+  function finishQuiz(){
+    const { questions, answers, mod } = current;
+    let score = 0;
+    questions.forEach((q,i)=>{ if(answers[i]===q.answer) score++; });
+    const pct = Math.round(score/questions.length*100);
+    window.App.recordQuizScore(mod.id, score, questions.length);
+
+    const passed = pct>=70;
+    const runner = $('#quiz-runner');
+    runner.innerHTML = `
+      <div class="glass p-6 sm:p-8 text-center fade-up in">
+        <div class="mx-auto mb-4 w-20 h-20 rounded-full flex items-center justify-center" style="background:${passed?'rgba(34,255,159,.12)':'rgba(255,59,92,.12)'}; border:2px solid ${passed?'rgba(34,255,159,.6)':'rgba(255,59,92,.6)'}">
+          <i data-lucide="${passed?'trophy':'refresh-ccw'}" class="w-9 h-9" style="color:${passed?'#22ff9f':'#ff3b5c'}"></i>
+        </div>
+        <h2 class="section-title text-2xl text-white mb-1">${passed?'¡Aprobado!':'Sigue practicando'}</h2>
+        <p class="text-slate-400 text-sm mb-5">${mod.code} — ${mod.title}</p>
+        <div class="text-4xl font-orbitron font-black mb-1" style="color:${passed?'#22ff9f':'#ff3b5c'}">${pct}%</div>
+        <p class="text-slate-500 text-xs mb-6">${score} de ${questions.length} respuestas correctas · Mínimo de aprobación 70%</p>
+
+        <div class="space-y-2 text-left mb-6" id="review-wrap"></div>
+
+        <div class="flex flex-wrap gap-3 justify-center">
+          <button id="q-retry" class="btn btn-outline"><i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reintentar</button>
+          <a href="modulo.html?id=${mod.id}" class="btn btn-outline"><i data-lucide="book-open" class="w-4 h-4"></i> Repasar módulo</a>
+          <a href="dashboard.html" class="btn btn-primary"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Ver mi panel</a>
+        </div>
+      </div>`;
+
+    const reviewWrap = $('#review-wrap');
+    questions.forEach((q,i)=>{
+      const ok = answers[i]===q.answer;
+      const row = create('div','flex items-start gap-2 text-xs p-2 rounded-lg');
+      row.style.background = ok ? 'rgba(34,255,159,.06)' : 'rgba(255,59,92,.06)';
+      row.innerHTML = `<i data-lucide="${ok?'check':'x'}" class="w-4 h-4 flex-shrink-0 mt-0.5" style="color:${ok?'#22ff9f':'#ff3b5c'}"></i><span class="text-slate-300">${q.q}</span>`;
+      reviewWrap.appendChild(row);
+    });
+
+    $('#q-retry').addEventListener('click', ()=> startQuiz(mod.id));
+    if(window.lucide) lucide.createIcons();
+    runner.scrollIntoView({behavior:'smooth'});
+  }
+
+  buildList();
+  const params = new URLSearchParams(location.search);
+  const preselect = params.get('modulo');
+  if(preselect !== null && window.COURSE.QUIZZES[preselect]) startQuiz(parseInt(preselect,10));
+
+  if(window.lucide) lucide.createIcons();
+})();
+</script>
+</body>
+</html>

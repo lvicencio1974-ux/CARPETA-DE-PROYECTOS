@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contacto — Academia Extrusión Cast</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div id="bg-grid-glow"></div><div id="bg-particles"></div><div id="bg-scanline"></div>
+
+<nav id="site-nav">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+    <a href="index.html" class="flex items-center gap-2">
+      <i data-lucide="atom" class="w-6 h-6 text-cyan-300" style="filter:drop-shadow(0 0 6px #00f3ff)"></i>
+      <span class="nav-logo text-white text-sm sm:text-base">EXTRUSIÓN <span class="text-cyan-300">CAST</span></span>
+    </a>
+    <div class="hidden lg:flex items-center gap-6">
+      <a href="index.html" class="nav-link">Inicio</a>
+      <a href="modulos.html" class="nav-link">Módulos</a>
+      <a href="simulador.html" class="nav-link">Simulador</a>
+      <a href="diagnostico.html" class="nav-link">Diagnóstico</a>
+      <a href="evaluaciones.html" class="nav-link">Evaluaciones</a>
+      <a href="biblioteca.html" class="nav-link">Biblioteca</a>
+      <a href="dashboard.html" class="nav-link">Panel del Alumno</a>
+      <a href="certificado.html" class="nav-link">Certificación</a>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="dashboard.html" class="hidden sm:flex items-center gap-2 chip"><i data-lucide="zap" class="w-3.5 h-3.5 text-cyan-300"></i><span data-xp-value>0</span> XP</a>
+      <button id="nav-toggle" class="lg:hidden text-cyan-200" aria-label="Abrir menú"><i data-lucide="menu" class="w-6 h-6"></i></button>
+    </div>
+  </div>
+  <div id="mobile-menu" class="lg:hidden px-4 pb-3 flex flex-col gap-3 border-t border-cyan-500/10">
+    <a href="index.html" class="nav-link">Inicio</a>
+    <a href="modulos.html" class="nav-link">Módulos</a>
+    <a href="simulador.html" class="nav-link">Simulador</a>
+    <a href="diagnostico.html" class="nav-link">Diagnóstico de Problemas</a>
+    <a href="evaluaciones.html" class="nav-link">Evaluaciones</a>
+    <a href="biblioteca.html" class="nav-link">Biblioteca Técnica</a>
+    <a href="dashboard.html" class="nav-link">Panel del Alumno</a>
+    <a href="certificado.html" class="nav-link">Certificación</a>
+  </div>
+</nav>
+
+<main class="max-w-3xl mx-auto px-4 sm:px-6 py-14">
+  <div class="section-kicker mb-2">Hablemos</div>
+  <h1 class="section-title text-3xl sm:text-4xl text-white mb-4 holo-text">Contacto</h1>
+  <p class="text-slate-400 mb-8 max-w-xl">¿Dudas sobre el curso, tu certificación o quieres proponer contenido nuevo para la Academia? Escríbenos.</p>
+
+  <div class="grid sm:grid-cols-2 gap-5 mb-10">
+    <div class="glass p-5 flex items-start gap-3">
+      <div class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0" style="background:rgba(0,243,255,.1); border:1px solid rgba(0,243,255,.35)"><i data-lucide="user" class="w-5 h-5 text-cyan-300"></i></div>
+      <div><div class="text-white font-bold text-sm">Instructor</div><div class="text-slate-400 text-xs">Luis Vicencio — Especialista en Extrusión de Polímeros, +30 años de experiencia.</div></div>
+    </div>
+    <div class="glass p-5 flex items-start gap-3">
+      <div class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0" style="background:rgba(34,255,159,.1); border:1px solid rgba(34,255,159,.35)"><i data-lucide="bot" class="w-5 h-5 text-green-300"></i></div>
+      <div><div class="text-white font-bold text-sm">Soporte inmediato</div><div class="text-slate-400 text-xs">Usa el asistente EXTRUSION AI (botón inferior derecho) para preguntas técnicas 24/7.</div></div>
+    </div>
+  </div>
+
+  <form class="glass p-6 space-y-4" id="contact-form">
+    <div>
+      <label class="text-xs text-slate-400 mb-1 block">Nombre</label>
+      <input type="text" required class="w-full bg-slate-900/60 border border-cyan-500/25 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400" placeholder="Tu nombre">
+    </div>
+    <div>
+      <label class="text-xs text-slate-400 mb-1 block">Correo</label>
+      <input type="email" required class="w-full bg-slate-900/60 border border-cyan-500/25 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400" placeholder="tu@correo.com">
+    </div>
+    <div>
+      <label class="text-xs text-slate-400 mb-1 block">Mensaje</label>
+      <textarea required rows="4" class="w-full bg-slate-900/60 border border-cyan-500/25 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400" placeholder="¿En qué te podemos ayudar?"></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary"><i data-lucide="send" class="w-4 h-4"></i> Enviar mensaje</button>
+    <p class="text-[0.65rem] text-slate-500">Este formulario es una maqueta de interfaz: no hay backend conectado en esta versión de la plataforma.</p>
+  </form>
+</main>
+
+<footer class="border-t border-cyan-500/10 py-8 text-center text-xs text-slate-500">
+  © 2026 Academia Extrusión Cast — Contenido desarrollado por Luis Vicencio.
+</footer>
+
+<script src="assets/course-data.js"></script>
+<script src="assets/site.js"></script>
+<script>
+document.getElementById('contact-form').addEventListener('submit', function(e){
+  e.preventDefault();
+  window.App.showToast('Mensaje simulado enviado — conecta un backend para producción.', 'mail-check');
+  this.reset();
+});
+</script>
+</body>
+</html>

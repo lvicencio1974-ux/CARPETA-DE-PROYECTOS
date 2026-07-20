@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel del Alumno — Academia Extrusión Cast</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  .avatar-ring{ width:84px; height:84px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at 35% 30%,#1a2b4a,#040810 70%); border:2px solid rgba(0,243,255,.5); box-shadow:0 0 24px rgba(0,200,255,.4); }
+  .badge-tile{ padding:.9rem; border-radius:12px; text-align:center; }
+  .badge-tile.locked{ opacity:.35; filter:grayscale(1); }
+  .rank-row{ display:flex; align-items:center; gap:.7rem; padding:.55rem .8rem; border-radius:10px; }
+  .rank-row.me{ background:rgba(0,243,255,.1); border:1px solid rgba(0,243,255,.4); }
+  .rank-pos{ font-family:'Orbitron',sans-serif; font-weight:800; width:24px; text-align:center; color:#7fe8ff; }
+</style>
+</head>
+<body>
+<div id="bg-grid-glow"></div><div id="bg-particles"></div><div id="bg-scanline"></div>
+
+<nav id="site-nav">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+    <a href="index.html" class="flex items-center gap-2">
+      <i data-lucide="atom" class="w-6 h-6 text-cyan-300" style="filter:drop-shadow(0 0 6px #00f3ff)"></i>
+      <span class="nav-logo text-white text-sm sm:text-base">EXTRUSIÓN <span class="text-cyan-300">CAST</span></span>
+    </a>
+    <div class="hidden lg:flex items-center gap-6">
+      <a href="index.html" class="nav-link">Inicio</a>
+      <a href="modulos.html" class="nav-link">Módulos</a>
+      <a href="simulador.html" class="nav-link">Simulador</a>
+      <a href="diagnostico.html" class="nav-link">Diagnóstico</a>
+      <a href="evaluaciones.html" class="nav-link">Evaluaciones</a>
+      <a href="biblioteca.html" class="nav-link">Biblioteca</a>
+      <a href="dashboard.html" class="nav-link active">Panel del Alumno</a>
+      <a href="certificado.html" class="nav-link">Certificación</a>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="dashboard.html" class="hidden sm:flex items-center gap-2 chip"><i data-lucide="zap" class="w-3.5 h-3.5 text-cyan-300"></i><span data-xp-value>0</span> XP</a>
+      <button id="nav-toggle" class="lg:hidden text-cyan-200" aria-label="Abrir menú"><i data-lucide="menu" class="w-6 h-6"></i></button>
+    </div>
+  </div>
+  <div id="mobile-menu" class="lg:hidden px-4 pb-3 flex flex-col gap-3 border-t border-cyan-500/10">
+    <a href="index.html" class="nav-link">Inicio</a>
+    <a href="modulos.html" class="nav-link">Módulos</a>
+    <a href="simulador.html" class="nav-link">Simulador</a>
+    <a href="diagnostico.html" class="nav-link">Diagnóstico de Problemas</a>
+    <a href="evaluaciones.html" class="nav-link">Evaluaciones</a>
+    <a href="biblioteca.html" class="nav-link">Biblioteca Técnica</a>
+    <a href="dashboard.html" class="nav-link">Panel del Alumno</a>
+    <a href="certificado.html" class="nav-link">Certificación</a>
+  </div>
+</nav>
+
+<header class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-4">
+  <div class="section-kicker mb-2">Tu progreso</div>
+  <h1 class="section-title text-3xl sm:text-4xl text-white mb-2 holo-text">Panel del Alumno</h1>
+  <p class="text-slate-400 text-sm max-w-2xl">Todo tu progreso se guarda localmente en este navegador — XP, insignias, evaluaciones y módulos completados.</p>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 pb-20 space-y-6">
+
+  <!-- PROFILE -->
+  <section class="glass p-6 fade-up in flex flex-col sm:flex-row items-center gap-6">
+    <div class="avatar-ring flex-shrink-0"><i data-lucide="user" class="w-9 h-9 text-cyan-300"></i></div>
+    <div class="flex-1 w-full text-center sm:text-left">
+      <div class="flex items-center gap-2 justify-center sm:justify-start mb-1">
+        <input id="name-input" type="text" class="bg-transparent text-white font-bold text-lg border-b border-transparent hover:border-cyan-500/40 focus:border-cyan-400 focus:outline-none text-center sm:text-left" value="Alumno Invitado">
+        <i data-lucide="pencil" class="w-3.5 h-3.5 text-slate-500"></i>
+      </div>
+      <div class="flex items-center gap-2 justify-center sm:justify-start text-sm">
+        <span id="level-emoji" class="text-lg"></span>
+        <span class="text-cyan-300 font-semibold" data-level-name></span>
+      </div>
+      <div class="pbar mt-2 max-w-sm mx-auto sm:mx-0"><div class="pbar-fill" data-level-pct></div></div>
+    </div>
+    <div class="grid grid-cols-3 gap-4 text-center flex-shrink-0">
+      <div><div class="stat-value text-xl font-orbitron font-black text-white" data-xp-value>0</div><div class="text-[0.6rem] uppercase text-slate-500">XP Total</div></div>
+      <div><div class="stat-value text-xl font-orbitron font-black text-white" data-streak-value>0</div><div class="text-[0.6rem] uppercase text-slate-500">Racha (días)</div></div>
+      <div><div class="stat-value text-xl font-orbitron font-black text-white" data-badge-count>0</div><div class="text-[0.6rem] uppercase text-slate-500">Insignias</div></div>
+    </div>
+  </section>
+
+  <!-- KPIs -->
+  <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="glass p-4 text-center fade-up in"><i data-lucide="book-open-check" class="w-5 h-5 mx-auto mb-1 text-cyan-300"></i><div class="text-xl font-orbitron font-black text-white" data-completed-count>0</div><div class="text-[0.6rem] uppercase text-slate-500">Módulos aprobados</div></div>
+    <div class="glass p-4 text-center fade-up in"><i data-lucide="hourglass" class="w-5 h-5 mx-auto mb-1 text-cyan-300"></i><div class="text-xl font-orbitron font-black text-white" id="kpi-hours">0h</div><div class="text-[0.6rem] uppercase text-slate-500">Horas estudiadas</div></div>
+    <div class="glass p-4 text-center fade-up in"><i data-lucide="percent" class="w-5 h-5 mx-auto mb-1 text-cyan-300"></i><div class="text-xl font-orbitron font-black text-white" id="kpi-avg">0%</div><div class="text-[0.6rem] uppercase text-slate-500">Promedio evaluaciones</div></div>
+    <div class="glass p-4 text-center fade-up in"><i data-lucide="stethoscope" class="w-5 h-5 mx-auto mb-1 text-cyan-300"></i><div class="text-xl font-orbitron font-black text-white" id="kpi-diag">0</div><div class="text-[0.6rem] uppercase text-slate-500">Diagnósticos realizados</div></div>
+  </section>
+
+  <div class="grid lg:grid-cols-3 gap-6">
+    <!-- PROGRESS BY MODULE -->
+    <section class="glass p-6 lg:col-span-2 fade-up in">
+      <h2 class="text-white font-bold text-sm mb-4 flex items-center gap-2"><i data-lucide="layers" class="w-4 h-4 text-cyan-300"></i> Progreso por módulo</h2>
+      <div class="space-y-3" id="module-progress"></div>
+    </section>
+
+    <!-- BADGES -->
+    <section class="glass p-6 fade-up in">
+      <h2 class="text-white font-bold text-sm mb-4 flex items-center gap-2"><i data-lucide="award" class="w-4 h-4 text-cyan-300"></i> Insignias</h2>
+      <div class="grid grid-cols-3 gap-3" id="badges-grid"></div>
+    </section>
+  </div>
+
+  <div class="grid lg:grid-cols-2 gap-6">
+    <!-- RECENT RESULTS -->
+    <section class="glass p-6 fade-up in">
+      <h2 class="text-white font-bold text-sm mb-4 flex items-center gap-2"><i data-lucide="history" class="w-4 h-4 text-cyan-300"></i> Últimos resultados</h2>
+      <div class="space-y-2" id="recent-results"></div>
+    </section>
+
+    <!-- RANKING -->
+    <section class="glass p-6 fade-up in">
+      <h2 class="text-white font-bold text-sm mb-4 flex items-center gap-2"><i data-lucide="trophy" class="w-4 h-4 text-cyan-300"></i> Ranking de la Planta</h2>
+      <div class="space-y-1.5" id="ranking-list"></div>
+    </section>
+  </div>
+
+  <!-- RECOMMENDATIONS -->
+  <section class="glass p-6 fade-up in" id="recommend-wrap"></section>
+</main>
+
+<footer class="border-t border-cyan-500/10 py-8 text-center text-xs text-slate-500">
+  © 2026 Academia Extrusión Cast — Tu progreso se almacena localmente en este navegador (sin backend).
+</footer>
+
+<script src="assets/course-data.js"></script>
+<script src="assets/site.js"></script>
+<script>
+(function(){
+  const $=(s,c=document)=>c.querySelector(s);
+  const create=(t,c)=>{const e=document.createElement(t); if(c) e.className=c; return e;};
+  const state = window.App.state;
+
+  // name
+  const nameInput = $('#name-input');
+  nameInput.value = state.name || 'Alumno Invitado';
+  nameInput.addEventListener('change', ()=>{ state.name = nameInput.value || 'Alumno Invitado'; localStorage.setItem('ecast_academy_v1', JSON.stringify(state)); });
+
+  const lvl = window.App.levelInfo(state.xp);
+  $('#level-emoji').textContent = lvl.current.emoji;
+
+  $('#kpi-hours').textContent = ((state.studyMinutes||0)/60).toFixed(1)+'h';
+  const scores = Object.values(state.quizScores);
+  const avg = scores.length ? Math.round(scores.reduce((a,s)=>a+s.pct,0)/scores.length) : 0;
+  $('#kpi-avg').textContent = avg+'%';
+  $('#kpi-diag').textContent = state.diagUses||0;
+
+  // Module progress
+  const modWrap = $('#module-progress');
+  window.COURSE.MODULES.forEach(m=>{
+    const done = !!state.completedModules[m.id];
+    const score = state.quizScores[m.id];
+    const row = create('a','block');
+    row.href = `modulo.html?id=${m.id}`;
+    row.innerHTML = `
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-xs text-slate-300 flex items-center gap-1.5">
+          <i data-lucide="${done?'check-circle-2':'circle'}" class="w-3.5 h-3.5" style="color:${done?'#22ff9f':'#475569'}"></i>
+          ${m.code} — ${m.title}
+        </span>
+        <span class="text-[0.62rem] text-slate-500">${score?score.pct+'%':'—'}</span>
+      </div>
+      <div class="pbar"><div class="pbar-fill" style="width:${done?100:(score?score.pct:0)}%; background:${done?'linear-gradient(90deg,#0d9c62,#22ff9f)':'linear-gradient(90deg,#0066ff,#00f3ff)'}"></div></div>
+    `;
+    modWrap.appendChild(row);
+  });
+
+  // Badges
+  const badgesGrid = $('#badges-grid');
+  Object.entries(window.App.BADGES).forEach(([id,b])=>{
+    const unlocked = state.badges.includes(id);
+    const tile = create('div', `glass badge-tile ${unlocked?'':'locked'}`);
+    tile.innerHTML = `<i data-lucide="${b.icon}" class="w-6 h-6 mx-auto mb-1 text-yellow-300"></i><div class="text-[0.6rem] text-white font-semibold leading-tight">${b.label}</div>`;
+    tile.title = b.desc;
+    badgesGrid.appendChild(tile);
+  });
+
+  // Recent results
+  const recentWrap = $('#recent-results');
+  const entries = Object.entries(state.quizScores).sort((a,b)=> new Date(b[1].date)-new Date(a[1].date)).slice(0,6);
+  if(entries.length===0){
+    recentWrap.innerHTML = '<p class="text-slate-500 text-sm">Aún no has rendido evaluaciones. <a href="evaluaciones.html" class="text-cyan-300 underline">Comenzar ahora</a></p>';
+  } else {
+    entries.forEach(([modId,s])=>{
+      const m = window.COURSE.MODULES.find(x=>x.id==modId);
+      const row = create('div','flex items-center justify-between text-sm');
+      row.innerHTML = `<span class="text-slate-300">${m?m.code:''} — ${m?m.title:''}</span><span class="font-orbitron font-bold" style="color:${s.pct>=70?'#22ff9f':'#ff8fa6'}">${s.pct}%</span>`;
+      recentWrap.appendChild(row);
+    });
+  }
+
+  // Ranking (simulated plant leaderboard)
+  const PEERS = [
+    {name:'C. Fuentes', xp: 1240}, {name:'M. Herrera', xp: 980}, {name:'J. Contreras', xp: 760},
+    {name:'P. Salinas', xp: 540}, {name:'R. Muñoz', xp: 320}
+  ];
+  const all = PEERS.concat([{name: (state.name||'Tú')+' (Tú)', xp: state.xp, me:true}]).sort((a,b)=>b.xp-a.xp);
+  const rankWrap = $('#ranking-list');
+  all.forEach((p,i)=>{
+    const row = create('div', `rank-row ${p.me?'me':''}`);
+    row.innerHTML = `<span class="rank-pos">${i+1}</span><span class="flex-1 text-sm ${p.me?'text-cyan-200 font-bold':'text-slate-300'}">${p.name}</span><span class="text-xs font-orbitron text-cyan-300">${p.xp} XP</span>`;
+    rankWrap.appendChild(row);
+  });
+
+  // Recommendations
+  const recWrap = $('#recommend-wrap');
+  const incomplete = window.COURSE.MODULES.find(m=> !state.completedModules[m.id]);
+  const weakest = Object.entries(state.quizScores).sort((a,b)=>a[1].pct-b[1].pct)[0];
+  let recHTML = `<h2 class="text-white font-bold text-sm mb-3 flex items-center gap-2"><i data-lucide="sparkles" class="w-4 h-4 text-cyan-300"></i> Recomendaciones de EXTRUSION AI</h2><div class="grid sm:grid-cols-2 gap-3">`;
+  if(incomplete){
+    recHTML += `<a href="modulo.html?id=${incomplete.id}" class="glass glass-hover p-4 block"><div class="text-xs text-cyan-300 mb-1">Continúa tu ruta</div><div class="text-white font-semibold text-sm">${incomplete.code} — ${incomplete.title}</div></a>`;
+  }
+  if(weakest && weakest[1].pct < 70){
+    const wm = window.COURSE.MODULES.find(m=>m.id==weakest[0]);
+    recHTML += `<a href="evaluaciones.html?modulo=${weakest[0]}" class="glass glass-hover p-4 block"><div class="text-xs text-orange-300 mb-1">Refuerza este módulo</div><div class="text-white font-semibold text-sm">${wm.code} — ${wm.title} (${weakest[1].pct}%)</div></a>`;
+  }
+  recHTML += `<a href="diagnostico.html" class="glass glass-hover p-4 block"><div class="text-xs text-red-300 mb-1">Practica diagnóstico</div><div class="text-white font-semibold text-sm">Centro de Diagnóstico</div></a>`;
+  recHTML += `<a href="simulador.html" class="glass glass-hover p-4 block"><div class="text-xs text-green-300 mb-1">Practica en el simulador</div><div class="text-white font-semibold text-sm">Simulador de Proceso</div></a>`;
+  recHTML += `</div>`;
+  recWrap.innerHTML = recHTML;
+
+  if(window.lucide) lucide.createIcons();
+})();
+</script>
+</body>
+</html>

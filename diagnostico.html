@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Centro de Diagnóstico — Academia Extrusión Cast</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  .symptom-btn{ position:relative; padding:1rem .8rem; border-radius:14px; text-align:center; cursor:pointer; }
+  .symptom-btn.active{ border-color:rgba(255,59,92,.8) !important; background:rgba(255,59,92,.12) !important; box-shadow:0 0 22px rgba(255,59,92,.35); }
+  .priority-badge{ font-size:.6rem; font-weight:800; padding:2px 10px; border-radius:999px; text-transform:uppercase; letter-spacing:.05em; }
+  .flow-step{ display:flex; align-items:flex-start; gap:.6rem; padding:.6rem 0; border-left:2px solid rgba(0,243,255,.3); padding-left:1rem; margin-left:.4rem; position:relative; }
+  .flow-step::before{ content:''; position:absolute; left:-7px; top:.85rem; width:12px; height:12px; border-radius:50%; background:#00131a; border:2px solid #00f3ff; box-shadow:0 0 8px #00f3ff; }
+  .flow-step:last-child{ border-left-color:transparent; }
+</style>
+</head>
+<body>
+<div id="bg-grid-glow"></div><div id="bg-particles"></div><div id="bg-scanline"></div>
+
+<nav id="site-nav">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+    <a href="index.html" class="flex items-center gap-2">
+      <i data-lucide="atom" class="w-6 h-6 text-cyan-300" style="filter:drop-shadow(0 0 6px #00f3ff)"></i>
+      <span class="nav-logo text-white text-sm sm:text-base">EXTRUSIÓN <span class="text-cyan-300">CAST</span></span>
+    </a>
+    <div class="hidden lg:flex items-center gap-6">
+      <a href="index.html" class="nav-link">Inicio</a>
+      <a href="modulos.html" class="nav-link">Módulos</a>
+      <a href="simulador.html" class="nav-link">Simulador</a>
+      <a href="diagnostico.html" class="nav-link active">Diagnóstico</a>
+      <a href="evaluaciones.html" class="nav-link">Evaluaciones</a>
+      <a href="biblioteca.html" class="nav-link">Biblioteca</a>
+      <a href="dashboard.html" class="nav-link">Panel del Alumno</a>
+      <a href="certificado.html" class="nav-link">Certificación</a>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="dashboard.html" class="hidden sm:flex items-center gap-2 chip"><i data-lucide="zap" class="w-3.5 h-3.5 text-cyan-300"></i><span data-xp-value>0</span> XP</a>
+      <button id="nav-toggle" class="lg:hidden text-cyan-200" aria-label="Abrir menú"><i data-lucide="menu" class="w-6 h-6"></i></button>
+    </div>
+  </div>
+  <div id="mobile-menu" class="lg:hidden px-4 pb-3 flex flex-col gap-3 border-t border-cyan-500/10">
+    <a href="index.html" class="nav-link">Inicio</a>
+    <a href="modulos.html" class="nav-link">Módulos</a>
+    <a href="simulador.html" class="nav-link">Simulador</a>
+    <a href="diagnostico.html" class="nav-link">Diagnóstico de Problemas</a>
+    <a href="evaluaciones.html" class="nav-link">Evaluaciones</a>
+    <a href="biblioteca.html" class="nav-link">Biblioteca Técnica</a>
+    <a href="dashboard.html" class="nav-link">Panel del Alumno</a>
+    <a href="certificado.html" class="nav-link">Certificación</a>
+  </div>
+</nav>
+
+<header class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-4">
+  <div class="section-kicker mb-2">Motor de Diagnóstico Experto</div>
+  <h1 class="section-title text-3xl sm:text-4xl text-white mb-3 holo-text">Centro de Diagnóstico</h1>
+  <p class="text-slate-400 max-w-2xl text-sm">"Tengo…" — selecciona el síntoma que observas en línea y recibe causas probables, variables críticas, prioridad de intervención, checklist y acciones correctivas, basadas en la experiencia del instructor.</p>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 pb-20">
+  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-8" id="symptom-grid"></div>
+
+  <div id="result-panel" class="hidden"></div>
+
+  <div id="empty-state" class="glass p-10 text-center text-slate-500 fade-up in">
+    <i data-lucide="mouse-pointer-click" class="w-8 h-8 mx-auto mb-3 text-cyan-500/60"></i>
+    Selecciona un síntoma arriba para comenzar el diagnóstico.
+  </div>
+</main>
+
+<footer class="border-t border-cyan-500/10 py-8 text-center text-xs text-slate-500">
+  © 2026 Academia Extrusión Cast — Motor de diagnóstico con fines formativos, basado en el manual del curso.
+</footer>
+
+<script src="assets/course-data.js"></script>
+<script src="assets/site.js"></script>
+<script>
+(function(){
+  const $=(s,c=document)=>c.querySelector(s);
+  const $$=(s,c=document)=>Array.from(c.querySelectorAll(s));
+  const create=(t,c)=>{const e=document.createElement(t); if(c) e.className=c; return e;};
+
+  const grid = $('#symptom-grid');
+  window.COURSE.DIAGNOSTICS.forEach(d=>{
+    const btn = create('div','glass glass-hover symptom-btn fade-up in');
+    btn.dataset.id = d.id;
+    btn.innerHTML = `<i data-lucide="${d.icon}" class="w-6 h-6 mx-auto mb-2 text-red-300"></i><div class="text-xs text-white font-semibold leading-snug">${d.label}</div>`;
+    btn.addEventListener('click', ()=> selectSymptom(d.id));
+    grid.appendChild(btn);
+  });
+
+  const priorityColor = { Alta:'#ff3b5c', Media:'#ffcc33', Baja:'#22ff9f' };
+
+  function selectSymptom(id){
+    $$('.symptom-btn').forEach(b=> b.classList.toggle('active', b.dataset.id===id));
+    const d = window.COURSE.DIAGNOSTICS.find(x=>x.id===id);
+    $('#empty-state').classList.add('hidden');
+    const panel = $('#result-panel');
+    panel.classList.remove('hidden');
+
+    const relatedModule = window.COURSE.MODULES.find(m=>m.id===d.module);
+
+    panel.innerHTML = `
+      <div class="glass p-6 sm:p-8 fade-up in">
+        <div class="flex flex-wrap items-start justify-between gap-4 mb-5">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background:rgba(255,59,92,.12); border:1px solid rgba(255,59,92,.4)">
+              <i data-lucide="${d.icon}" class="w-6 h-6 text-red-300"></i>
+            </div>
+            <div>
+              <div class="text-[0.6rem] text-slate-500 uppercase tracking-widest">Diagnóstico para</div>
+              <h2 class="text-white font-bold text-xl">${d.label}</h2>
+            </div>
+          </div>
+          <div class="flex gap-2 items-center">
+            <span class="priority-badge" style="background:${priorityColor[d.priority]}22; color:${priorityColor[d.priority]}; border:1px solid ${priorityColor[d.priority]}66">Prioridad ${d.priority}</span>
+            <span class="chip"><i data-lucide="timer" class="w-3 h-3 inline mr-1"></i>${d.eta}</span>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+          <div>
+            <h3 class="text-cyan-300 text-xs uppercase tracking-widest font-orbitron mb-2 flex items-center gap-1.5"><i data-lucide="search" class="w-3.5 h-3.5"></i>Posibles causas</h3>
+            <ul class="space-y-1.5 mb-5">${d.causes.map(c=>`<li class="text-slate-300 text-sm flex gap-2"><i data-lucide="dot" class="w-4 h-4 text-red-400 flex-shrink-0"></i>${c}</li>`).join('')}</ul>
+
+            <h3 class="text-cyan-300 text-xs uppercase tracking-widest font-orbitron mb-2 flex items-center gap-1.5"><i data-lucide="gauge" class="w-3.5 h-3.5"></i>Variables críticas a revisar</h3>
+            <ul class="space-y-1.5 mb-5">${d.critical.map(c=>`<li class="text-slate-300 text-sm flex gap-2"><i data-lucide="dot" class="w-4 h-4 text-cyan-400 flex-shrink-0"></i>${c}</li>`).join('')}</ul>
+
+            <h3 class="text-cyan-300 text-xs uppercase tracking-widest font-orbitron mb-2 flex items-center gap-1.5"><i data-lucide="list-checks" class="w-3.5 h-3.5"></i>Checklist</h3>
+            <div class="space-y-2">${d.checklist.map((c,i)=>`
+              <label class="flex items-start gap-2 text-sm text-slate-300 cursor-pointer">
+                <input type="checkbox" class="mt-1 accent-cyan-400 w-4 h-4 flex-shrink-0">
+                <span>${c}</span>
+              </label>`).join('')}</div>
+          </div>
+
+          <div>
+            <h3 class="text-green-300 text-xs uppercase tracking-widest font-orbitron mb-2 flex items-center gap-1.5"><i data-lucide="wrench" class="w-3.5 h-3.5"></i>Acciones correctivas</h3>
+            <div class="space-y-0">
+              ${d.actions.map((a,i)=>`<div class="flow-step"><span class="text-green-300 font-orbitron font-bold text-xs mt-0.5">${i+1}</span><span class="text-slate-300 text-sm">${a}</span></div>`).join('')}
+            </div>
+
+            <div class="glass p-4 mt-5" style="background:rgba(0,150,255,.06)">
+              <div class="text-[0.6rem] uppercase tracking-widest text-cyan-300 mb-1">Contenido relacionado</div>
+              <a href="modulo.html?id=${relatedModule.id}" class="text-white font-semibold text-sm hover:text-cyan-300 flex items-center gap-1.5">
+                <i data-lucide="book-open" class="w-4 h-4"></i> ${relatedModule.code} — ${relatedModule.title}
+              </a>
+              <a href="simulador.html" class="text-white font-semibold text-sm hover:text-cyan-300 flex items-center gap-1.5 mt-2">
+                <i data-lucide="sliders-horizontal" class="w-4 h-4"></i> Probar en el Simulador
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    window.App.recordDiagUse();
+    window.App.addXP(4, `Diagnóstico: ${d.label}`);
+    if(window.lucide) lucide.createIcons();
+    panel.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  if(window.lucide) lucide.createIcons();
+})();
+</script>
+</body>
+</html>
