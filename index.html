@@ -157,7 +157,7 @@ h1,h2,h3,.font-orbitron{ font-family:'Orbitron',sans-serif; }
 .flat-mode.scene,.flat-mode.scene-secondary{ height:auto; }
 
 /* ---------- Toasts ---------- */
-#toast-region{ position:fixed; left:1rem; bottom:1rem; z-index:70; display:flex; flex-direction:column; gap:.5rem; }
+#toast-region{ position:fixed; left:1rem; bottom:5.6rem; z-index:70; display:flex; flex-direction:column; gap:.5rem; }
 .toast{
   background:rgba(15,23,42,.9); border:1px solid rgba(0,243,255,.4); box-shadow:0 0 15px rgba(0,243,255,.25);
   color:#e2e8f0; padding:.5rem .9rem; border-radius:8px; font-size:.7rem; display:flex; align-items:center; gap:.5rem;
@@ -197,6 +197,32 @@ h1,h2,h3,.font-orbitron{ font-family:'Orbitron',sans-serif; }
 #polycore-progress-fill{ height:100%; width:0%; background:linear-gradient(90deg,#0066ff,#00f3ff); box-shadow:0 0 8px #00f3ff; transition:width .1s linear; }
 .polycore-speechbubble{ position:fixed; right:5.2rem; bottom:1.2rem; z-index:75; max-width:220px; background:rgba(8,15,28,.92); border:1px solid rgba(0,243,255,.45); border-radius:10px; padding:.5rem .7rem; font-size:.65rem; color:#e2e8f0; opacity:0; transform:translateY(6px); transition:all .35s ease; pointer-events:none; }
 .polycore-speechbubble.show{ opacity:1; transform:translateY(0); }
+
+/* ---------- Extrusion Q&A assistant ---------- */
+#extrusion-ai-btn{ position:fixed; left:1rem; bottom:1rem; z-index:80; width:64px; height:64px; border-radius:50%; cursor:pointer; border:none; padding:0; background:transparent; }
+.extrusion-ai-halo{ position:absolute; inset:-10px; border-radius:50%; background:radial-gradient(circle,rgba(251,146,60,.5),transparent 70%); animation:polycore-breathe 3.4s ease-in-out infinite; }
+.extrusion-ai-face{ position:relative; width:64px; height:64px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff7ed,#c2410c 60%,#431407 100%); box-shadow:0 0 18px rgba(251,146,60,.8), inset 0 0 12px rgba(255,255,255,.35); display:flex; align-items:center; justify-content:center; color:#fff; transition:transform .3s ease, filter .3s ease; }
+#extrusion-ai-btn:hover .extrusion-ai-face,#extrusion-ai-btn:focus-visible .extrusion-ai-face{ transform:rotate(4deg) scale(1.06); filter:brightness(1.25); }
+.extrusion-ai-badge{ position:absolute; top:-4px; right:-4px; background:#fb923c; color:#431407; font-size:.55rem; font-weight:700; padding:0 4px; border-radius:6px; box-shadow:0 0 6px #fb923c; }
+
+#extrusion-ai-panel{ position:fixed; inset:0; z-index:90; display:flex; align-items:center; justify-content:center; padding:1rem; background:rgba(2,6,12,.6); backdrop-filter:blur(4px); opacity:0; pointer-events:none; transition:opacity .3s ease; }
+#extrusion-ai-panel.open{ opacity:1; pointer-events:auto; }
+.extrusion-ai-modal{ width:100%; max-width:520px; max-height:78vh; display:flex; flex-direction:column; background:rgba(28,14,6,.94); border:1px solid rgba(251,146,60,.5); border-radius:14px; box-shadow:0 0 40px rgba(251,146,60,.3), inset 0 0 30px rgba(194,65,12,.1); transform:scale(.9) translateY(10px); transition:transform .35s cubic-bezier(.22,1,.36,1); overflow:hidden; }
+#extrusion-ai-panel.open .extrusion-ai-modal{ transform:scale(1) translateY(0); }
+.extrusion-ai-log{ flex:1; overflow-y:auto; padding:.9rem; display:flex; flex-direction:column; gap:.55rem; min-height:220px; max-height:46vh; }
+.ai-msg{ max-width:88%; padding:.45rem .7rem; border-radius:10px; font-size:.76rem; line-height:1.5; }
+.ai-msg.user{ align-self:flex-end; background:rgba(251,146,60,.18); border:1px solid rgba(251,146,60,.4); color:#ffedd5; }
+.ai-msg.bot{ align-self:flex-start; background:rgba(15,23,42,.6); border:1px solid rgba(251,146,60,.25); color:#fed7aa; }
+.extrusion-ai-form{ display:flex; gap:.5rem; padding:.7rem; border-top:1px solid rgba(251,146,60,.25); }
+.extrusion-ai-form input{ flex:1; background:rgba(15,23,42,.6); border:1px solid rgba(251,146,60,.35); border-radius:8px; padding:.5rem .7rem; color:#fff; font-size:.78rem; outline:none; }
+.extrusion-ai-form input:focus{ border-color:rgba(251,146,60,.85); }
+.extrusion-ai-form button{ background:rgba(251,146,60,.25); border:1px solid rgba(251,146,60,.6); border-radius:8px; padding:0 .8rem; color:#fff; cursor:pointer; transition:background .2s ease; display:flex; align-items:center; }
+.extrusion-ai-form button:hover,.extrusion-ai-form button:focus-visible{ background:rgba(251,146,60,.5); outline:none; }
+
+@media (max-width:768px){
+  #extrusion-ai-btn{ width:52px; height:52px; }
+  .extrusion-ai-face{ width:52px; height:52px; }
+}
 
 @media (prefers-reduced-motion: reduce){
   *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
@@ -320,6 +346,33 @@ h1,h2,h3,.font-orbitron{ font-family:'Orbitron',sans-serif; }
       <button id="polycore-replay" class="explore-btn" style="--cat:0 243 255;pointer-events:auto" >▶ Repetir</button>
       <button id="polycore-close-2" class="explore-btn" style="--cat:239 68 68;pointer-events:auto">✖ Cerrar</button>
     </div>
+  </div>
+</div>
+
+<button id="extrusion-ai-btn" aria-haspopup="dialog" aria-expanded="false" aria-label="Abrir asistente de IA sobre extrusión de film gofrado y respirable">
+  <div class="extrusion-ai-halo"></div>
+  <div class="extrusion-ai-face">
+    <i data-lucide="flask-conical" class="w-7 h-7"></i>
+  </div>
+  <span class="extrusion-ai-badge">EX</span>
+</button>
+
+<div id="extrusion-ai-panel" role="dialog" aria-modal="true" aria-labelledby="extrusion-ai-title">
+  <div class="extrusion-ai-modal">
+    <div class="flex items-center justify-between px-4 py-3 border-b border-orange-500/30">
+      <div class="flex items-center gap-2">
+        <i data-lucide="flask-conical" class="text-orange-400 w-5 h-5"></i>
+        <h2 id="extrusion-ai-title" class="font-orbitron text-orange-200 text-sm tracking-widest uppercase">IA · Extrusión Film Higiénico</h2>
+      </div>
+      <button id="extrusion-ai-close" class="text-slate-400 hover:text-white transition-colors" aria-label="Cerrar asistente de extrusión">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+    <div class="extrusion-ai-log" id="extrusion-ai-log" aria-live="polite"></div>
+    <form id="extrusion-ai-form" class="extrusion-ai-form">
+      <input id="extrusion-ai-input" type="text" autocomplete="off" placeholder="Pregunta sobre gofrado, respirabilidad, parámetros..." aria-label="Escribe tu pregunta sobre extrusión">
+      <button type="submit" aria-label="Enviar pregunta"><i data-lucide="send" class="w-4 h-4"></i></button>
+    </form>
   </div>
 </div>
 
@@ -657,6 +710,7 @@ const Polycore = {
     });
   },
   open(){
+    ExtrusionAI.close();
     this.panel.classList.add('open');
     this.btn.setAttribute('aria-expanded','true');
     $('#polycore-close').focus();
@@ -708,6 +762,100 @@ const Polycore = {
   }
 };
 
+/* ===================== EXTRUSION Q&A KNOWLEDGE BASE ===================== */
+const EXTRUSION_KB = [
+  { keywords:['gofr','embossing','textura','relieve','patron','rodillo gofrador'],
+    answer:'El gofrado se logra pasando el film aún caliente entre un rodillo grabado (con el patrón en relieve) y un rodillo de presión, generalmente de goma. La combinación de temperatura, presión de nip y velocidad define la profundidad y definición del relieve. Un gofrado débil casi siempre se corrige subiendo un poco la presión de nip o la temperatura del rodillo grabado, nunca ambas a la vez para no perder respirabilidad ni resistencia del film.' },
+  { keywords:['respira','transpira','microporo','micro poro','wvtr','permeable'],
+    answer:'Un film respirable se fabrica con una alta carga de carbonato de calcio (CaCO3) como filler, que crea puntos débiles en la matriz de polietileno. Al estirar el film (machine direction orientation) esos puntos se rompen en microporos que dejan pasar vapor de agua pero no líquido. La respirabilidad se mide en WVTR (g/m²/24h): a mayor % de estiramiento y mayor carga de CaCO3, mayor WVTR, pero también menor resistencia mecánica.' },
+  { keywords:['materia prima','resina','polietileno','pebd','pead','master batch','carbonato','filler','caco3'],
+    answer:'Para backsheet de productos higiénicos se usa típicamente una mezcla de PEBD/PEAD o PP con un master batch cargado de carbonato de calcio (60-70% CaCO3 es común para films respirables). También se agregan aditivos de deslizamiento (slip) y antibloqueo para que el film no se pegue en el enrollado.' },
+  { keywords:['temperatura','zonas','perfil termico','melt temp','fusion'],
+    answer:'El perfil de temperaturas por zonas del husillo suele ser ascendente hacia el cabezal (ej: 160-180-190-200°C) para asegurar buena fusión y homogeneidad sin degradar la resina. La temperatura de masa fundida (melt temp) es más determinante que la de cada zona individual: valores típicos rondan 200-220°C según el espesor y la velocidad de línea.' },
+  { keywords:['velocidad','rpm','produccion','output'],
+    answer:'La velocidad de línea depende del gauge objetivo y de la capacidad de enfriamiento/gofrado del equipo: subir la velocidad sin ajustar el enfriamiento genera gofrado incompleto o bloqueo (film pegado en el rollo). Cuando se sube RPM del husillo hay que reevaluar también la presión y el amperaje del motor para no forzar el equipo.' },
+  { keywords:['rotur','se rompe','se corta','rasga','quiebre'],
+    answer:'Las roturas de film en línea suelen venir de: contaminación o burbujas de aire en la masa fundida, gauge demasiado delgado en algún punto (mal balance del labio del cabezal), tensión de enrollado excesiva, o temperatura de fusión insuficiente. Revisa primero el balance de espesor transversal y la tensión del rodillo de arrastre antes de tocar temperaturas.' },
+  { keywords:['raya','mancha','defecto superficial','veta'],
+    answer:'Líneas o rayas longitudinales normalmente indican contaminación o resina degradada acumulada en el labio del cabezal o en los filtros (mallas) de la extrusora. Limpia o cambia el paquete de filtros y revisa que no haya puntos de estancamiento (dead spots) en el cabezal donde el material se quede residente y se degrade.' },
+  { keywords:['pega','bloqueo','block','adherenc'],
+    answer:'Si el film se pega al rodillo gofrador o entre capas del rollo (blocking), revisa la temperatura del rodillo de enfriamiento (chill roll) —puede estar muy caliente—, la dosis de aditivo antibloqueo, y la tensión/temperatura de enrollado final. Un enfriamiento insuficiente antes del enrollado es la causa más común.' },
+  { keywords:['filtro','malla','screen changer','contaminacion'],
+    answer:'Los filtros (screen pack) retienen geles, resina degradada y contaminantes antes del cabezal. Un aumento sostenido de la presión de extrusión suele indicar que el filtro se está colmatando y necesita cambio; ignorar esto eleva la temperatura de fusión de forma descontrolada y puede degradar la resina.' },
+  { keywords:['gramaje','espesor','gauge','micraje','peso por metro'],
+    answer:'El gramaje (g/m²) o gauge se controla ajustando la relación entre el caudal del husillo (RPM/dosificación) y la velocidad de arrastre de la línea. Se verifica con un micrómetro o balanza de muestras normalizadas; el objetivo es mantener la variación transversal (perfil de espesor) dentro de la tolerancia definida por calidad.' },
+  { keywords:['resisten','traccion','elongac','ensayo mecanico'],
+    answer:'La resistencia a la tracción y la elongación a la rotura son los ensayos mecánicos típicos para backsheet, ya que el film debe soportar el proceso de conversión (corte, sellado) sin romperse. Films muy respirables (alto % CaCO3 y alto estiramiento) suelen sacrificar algo de resistencia, por eso el balance receta/estiramiento es clave.' },
+  { keywords:['lamina','multicapa','monocapa','coextrusion'],
+    answer:'Un film monocapa es más simple y económico pero limita el balance entre respirabilidad y resistencia. Los films multicapa (coextruidos) permiten poner la carga de CaCO3 en capas internas y capas externas más resistentes o con mejor tacto, mejorando el desempeño global del backsheet.' },
+  { keywords:['seguridad','riesgo','epp','operar extrusora'],
+    answer:'Al operar la extrusora: nunca introduzcas las manos cerca de rodillos en movimiento (nip points), usa protección térmica al manipular el cabezal o purgas calientes, y respeta el bloqueo/etiquetado (LOTO) antes de cualquier intervención mecánica o cambio de filtro. Consulta siempre el procedimiento de seguridad específico de tu línea.' },
+  { keywords:['mantenim','limpieza','purga','cambio de color'],
+    answer:'El mantenimiento preventivo de rodillos gofradores incluye limpieza periódica del grabado para evitar acumulación de residuos que degradan el patrón, y verificación del paralelismo del nip. Para el cabezal, las purgas con material de limpieza ayudan a evitar degradación acumulada en zonas de bajo flujo.' },
+  { keywords:['que es','higienico','pañal','backsheet','producto higienico'],
+    answer:'En productos higiénicos (pañales, toallas femeninas, protectores), el "backsheet" es la lámina exterior del producto: debe ser gofrada para dar textura/tacto tipo tela y evitar el "efecto plástico" al tacto, y respirable para dejar salir la humedad/vapor de la piel sin permitir que el líquido traspase — dos requisitos que se ajustan en simultáneo durante el proceso de extrusión.' }
+];
+
+const ExtrusionAI = {
+  init(){
+    this.btn = $('#extrusion-ai-btn');
+    this.panel = $('#extrusion-ai-panel');
+    this.log = $('#extrusion-ai-log');
+    this.form = $('#extrusion-ai-form');
+    this.input = $('#extrusion-ai-input');
+    this.greeted = false;
+    this.btn.addEventListener('click', ()=>this.open());
+    $('#extrusion-ai-close').addEventListener('click', ()=>this.close());
+    this.form.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const q = this.input.value.trim();
+      if(!q) return;
+      this.ask(q);
+      this.input.value = '';
+    });
+    document.addEventListener('keydown', (e)=>{ if(e.key==='Escape' && this.panel.classList.contains('open')) this.close(); });
+  },
+  open(){
+    Polycore.close();
+    this.panel.classList.add('open');
+    this.btn.setAttribute('aria-expanded','true');
+    if(!this.greeted){
+      this.greeted = true;
+      this._append('bot', 'Soy el asistente técnico de extrusión de film para productos higiénicos. Pregúntame sobre gofrado, respirabilidad, parámetros de proceso, materia prima o problemas comunes de línea.');
+    }
+    this.input.focus();
+  },
+  close(){
+    this.panel.classList.remove('open');
+    this.btn.setAttribute('aria-expanded','false');
+  },
+  ask(question){
+    this._append('user', question);
+    const answer = this._match(question);
+    setTimeout(()=>this._append('bot', answer), 250);
+  },
+  _normalize(s){
+    return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[.,;:¿?¡!"']/g,'');
+  },
+  _match(question){
+    const q = this._normalize(question);
+    let best = null, bestScore = 0;
+    EXTRUSION_KB.forEach(entry=>{
+      let score = 0;
+      entry.keywords.forEach(kw=>{ if(q.includes(this._normalize(kw))) score++; });
+      if(score > bestScore){ bestScore = score; best = entry; }
+    });
+    if(best && bestScore > 0) return best.answer;
+    return 'No tengo información específica sobre eso todavía. Prueba preguntar sobre gofrado, respirabilidad, temperaturas de extrusión, materia prima (CaCO3/PEBD), o problemas comunes como roturas, líneas o film pegado.';
+  },
+  _append(role, text){
+    const bubble = create('div', `ai-msg ${role}`);
+    bubble.textContent = text;
+    this.log.appendChild(bubble);
+    this.log.scrollTop = this.log.scrollHeight;
+  }
+};
+
 /* ===================== RESPONSIVE FLAT MODE ===================== */
 function watchResponsive(carousels){
   const mq = window.matchMedia('(max-width:768px)');
@@ -753,6 +901,7 @@ function init(){
   }
 
   Polycore.init();
+  ExtrusionAI.init();
   new IdleWatcher(()=>Polycore.sayIdleHint());
 
   setTimeout(()=>{
