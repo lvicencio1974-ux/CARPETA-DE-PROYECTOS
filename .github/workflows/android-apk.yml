@@ -50,3 +50,14 @@ jobs:
           files: Audiometria.apk
           body: |
             App Android de audiometría tonal. Descargue **Audiometria.apk** en el teléfono, ábrala y permita "Instalar apps de origen desconocido" cuando Android lo pida.
+
+      - name: Guardar APK en la rama audiometria-apk
+        run: |
+          mkdir /tmp/apkbranch && cp Audiometria.apk /tmp/apkbranch/
+          cd /tmp/apkbranch
+          git init -q -b audiometria-apk
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Audiometria.apk
+          git commit -q -m "Audiometria.apk 1.0.${{ github.run_number }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" audiometria-apk
