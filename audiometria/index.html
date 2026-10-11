@@ -201,7 +201,7 @@ ol.refs { margin: 0; padding-left: 1.4em; font-size: 0.86rem; color: var(--muted
     Audiometría Tonal
   </div>
   <nav class="steps" aria-label="Etapas">
-    <span data-step="intro">Inicio</span><span data-step="datos">Datos</span><span data-step="cal">Calibración</span><span data-step="test">Prueba</span><span data-step="report">Informe</span>
+    <span data-step="intro">Inicio</span><span data-step="datos">Datos</span><span data-step="cal">Volumen</span><span data-step="test">Prueba</span><span data-step="report">Informe</span>
   </nav>
 </header>
 
@@ -230,7 +230,7 @@ ol.refs { margin: 0; padding-left: 1.4em; font-size: 0.86rem; color: var(--muted
       <ul class="tips">
         <li>Audífonos o fonos <b>con cable</b>, idealmente cerrados sobre la oreja. Los Bluetooth sirven, pero son menos precisos.</li>
         <li>Una habitación silenciosa: sin televisión, ventilador ni conversación cerca.</li>
-        <li>Unos 12 a 15 minutos sin interrupciones.</li>
+        <li>Entre 5 y 10 minutos sin interrupciones.</li>
         <li>Idealmente, 14 horas sin exposición a ruido fuerte antes de la prueba, para evitar una pérdida temporal.</li>
       </ul>
     </div>
@@ -315,8 +315,8 @@ ol.refs { margin: 0; padding-left: 1.4em; font-size: 0.86rem; color: var(--muted
         </select></label>
       <label class="f">Tipo de prueba
         <select id="p-mode">
-          <option value="full">Completa: 250 a 8000 Hz (≈ 12 min)</option>
-          <option value="quick">Rápida: 500, 1000, 2000 y 4000 Hz (≈ 6 min)</option>
+          <option value="quick" selected>Rápida: 500, 1k, 2k, 4k y 8k Hz (≈ 5 min)</option>
+          <option value="full">Completa: 250 a 8000 Hz, 8 frecuencias (≈ 9 min)</option>
         </select></label>
       <label class="f">Oído para comenzar <span class="hint">Se recomienda empezar por el que oye mejor</span>
         <select id="p-first"><option value="R">Derecho</option><option value="L">Izquierdo</option></select></label>
@@ -330,58 +330,34 @@ ol.refs { margin: 0; padding-left: 1.4em; font-size: 0.86rem; color: var(--muted
   </form>
 </section>
 
-<!-- ===================== CALIBRACIÓN ===================== -->
+<!-- ===================== AJUSTE DE SONIDO ===================== -->
 <section id="scr-cal" class="stack-lg" hidden>
   <div class="stack">
-    <p class="eyebrow">Paso 2 de 3</p>
-    <h2>Prepare los audífonos y el volumen</h2>
-    <p class="muted small">La exactitud de la prueba depende de este paso. Hágalo con los audífonos puestos.</p>
+    <p class="eyebrow">Paso 2 de 3 · 30 segundos</p>
+    <h2>Ajuste el volumen</h2>
   </div>
-  <div class="sheet">
-    <div class="calstep" id="cs1">
-      <span class="n">1</span>
-      <div class="stack">
-        <h3>Verifique los lados</h3>
-        <p class="small">Cada botón emite un tono solo en un lado. Debe oírlo únicamente en el oído indicado. Si lo oye en ambos, desactive "Audio mono" en las opciones de accesibilidad.</p>
-        <div class="row">
-          <button class="btn ghost" id="t-left">Tono en oído <span class="ear-l">izquierdo</span></button>
-          <button class="btn ghost" id="t-right">Tono en oído <span class="ear-r">derecho</span></button>
-        </div>
-        <label class="small" style="display:flex;gap:9px;align-items:flex-start"><input type="checkbox" id="c-sides" style="accent-color:var(--accent);width:17px;height:17px;margin-top:3px"> Cada tono se oyó solo en el lado correcto</label>
-      </div>
+  <div class="sheet stack">
+    <ol class="tips">
+      <li>Póngase los audífonos y siéntese en un lugar silencioso.</li>
+      <li>Toque <b>Probar sonido</b>: oirá un tono en el oído <span class="ear-l">izquierdo</span>, luego en el <span class="ear-r">derecho</span> y al final en ambos.</li>
+      <li>Ajuste el volumen del equipo para que el último tono se oiga claro y cómodo, como una conversación normal. Después no lo cambie.</li>
+    </ol>
+    <div class="row">
+      <button class="btn ghost" id="t-ref">Probar sonido</button>
+      <span class="small muted" id="t-ref-status" aria-live="polite"></span>
     </div>
-    <div class="calstep" id="cs2">
-      <span class="n">2</span>
+    <p class="small muted">Si oye el primer tono en ambos oídos, desactive "Audio mono" en la accesibilidad del teléfono.</p>
+    <details>
+      <summary>Ajuste avanzado (opcional)</summary>
       <div class="stack">
-        <h3>Fije el volumen de referencia</h3>
-        <p class="small">Reproduzca el tono de referencia (1000 Hz, equivale a 60 dB HL, el nivel de una conversación normal). Ajuste el volumen del <b>equipo</b> hasta que se oiga claro y cómodo, como una persona hablando a un metro. Luego <b>no toque el volumen</b> hasta terminar.</p>
-        <p class="small muted">Desactive ecualizador, cancelación de ruido adaptativa, "audio espacial" y el realce de voz. En la mayoría de los teléfonos el punto queda entre 50 % y 70 % del volumen.</p>
-        <div class="row"><button class="btn ghost" id="t-ref">Reproducir tono de referencia</button></div>
-        <label class="small" style="display:flex;gap:9px;align-items:flex-start"><input type="checkbox" id="c-vol" style="accent-color:var(--accent);width:17px;height:17px;margin-top:3px"> Ajusté el volumen y no lo cambiaré durante la prueba</label>
-      </div>
-    </div>
-    <div class="calstep" id="cs3">
-      <span class="n">3</span>
-      <div class="stack">
-        <h3>Ambiente</h3>
-        <div class="checks">
-          <label><input type="checkbox" class="c-env"> Estoy en un lugar silencioso</label>
-          <label><input type="checkbox" class="c-env"> Silencié notificaciones y llamadas</label>
-        </div>
-      </div>
-    </div>
-    <div class="calstep" id="cs4">
-      <span class="n">4</span>
-      <div class="stack">
-        <h3>Ajuste fino <span class="muted small" style="font-weight:400">· opcional</span></h3>
-        <p class="small">Si tiene a mano una persona joven con audición normal comprobada, puede hacer una <b>calibración biológica</b> (ISO 8253‑1): ella realiza una búsqueda de umbral a 1000 Hz con estos mismos audífonos y volumen, y el sistema corrige el nivel para que su umbral quede en 0 dB HL. También puede ingresar la corrección a mano si la conoce.</p>
+        <p class="small">Corrección de nivel para equipos conocidos, o calibración biológica: una persona joven con audición normal hace una búsqueda de umbral a 1000 Hz y el sistema ajusta el nivel para que quede en 0 dB HL (ISO 8253‑1).</p>
         <label class="f">Corrección de nivel: <span class="mono" id="cal-val">0 dB</span><input type="range" id="cal-range" min="-25" max="25" step="1" value="0"></label>
         <div class="row"><button class="btn quiet" id="btn-bio">Calibración biológica (1 min)</button></div>
       </div>
-    </div>
+    </details>
   </div>
   <div class="row">
-    <button class="btn" id="btn-cal-next" disabled>Continuar a la práctica</button>
+    <button class="btn" id="btn-cal-next">Comenzar la prueba</button>
     <button class="btn quiet" data-go="datos">Volver</button>
   </div>
 </section>
@@ -390,7 +366,7 @@ ol.refs { margin: 0; padding-left: 1.4em; font-size: 0.86rem; color: var(--muted
 <section id="scr-test" class="stack-lg" hidden>
   <div class="stack" id="test-intro">
     <p class="eyebrow" id="test-eyebrow">Paso 3 de 3</p>
-    <h2 id="test-title">Práctica</h2>
+    <h2 id="test-title">Audiometría</h2>
     <p class="small" id="test-instr">Escuchará pitidos cortos, a veces muy débiles. Presione el botón (o la barra espaciadora) <b>cada vez</b> que crea oír un tono, aunque sea apenas. Si no oye nada, no presione. Los tonos llegan en momentos al azar.</p>
   </div>
   <div class="sheet stack">
@@ -409,10 +385,6 @@ ol.refs { margin: 0; padding-left: 1.4em; font-size: 0.86rem; color: var(--muted
     <div id="abort-confirm" class="note warn row" hidden style="justify-content:space-between">
       <span>¿Cancelar la prueba? Se perderán los resultados de esta sesión.</span>
       <span class="row"><button class="btn" id="abort-yes">Sí, cancelar</button><button class="btn quiet" id="abort-no">Seguir</button></span>
-    </div>
-    <div id="practice-done" class="stack" hidden>
-      <p class="note ok" id="practice-msg">Bien. Ahora comienza la audiometría.</p>
-      <div class="row"><button class="btn" id="btn-begin">Comenzar audiometría</button><button class="btn quiet" id="btn-practice-again">Repetir práctica</button></div>
     </div>
   </div>
   <div class="sheet stack" id="live-box" hidden>
@@ -450,7 +422,7 @@ ol.refs { margin: 0; padding-left: 1.4em; font-size: 0.86rem; color: var(--muted
      con el volumen fijado por el usuario) y forma espectral del umbral normal
      de ISO 389-7:2005 relativa a 1 kHz.
    ========================================================================= */
-const FREQ_SEQ = { full: [1000, 2000, 3000, 4000, 6000, 8000, 1000, 500, 250], quick: [1000, 2000, 4000, 1000, 500] };
+const FREQ_SEQ = { full: [1000, 2000, 3000, 4000, 6000, 8000, 1000, 500, 250], quick: [1000, 2000, 4000, 8000, 500] };
 const ALL_FREQS = [250, 500, 1000, 2000, 3000, 4000, 6000, 8000];
 // ISO 389-7 (umbral normal en campo libre) relativo a 1 kHz, dB
 const REL = { 250: 9.0, 500: 2.0, 1000: 0, 2000: -3.7, 3000: -8.2, 4000: -7.8, 6000: 1.9, 8000: 10.2 };
@@ -497,7 +469,7 @@ function hlToAmp(f, hl) {
   return Math.min(1, Math.pow(10, dbfs / 20));
 }
 // ear: 'L' | 'R' | 'B'. Devuelve la duración en segundos.
-function playTone(f, hl, ear, { pulses = 3, on = 0.22, off = 0.2, silent = false } = {}) {
+function playTone(f, hl, ear, { pulses = 3, on = 0.2, off = 0.15, silent = false } = {}) {
   const c = audio();
   const t0 = c.currentTime + 0.06, ramp = 0.025;
   const osc = c.createOscillator(); osc.type = 'sine'; osc.frequency.value = f;
@@ -540,13 +512,13 @@ async function present(ear, f, hl, silent = false, run = S.runId) {
   await gate(run);
   heardFlag = false; windowOpen = true;
   const dur = playTone(f, hl, ear, { silent });
-  await sleep((dur + 1.3) * 1000);
+  await sleep((dur + 1.0) * 1000);
   windowOpen = false;
   const r = heardFlag; heardFlag = false;
   if (!silent) stats.presentations++;
   return r;
 }
-const iti = () => sleep(rand(1100, 2800));
+const iti = () => sleep(rand(700, 1800));
 
 /* Hughson-Westlake modificado. presentFn(level) -> Promise<bool>.
    Devuelve { hl, nr, trials, log }. */
@@ -631,25 +603,22 @@ $('form-datos').addEventListener('submit', (e) => {
 });
 
 /* ----------------------------- Calibración ------------------------------- */
-function calCheck() {
-  const s1 = $('c-sides').checked, s2 = $('c-vol').checked;
-  const s3 = [...document.querySelectorAll('.c-env')].every((c) => c.checked);
-  $('cs1').classList.toggle('done', s1); $('cs2').classList.toggle('done', s2); $('cs3').classList.toggle('done', s3);
-  $('btn-cal-next').disabled = !(s1 && s2 && s3);
-}
-['c-sides', 'c-vol'].forEach((id) => $(id).addEventListener('change', calCheck));
-document.querySelectorAll('.c-env').forEach((c) => c.addEventListener('change', calCheck));
-$('t-left').addEventListener('click', () => playTone(1000, 50, 'L', { pulses: 3, on: 0.35, off: 0.2 }));
-$('t-right').addEventListener('click', () => playTone(1000, 50, 'R', { pulses: 3, on: 0.35, off: 0.2 }));
-$('t-ref').addEventListener('click', () => playTone(1000, 60, 'B', { pulses: 1, on: 3 }));
+let refBusy = false;
+$('t-ref').addEventListener('click', async () => {
+  if (refBusy) return; refBusy = true;
+  const st = $('t-ref-status');
+  st.textContent = 'Izquierdo…'; playTone(1000, 50, 'L', { pulses: 2, on: 0.35, off: 0.15 }); await sleep(1100);
+  st.textContent = 'Derecho…'; playTone(1000, 50, 'R', { pulses: 2, on: 0.35, off: 0.15 }); await sleep(1100);
+  st.textContent = 'Ambos: ajuste el volumen ahora'; playTone(1000, 60, 'B', { pulses: 1, on: 2.5 }); await sleep(2700);
+  st.textContent = 'Listo. Puede repetirlo o comenzar.'; refBusy = false;
+});
 function setCal(v) {
   S.cal = Math.max(-25, Math.min(25, Math.round(v)));
   $('cal-range').value = S.cal;
   $('cal-val').textContent = (S.cal > 0 ? '+' : '') + S.cal + ' dB';
-  $('cs4').classList.toggle('done', S.cal !== 0);
 }
 $('cal-range').addEventListener('input', (e) => setCal(+e.target.value));
-$('btn-cal-next').addEventListener('click', () => startPractice());
+$('btn-cal-next').addEventListener('click', () => runAudiometry());
 $('btn-bio').addEventListener('click', () => startBio());
 
 /* ------------------------------- Prueba ---------------------------------- */
@@ -674,35 +643,9 @@ function resetRunState() {
   S.runId++;
   S.running = true; S.paused = false; S.aborted = false;
   $('btn-pause').textContent = 'Pausar';
-  $('abort-confirm').hidden = true; $('practice-done').hidden = true;
+  $('abort-confirm').hidden = true;
   $('status-line').textContent = '';
 }
-
-async function startPractice() {
-  audio();
-  S.phase = 'practice';
-  go('test'); resetRunState();
-  $('live-box').hidden = true; $('prog').style.width = '0%';
-  setTestUI({ title: 'Práctica', eyebrow: 'Antes de empezar', instr: 'Escuchará pitidos cortos, a veces muy débiles. Presione el botón (o la barra espaciadora) <b>cada vez</b> que crea oír un tono, aunque sea apenas. Si no oye nada, no presione. Los tonos llegan en momentos al azar.' });
-  const ear = S.profile.first;
-  setEar(ear); $('freq-read').textContent = 'Práctica · 1 kHz';
-  let hits = 0; const run = S.runId;
-  try {
-    await sleep(1200);
-    for (const lvl of [50, 40, 40]) {
-      if (await present(ear, 1000, lvl, false, run)) hits++;
-      await iti();
-    }
-  } catch (e) { return; }
-  S.running = false;
-  $('practice-msg').className = 'note ' + (hits >= 2 ? 'ok' : 'warn');
-  $('practice-msg').textContent = hits >= 2
-    ? `Respondió a ${hits} de 3 tonos de práctica. Ahora los tonos serán cada vez más débiles: responda aunque dude.`
-    : `Respondió a ${hits} de 3 tonos claramente audibles. Revise que los audífonos estén bien puestos y que el volumen esté fijado (paso 2 de la calibración). Si su audición es reducida, puede continuar igual.`;
-  $('practice-done').hidden = false;
-}
-$('btn-practice-again').addEventListener('click', startPractice);
-$('btn-begin').addEventListener('click', () => runAudiometry());
 
 async function startBio() {
   audio();
@@ -725,7 +668,8 @@ async function startBio() {
 async function runAudiometry() {
   audio();
   S.phase = 'test';
-  resetRunState(); keepAwake(true);
+  go('test'); resetRunState(); keepAwake(true);
+  $('prog').style.width = '0%';
   const run = S.runId;
   Object.assign(stats, { catchTrials: 0, falsePos: 0, spontaneous: 0, presentations: 0 });
   const p = S.profile;
@@ -738,6 +682,7 @@ async function runAudiometry() {
   const live = () => drawAudiogram($('ag-live'), res, { compact: true });
   live();
   try {
+    for (const n of [3, 2, 1]) { $('status-line').textContent = `Comienza en ${n}…`; await sleep(800); await gate(run); }
     for (const ear of ears) {
       setEar(ear);
       let prev = null; let seen1k = false;
@@ -749,7 +694,7 @@ async function runAudiometry() {
         let start = prev == null ? 30 : (prev.nr ? max - 10 : prev.hl + 10);
         if (isRetest) start = Math.max(0, res[ear][1000].hl + 10);
         start = Math.max(10, Math.min(start, max));
-        await sleep(900); await gate(run);
+        await sleep(400); await gate(run);
         const r = await hughsonWestlake((l) => present(ear, f, l, false, run), start, max, {
           catchFn: async () => { stats.catchTrials++; if (await present(ear, f, 0, true, run)) stats.falsePos++; }
         });
@@ -1113,7 +1058,7 @@ function showReport(r, isSample) {
           ${A.reliability.good ? '<p class="note ok">Respuestas consistentes: la repetición a 1 kHz coincidió y no hubo respuestas a intervalos sin tono.</p>' : `<div class="note warn"><ul class="tips">${A.reliability.issues.map((i) => `<li>${i}</li>`).join('')}</ul></div>`}
           <dl class="kv small">
             <dt>Equipo</dt><dd>${devName}${p.device === 'bt' ? ' (puede alterar el nivel y el retardo de los tonos)' : ''}</dd>
-            <dt>Tipo de prueba</dt><dd>${p.mode === 'full' ? 'Completa, 8 frecuencias' : 'Rápida, 4 frecuencias'}</dd>
+            <dt>Tipo de prueba</dt><dd>${p.mode === 'full' ? 'Completa, 8 frecuencias' : 'Rápida, 5 frecuencias'}</dd>
             <dt>Corrección de calibración</dt><dd class="mono">${r.cal > 0 ? '+' : ''}${r.cal} dB</dd>
             <dt>Repetición a 1 kHz</dt><dd class="mono">${A.reliability.rtd.length ? A.reliability.rtd.map((d) => d + ' dB').join(' / ') : '—'}</dd>
             <dt>Intervalos de control sin tono</dt><dd class="mono">${r.stats.falsePos} respuestas de ${r.stats.catchTrials}</dd>
