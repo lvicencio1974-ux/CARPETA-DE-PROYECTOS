@@ -11,4 +11,6 @@ Aplicación web (un solo archivo, sin instalación) para realizar una audiometr�
 
 Uso: abra `index.html` en un navegador (Chrome, Edge, Safari o Firefox) con audífonos con cable.
 
+App Android: el proyecto en `android/` empaqueta esta misma página en una app nativa (WebView). El flujo `.github/workflows/android-apk.yml` compila `Audiometria.apk` en cada cambio y lo publica como versión (Releases) del repositorio.
+
 Es una prueba de tamizaje con equipo no calibrado; no reemplaza una audiometría clínica.

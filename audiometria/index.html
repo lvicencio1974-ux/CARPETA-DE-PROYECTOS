@@ -397,6 +397,7 @@ ol.refs { margin: 0; padding-left: 1.4em; font-size: 0.86rem; color: var(--muted
 <section id="scr-report" class="stack-lg" hidden>
   <div id="report"></div>
   <div class="row no-print">
+    <button class="btn" id="btn-share" hidden>Compartir informe</button>
     <button class="btn" id="btn-copy">Copiar informe</button>
     <button class="btn ghost" id="btn-print" hidden>Imprimir o guardar PDF</button>
     <button class="btn quiet" id="btn-new">Nueva evaluación</button>
@@ -1132,17 +1133,31 @@ function toast(msg) {
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; t.setAttribute('role', 'status');
   document.body.appendChild(t); setTimeout(() => t.remove(), 3200);
 }
+// Dentro de la app Android, la página recibe window.AndroidApp (compartir, copiar, imprimir).
+const NATIVE = window.AndroidApp || null;
+$('btn-share').hidden = !NATIVE;
+$('btn-share').addEventListener('click', () => NATIVE.share(reportText(S.results)));
 $('btn-copy').addEventListener('click', () => {
   const txt = reportText(S.results);
+  if (NATIVE) { NATIVE.copy(txt); return; }
   const fallback = () => { const ta = $('copy-fallback'); ta.value = txt; ta.hidden = false; ta.focus(); ta.select(); toast('Seleccione el texto y cópielo.'); };
   try {
     navigator.clipboard.writeText(txt).then(() => toast('Informe copiado al portapapeles'), fallback);
   } catch (e) { fallback(); }
 });
 let canPrint = false;
-try { canPrint = window.self === window.top; } catch (e) { canPrint = false; }
+try { canPrint = !!NATIVE || window.self === window.top; } catch (e) { canPrint = false; }
 $('btn-print').hidden = !canPrint;
-$('btn-print').addEventListener('click', () => { document.querySelectorAll('#report details').forEach((d) => d.open = true); window.print(); });
+$('btn-print').addEventListener('click', () => { document.querySelectorAll('#report details').forEach((d) => d.open = true); if (NATIVE) NATIVE.print(); else window.print(); });
+
+// Botón Atrás de Android: vuelve una etapa; devuelve false en el inicio para cerrar la app.
+window.appBack = () => {
+  const cur = SCREENS.find((s) => !$('scr-' + s).hidden);
+  if (cur === 'intro') return false;
+  if (cur === 'test' && S.running) { $('abort-confirm').hidden = false; return true; }
+  go({ datos: 'intro', cal: 'datos', test: 'cal', report: 'intro' }[cur]);
+  return true;
+};
 $('btn-new').addEventListener('click', () => go('datos'));
 
 /* ------------------------------ Historial -------------------------------- */

@@ -1,0 +1,34 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'cl.audiometria.tonal'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'cl.audiometria.tonal'
+        minSdk 26
+        targetSdk 34
+        versionCode Integer.parseInt(System.getenv('VERSION_CODE') ?: '1')
+        versionName "1.0." + (System.getenv('VERSION_CODE') ?: '1')
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    // La página web de la app se copia desde ../audiometria/index.html
+    sourceSets {
+        main {
+            assets.srcDirs = ['src/main/assets', "$buildDir/generated/webassets"]
+        }
+    }
+}
+
+tasks.register('copyWebApp', Copy) {
+    from("$rootDir/../audiometria") { include 'index.html' }
+    into "$buildDir/generated/webassets"
+}
+preBuild.dependsOn copyWebApp
