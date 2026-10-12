@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Audiometría Tonal</title>
+<meta name="theme-color" content="#0d6b70">
+<meta name="description" content="Audiometría tonal de 250 a 8000 Hz con informe y recomendaciones.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -181,6 +186,8 @@ details[open] summary { margin-bottom: 10px; }
 ol.refs { margin: 0; padding-left: 1.4em; font-size: 0.86rem; color: var(--muted); display: flex; flex-direction: column; gap: 5px; }
 .history-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-block: 8px; border-top: 1px solid var(--line); flex-wrap: wrap; }
 .example-tag { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; background: var(--warn); color: var(--surface); padding: 2px 8px; border-radius: 4px; }
+.install { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; background: var(--surface); border: 1px solid var(--accent); border-radius: var(--r); padding: 12px 14px; margin-bottom: 20px; font-size: .94rem; }
+.install p { flex: 1 1 220px; min-width: 0; }
 .toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 8px; font-size: 0.9rem; z-index: 20; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -195,6 +202,10 @@ ol.refs { margin: 0; padding-left: 1.4em; font-size: 0.86rem; color: var(--muted
 <body>
 <div class="wrap">
 
+<div class="install no-print" id="install-box" hidden>
+  <p id="install-text"></p>
+  <div class="row"><button class="btn" id="install-btn" type="button">Instalar</button><button class="btn quiet" id="install-close" type="button">Ahora no</button></div>
+</div>
 <header class="top">
   <div class="brand">
     <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="8" cy="9" r="4.5" fill="none" stroke="var(--right)" stroke-width="2"/><path d="M15 14l7 7M22 14l-7 7" stroke="var(--left)" stroke-width="2"/></svg>
@@ -1135,8 +1146,12 @@ function toast(msg) {
 }
 // Dentro de la app Android, la página recibe window.AndroidApp (compartir, copiar, imprimir).
 const NATIVE = window.AndroidApp || null;
-$('btn-share').hidden = !NATIVE;
-$('btn-share').addEventListener('click', () => NATIVE.share(reportText(S.results)));
+$('btn-share').hidden = !(NATIVE || navigator.share);
+$('btn-share').addEventListener('click', () => {
+  const txt = reportText(S.results);
+  if (NATIVE) NATIVE.share(txt);
+  else navigator.share({ title: 'Informe audiométrico', text: txt }).catch(() => {});
+});
 $('btn-copy').addEventListener('click', () => {
   const txt = reportText(S.results);
   if (NATIVE) { NATIVE.copy(txt); return; }
@@ -1188,6 +1203,41 @@ const SAMPLE = {
   stats: { catchTrials: 9, falsePos: 0, spontaneous: 1, presentations: 142 }
 };
 $('btn-sample').addEventListener('click', () => showReport(SAMPLE, true));
+
+/* ------------------------- App instalable (PWA) -------------------------- */
+(() => {
+  let top = true;
+  try { top = window.self === window.top; } catch (e) { top = false; }
+  // Solo cuando se publica como sitio web (no dentro de la app Android ni de una vista incrustada).
+  if (!top || NATIVE || !/^https?:$/.test(location.protocol)) return;
+  if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (standalone) return;
+  let dismissed = false;
+  try { dismissed = localStorage.getItem('audiometria:installDismissed') === '1'; } catch (e) {}
+  if (dismissed) return;
+  const box = $('install-box');
+  $('install-close').addEventListener('click', () => { box.hidden = true; try { localStorage.setItem('audiometria:installDismissed', '1'); } catch (e) {} });
+  const ua = navigator.userAgent;
+  const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isIOS) {
+    $('install-text').textContent = 'Instálela en su iPhone: en Safari toque Compartir y luego “Agregar a inicio”.';
+    $('install-btn').hidden = true; box.hidden = false; return;
+  }
+  let deferred = null;
+  addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault(); deferred = e;
+    $('install-text').textContent = 'Instale Audiometría en su celular y úsela aunque no tenga internet.';
+    box.hidden = false;
+  });
+  $('install-btn').addEventListener('click', async () => {
+    if (!deferred) return;
+    deferred.prompt();
+    await deferred.userChoice.catch(() => null);
+    deferred = null; box.hidden = true;
+  });
+  addEventListener('appinstalled', () => { box.hidden = true; });
+})();
 
 /* -------------------------------- Inicio --------------------------------- */
 drawAudiogram($('ag-intro'), SAMPLE.thr, { age: 45, sex: 'M' });
