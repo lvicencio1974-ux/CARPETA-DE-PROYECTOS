@@ -98,7 +98,9 @@ Sirve la carpeta con `python3 -m http.server 8765 --directory <carpeta>` y usa P
 
 ## 8. Publicar y obtener el link
 
-La PWA necesita HTTPS. Opciones gratuitas, de la más simple a la más controlable:
+La PWA necesita HTTPS. **Antes de publicar, revisa si el código trae datos personales o internos** (nombres, correos, teléfonos, datos de la empresa). Un repositorio público los deja visibles para cualquiera. En ese caso pregunta al usuario y recomienda Netlify Drop, o quita esos datos antes de publicar en GitHub. Esto se aplicó con Supervisión de Turno P1 (`supervisor-turno/`).
+
+Opciones gratuitas, de la más simple a la más controlable:
 
 1. **Netlify Drop**: entra a https://app.netlify.com/drop y arrastra el `.zip` o la carpeta. Entrega al instante un link `https://<nombre>.netlify.app`, que se puede renombrar en «Site settings», y requiere crear una cuenta gratuita para que el sitio no expire.
 2. **GitHub Pages** (método usado para Mapa Ejecutivo, publicado en https://lvicencio1974-ux.github.io/mapa-ejecutivo/). La integración de Claude no puede crear repositorios, así que el usuario lo crea con un link ya completado: `https://github.com/new?name=<app>&visibility=public`. Luego Claude lo conecta con `add_repo` (acceso de escritura) y sube los archivos con un commit inicial en `main` que incluya `.nojekyll`. El usuario activa el sitio en `https://github.com/<usuario>/<app>/settings/pages`: Rama → `main` → `/ (raíz)` → Salvar. La ejecución «pages build and deployment», visible con `actions_list`, confirma que el sitio quedó publicado. En general: en un repositorio **público** (en uno privado requiere plan pago), ve a Settings → Pages → Deploy from a branch y elige la rama y la carpeta. El link queda como `https://<usuario>.github.io/<repo>/`.
