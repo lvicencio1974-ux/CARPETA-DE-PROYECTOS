@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Supervisor de Turno P1</title>
+<!-- pwa:start -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a1322">
+<meta name="description" content="Consola del supervisor de turno: rutina, ronda crítica, matriz de registros, equipos, bitácora y reporte de cierre.">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Supervisor P1">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- pwa:end -->
+</head>
+<body>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: consola de turno — barra lateral de módulos + área de trabajo; en móvil, pestañas horizontales */
+:root{
+  --bg:#0a1322; --panel:#101c31; --panel2:#15243d; --line:#22344f; --line2:#2d4363;
+  --fg:#e7eef8; --muted:#8ea0bd; --dim:#5f7291;
+  --accent:#ff7a1a; --accent-ink:#1a0d02; --data:#29d3ec;
+  --ok:#2fc66b; --warn:#f2a20c; --bad:#ef4646; --na:#5f7291;
+  --ok-bg:rgba(47,198,107,.14); --warn-bg:rgba(242,162,12,.14); --bad-bg:rgba(239,70,70,.15); --acc-bg:rgba(255,122,26,.12); --data-bg:rgba(41,211,236,.10);
+  --f-display:"Oswald","Arial Narrow","Roboto Condensed",Impact,sans-serif;
+  --f-body:"IBM Plex Sans","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",Consolas,"Courier New",monospace;
+  --r:8px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14.5px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--data);outline-offset:2px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;letter-spacing:.01em;text-wrap:balance;margin:0}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:linear-gradient(180deg,#0d1830,#0a1322);border-bottom:1px solid var(--line);padding-inline:16px}
+.top-in{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-block:10px;max-width:1440px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand .mark{width:34px;height:34px;border-radius:6px;background:var(--accent);display:grid;place-items:center;font-family:var(--f-display);font-weight:700;color:var(--accent-ink);font-size:17px;flex:none}
+.brand b{font-family:var(--f-display);font-size:18px;letter-spacing:.04em;font-weight:600;display:block;line-height:1.1}
+.brand span{font-size:11.5px;color:var(--muted)}
+.pilot{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;color:var(--accent);border:1px solid var(--accent);padding:2px 7px;border-radius:99px}
+.shiftbar{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto;align-items:center}
+.fld{display:flex;flex-direction:column;gap:2px}
+.fld label{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-family:var(--f-mono)}
+.in{background:var(--panel2);border:1px solid var(--line2);border-radius:6px;padding:6px 9px;min-width:0}
+.in:focus{border-color:var(--data);outline:none}
+select.in{padding-right:4px}
+.turno-seg{display:flex;border:1px solid var(--line2);border-radius:6px;overflow:hidden}
+.turno-seg button{background:var(--panel2);border:0;padding:6px 10px;cursor:pointer;font-size:13px;color:var(--muted)}
+.turno-seg button+button{border-left:1px solid var(--line2)}
+.turno-seg button.on{background:var(--accent);color:var(--accent-ink);font-weight:600}
+
+/* ---------- shell ---------- */
+.shell{display:grid;grid-template-columns:236px minmax(0,1fr);max-width:1440px;margin:0 auto;min-height:calc(100% - 64px)}
+nav.side{border-right:1px solid var(--line);padding:14px 10px;position:sticky;top:var(--toph,64px);align-self:start;max-height:calc(100vh - var(--toph,64px));overflow:auto}
+.navgrp{margin-bottom:14px}
+.navgrp .eyebrow{padding:0 10px 6px;display:block}
+.navbtn{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:none;border:0;border-radius:6px;padding:7px 10px;cursor:pointer;color:var(--muted);font-size:13.5px}
+.navbtn:hover{background:var(--panel)}
+.navbtn.on{background:var(--panel2);color:var(--fg);box-shadow:inset 3px 0 0 var(--accent)}
+.navbtn .ic{width:20px;text-align:center;font-family:var(--f-mono);font-size:12px;color:var(--dim)}
+.navbtn.on .ic{color:var(--accent)}
+.navbtn .pct{margin-left:auto;font-family:var(--f-mono);font-size:11px;color:var(--dim)}
+.navbtn .pct.g{color:var(--ok)} .navbtn .pct.y{color:var(--warn)} .navbtn .pct.r{color:var(--bad)}
+main{padding:18px 16px 60px;min-width:0}
+.sec{display:none} .sec.on{display:block}
+.sechead{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.sechead h2{font-size:26px}
+.sechead p{margin:4px 0 0;color:var(--muted);max-width:70ch}
+.sechead .act{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:var(--panel2);border:1px solid var(--line2);border-radius:6px;padding:7px 12px;cursor:pointer;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--data)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.ghost{background:none}
+.btn.danger:hover{border-color:var(--bad);color:var(--bad)}
+
+/* mobile nav */
+.mnav{display:none}
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr}
+  nav.side{display:none}
+  .mnav{display:flex;gap:6px;overflow-x:auto;padding:8px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:15;scrollbar-width:none}
+  .mnav button{flex:none;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:12.5px;color:var(--muted);cursor:pointer}
+  .mnav button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+  .top{position:static}
+  .shiftbar{margin-left:0;width:100%}
+}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:16px}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;position:relative;overflow:hidden}
+.kpi .v{font-family:var(--f-display);font-size:34px;font-weight:600;line-height:1.05;font-variant-numeric:tabular-nums}
+.kpi .v small{font-size:16px;color:var(--muted);margin-left:2px}
+.kpi .l{font-size:12px;color:var(--muted)}
+.kpi .bar{position:absolute;left:0;bottom:0;height:3px;background:var(--data)}
+.kpi.g .v{color:var(--ok)} .kpi.y .v{color:var(--warn)} .kpi.r .v{color:var(--bad)} .kpi.c .v{color:var(--data)}
+
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+@media (max-width:1000px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;min-width:0}
+.card h3{font-size:16px;margin-bottom:10px;display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap}
+.card h3 .eyebrow{margin-left:auto;font-weight:400}
+.stack{display:flex;flex-direction:column;gap:14px}
+
+.prog{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) 92px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);cursor:pointer}
+.prog:last-child{border-bottom:0}
+@media (max-width:560px){.prog{grid-template-columns:minmax(0,1fr) 92px}.prog .n{grid-column:1 / -1}}
+.prog .n{font-size:13px}
+.prog .track{height:8px;background:var(--panel2);border-radius:99px;overflow:hidden;display:flex}
+.prog .track i{display:block;height:100%}
+.prog .m{font-family:var(--f-mono);font-size:12px;text-align:right;color:var(--muted)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+
+.alertlist{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none}
+.alertlist li{background:var(--bad-bg);border-left:3px solid var(--bad);padding:7px 10px;border-radius:4px;font-size:13px}
+.alertlist li.w{background:var(--warn-bg);border-left-color:var(--warn)}
+.alertlist li b{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;color:var(--muted);display:block;font-weight:500}
+.empty{color:var(--dim);font-size:13px;padding:10px 0}
+
+.banner{display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:var(--acc-bg);border:1px solid rgba(255,122,26,.35);border-radius:var(--r);padding:10px 14px;margin-bottom:14px;font-size:13.5px}
+.banner.demo{background:var(--data-bg);border-color:rgba(41,211,236,.4)}
+.banner .btn{margin-left:auto}
+
+/* ---------- timeline (guía) ---------- */
+.tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:900px){.tl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.tl{grid-template-columns:1fr}}
+.tl .st{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.tl .st .t{font-family:var(--f-mono);font-size:11.5px;color:var(--accent)}
+.tl .st b{display:block;font-family:var(--f-display);font-weight:500;font-size:15px;margin:2px 0 4px}
+.tl .st p{margin:0;font-size:12.5px;color:var(--muted)}
+
+/* ---------- checklist items ---------- */
+.persons{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px}
+.persons .fld .in{width:100%}
+.modstat{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:10px}
+.modstat b{font-family:var(--f-mono);color:var(--fg);font-weight:500}
+.colhead{display:grid;gap:8px;align-items:end;padding:0 10px 6px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);position:sticky;top:var(--toph,64px);background:var(--bg);z-index:5;padding-top:6px;border-bottom:1px solid var(--line)}
+.colhead span.c{text-align:center}
+.grp{font-family:var(--f-display);font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--data);padding:14px 10px 6px;font-weight:500}
+.item{display:grid;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);border-radius:4px}
+.item:hover{background:rgba(255,255,255,.015)}
+.item.hasno{background:var(--bad-bg)}
+.item .num{font-family:var(--f-mono);font-size:12px;color:var(--dim)}
+.item .txt{min-width:0;font-size:13.8px}
+.item .txt .crit{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.1em;color:var(--accent);border:1px solid rgba(255,122,26,.5);border-radius:3px;padding:0 4px;margin-left:6px;vertical-align:1px;white-space:nowrap}
+.item .why{display:none;margin-top:5px;font-size:12.5px;color:var(--muted);border-left:2px solid var(--data);padding-left:8px}
+.item.showwhy .why{display:block}
+.qbtn{background:none;border:1px solid var(--line2);color:var(--dim);border-radius:50%;width:18px;height:18px;font-size:10.5px;cursor:pointer;margin-left:5px;padding:0;vertical-align:1px;font-family:var(--f-mono)}
+.qbtn:hover{color:var(--data);border-color:var(--data)}
+.cell{display:flex;flex-direction:column;align-items:center;gap:3px}
+.cell .cl{display:none;font-family:var(--f-mono);font-size:10px;color:var(--dim);letter-spacing:.08em}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:5px;overflow:hidden}
+.seg button{background:var(--panel2);border:0;width:34px;height:28px;cursor:pointer;font-size:13px;color:var(--dim);font-family:var(--f-mono)}
+.seg button+button{border-left:1px solid var(--line2)}
+.seg button.ok.on{background:var(--ok);color:#04220f;font-weight:700}
+.seg button.no.on{background:var(--bad);color:#2a0303;font-weight:700}
+.seg button.na.on{background:var(--na);color:#0a1322;font-weight:700}
+.dash{color:var(--dim);font-family:var(--f-mono);text-align:center}
+.obs{grid-column:2 / -1;display:none;gap:8px;flex-wrap:wrap}
+.item.hasno .obs,.item.shownote .obs{display:flex}
+.obs textarea{flex:1 1 280px;min-height:36px;resize:vertical;background:var(--panel2);border:1px solid var(--line2);border-radius:6px;padding:6px 9px;font-size:13px}
+.obs select{flex:0 1 230px}
+.notebtn{background:none;border:0;color:var(--dim);font-size:11.5px;cursor:pointer;padding:0;margin-left:6px;text-decoration:underline dotted}
+@media (max-width:760px){
+  .colhead{display:none}
+  .item{grid-template-columns:28px minmax(0,1fr)!important}
+  .item .cells{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:10px 14px;padding-left:28px}
+  .cell .cl{display:block}
+  .obs{grid-column:1 / -1}
+}
+@media (min-width:761px){.item .cells{display:contents}}
+
+/* ---------- matriz registros ---------- */
+.rtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.rtabs button{background:var(--panel);border:1px solid var(--line2);border-radius:6px;padding:7px 12px;cursor:pointer;font-size:13px;text-align:left}
+.rtabs button small{display:block;font-family:var(--f-mono);font-size:10.5px;color:var(--dim)}
+.rtabs button.on{border-color:var(--accent);background:var(--acc-bg)}
+.mx-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r)}
+table.mx{border-collapse:collapse;width:100%;min-width:640px}
+table.mx th,table.mx td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:center}
+table.mx th{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;background:var(--panel)}
+table.mx td:first-child,table.mx th:first-child{text-align:left}
+table.mx td:first-child b{display:block;font-weight:500}
+table.mx td:first-child small{color:var(--dim);font-size:11.5px}
+.mxc{width:100%;max-width:120px;border:1px solid var(--line2);border-radius:6px;padding:6px 4px;cursor:pointer;background:var(--panel2);font-size:12.5px;font-family:var(--f-mono)}
+.mxc[data-s="ok"]{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.mxc[data-s="par"]{background:var(--warn-bg);border-color:var(--warn);color:var(--warn)}
+.mxc[data-s="no"]{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.mxc[data-s="na"]{color:var(--dim);border-style:dashed}
+.chip{display:inline-block;font-family:var(--f-mono);font-size:11px;padding:2px 7px;border-radius:99px;border:1px solid var(--line2);color:var(--muted)}
+.chip.g{color:var(--ok);border-color:var(--ok)} .chip.y{color:var(--warn);border-color:var(--warn)} .chip.r{color:var(--bad);border-color:var(--bad)}
+
+/* ---------- centerline ---------- */
+.ltabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.ltabs button{background:var(--panel);border:1px solid var(--line2);border-radius:6px;padding:6px 12px;cursor:pointer;font-family:var(--f-display);font-size:15px;letter-spacing:.04em}
+.ltabs button.on{background:var(--data);color:#03222a;border-color:var(--data)}
+.ltabs button .chip{margin-left:6px;font-size:10px}
+table.cl{border-collapse:collapse;width:100%;min-width:760px}
+table.cl th,table.cl td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:middle}
+table.cl th{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500;background:var(--panel)}
+table.cl td.u{font-family:var(--f-mono);font-size:12px;color:var(--dim)}
+table.cl input{width:86px;background:var(--panel2);border:1px solid var(--line2);border-radius:5px;padding:5px 7px;font-family:var(--f-mono);font-size:13px;text-align:right}
+table.cl input.std{border-style:dashed}
+table.cl input:focus{border-color:var(--data);outline:none}
+.stt{font-family:var(--f-mono);font-size:11px;padding:3px 7px;border-radius:4px;white-space:nowrap}
+.stt.g{background:var(--ok-bg);color:var(--ok)} .stt.y{background:var(--warn-bg);color:var(--warn)} .stt.r{background:var(--bad-bg);color:var(--bad)} .stt.n{color:var(--dim)}
+.gauge{position:relative;height:6px;width:120px;background:var(--panel2);border-radius:99px}
+.gauge .win{position:absolute;top:0;bottom:0;left:25%;right:25%;background:rgba(47,198,107,.3);border-radius:99px}
+.gauge .pt{position:absolute;top:-3px;width:3px;height:12px;border-radius:2px;background:var(--fg)}
+.gauge .pt.b{background:var(--data)}
+
+/* ---------- velocidad / emergencias ---------- */
+.velgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.velgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.vel{background:var(--panel2);border:1px solid var(--line);border-top:3px solid var(--line2);border-radius:6px;padding:10px;min-width:0}
+.vel.g{border-top-color:var(--ok)} .vel.y{border-top-color:var(--warn)} .vel.r{border-top-color:var(--bad)}
+.vel .vv{font-size:24px;font-weight:500;line-height:1.2}
+.vel .vv small{font-size:13px;color:var(--muted)}
+.vel.g .vv{color:var(--ok)} .vel.y .vv{color:var(--warn)} .vel.r .vv{color:var(--bad)}
+.vel .vnote{font-size:11px;color:var(--data);margin:-4px 0 6px}
+.vel .vp{font-size:11.5px;color:var(--muted);margin-bottom:6px}
+.vel .vin{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.vel .vin label{font-family:var(--f-mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);display:flex;flex-direction:column;gap:2px}
+.vel .vin .in{width:100%;padding:4px 6px;font-size:13px}
+.emcard{border-color:rgba(239,70,70,.45)}
+.emcard h3{color:var(--bad)}
+.emline{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px;flex-wrap:wrap}
+.emline:last-child{border-bottom:0}
+.emline a{color:var(--fg);font-weight:600;text-decoration:none;font-size:14px}
+.emline b{font-weight:500;color:var(--fg)}
+.emerg{border-top:1px solid var(--line);padding-top:12px}
+.emrow{display:flex;flex-direction:column;padding:4px 10px;text-decoration:none;color:var(--muted);font-size:11.5px;line-height:1.3}
+.emrow b{color:var(--fg);font-size:12.5px;font-weight:500}
+a.emrow:hover b{color:var(--bad)}
+
+.mailbox{margin-top:26px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--acc-bg);border:1px solid rgba(255,122,26,.45);border-radius:8px;padding:12px 14px}
+.mailbox .mailto{font-size:12.5px;margin-top:3px;word-break:break-all}
+.savebox{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.mailnote{font-size:12px;color:var(--muted);margin:6px 0 0}
+.clock{display:flex;flex-direction:column;align-items:flex-start;padding:2px 12px;border-left:1px solid var(--line);margin-left:6px}
+.clock b{font-size:22px;font-weight:500;color:var(--data);line-height:1.1;letter-spacing:.02em}
+.clock span{font-size:11px;color:var(--muted);font-family:var(--f-mono)}
+@media (max-width:900px){.clock{border-left:0;margin-left:0;padding:0}}
+.hrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.hr{background:var(--panel2);border:1px solid var(--line2);border-radius:6px;padding:7px 8px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.hr span{font-size:11.5px;color:var(--muted)}
+.hr.ok{border-color:var(--ok);background:var(--ok-bg)}.hr.ok span{color:var(--ok)}
+.hr.miss{border-color:var(--bad);background:var(--bad-bg)}.hr.miss span{color:var(--bad)}
+.hr.now{border-color:var(--accent);background:var(--acc-bg);animation:pulse 1.6s infinite}.hr.now span{color:var(--accent)}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(255,122,26,.25)}}
+.hrgrp{margin-bottom:10px;opacity:.55}.hrgrp.cur{opacity:1}.hrgrp .eyebrow{display:block;margin-bottom:5px}
+.hr.off{cursor:pointer}
+.hrsact{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.hint{font-size:12px;color:var(--dim)}
+.alarm{position:fixed;inset:0;z-index:60;background:rgba(5,10,20,.78);display:none;align-items:center;justify-content:center;padding:16px}
+.alarm.on{display:flex}
+.alin{background:var(--panel);border:2px solid var(--accent);border-radius:12px;padding:22px 24px;max-width:520px;width:100%;box-shadow:0 0 0 6px rgba(255,122,26,.18);animation:pulse 1.6s infinite}
+.alin h2{font-size:30px;color:var(--accent);margin:4px 0 10px}
+.alist{margin:0 0 16px;padding-left:20px;color:var(--fg);font-size:14px}.alist li{margin:5px 0}
+.alin .row,.savedin .row{display:flex;gap:8px;flex-wrap:wrap}
+.savedbox{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:55;display:none;max-width:min(420px,calc(100% - 32px))}
+.savedbox.on{display:block}
+.savedin{background:var(--panel);border:1px solid var(--data);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.savedin span{font-size:12px;color:var(--muted);word-break:break-all}
+.savedin p{margin:0;font-size:13px;color:var(--muted)}
+@media print{.clock,.alarm,.savedbox{display:none!important}}
+/* ---------- bitácora ---------- */
+.bform{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;align-items:end}
+.bform .w2{grid-column:span 2} .bform .w3{grid-column:span 3} .bform .w6{grid-column:1 / -1}
+@media (max-width:900px){.bform{grid-template-columns:repeat(2,minmax(0,1fr))}.bform .w2,.bform .w3{grid-column:span 2}}
+.bform .in{width:100%}
+textarea.in{min-height:58px;resize:vertical}
+.blist{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.bent{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--dim);border-radius:6px;padding:10px 12px}
+.bent .h{font-family:var(--f-mono);font-size:13px}
+.bent .h small{display:block;color:var(--dim);font-size:11px}
+.bent .d{min-width:0}
+.bent .d b{font-weight:600}
+.bent .d p{margin:3px 0 0;font-size:13px;color:var(--muted)}
+.bent .r{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+@media (max-width:620px){.bent{grid-template-columns:1fr}.bent .r{align-items:flex-start;flex-direction:row;flex-wrap:wrap}}
+.cat-Seguridad{border-left-color:var(--bad)!important} .cat-Calidad{border-left-color:var(--data)!important} .cat-Proceso{border-left-color:#7aa7ff!important}
+.cat-Mantención{border-left-color:var(--warn)!important} .cat-Personal{border-left-color:#c084fc!important} .cat-MMPP{border-left-color:#94a3b8!important}
+.catsum{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- reporte ---------- */
+.rep{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;min-width:0;overflow-x:auto}
+@media (max-width:560px){.rep{padding:14px}}
+.rep h3{font-size:17px;margin:18px 0 8px;color:var(--data)}
+.rep h3:first-of-type{margin-top:6px}
+.rep table{border-collapse:collapse;width:100%;font-size:13px}
+.rep th,.rep td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}
+.rep th{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.rep td.n{font-family:var(--f-mono);text-align:right}
+.rephead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--accent);padding-bottom:10px}
+.rephead h2{font-size:22px}
+.signs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:40px}
+.signs div{border-top:1px solid var(--muted);padding-top:6px;font-size:12px;color:var(--muted);text-align:center}
+pre.wa{white-space:pre-wrap;background:var(--panel2);border:1px solid var(--line2);border-radius:6px;padding:12px;font-family:var(--f-mono);font-size:12px;max-height:340px;overflow:auto}
+
+/* ---------- historial ---------- */
+.hist{width:100%;border-collapse:collapse}
+.hist th,.hist td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;font-size:13px}
+.hist th{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.trend svg{display:block}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:6px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:50}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.confirm{display:none;gap:8px;align-items:center;flex-wrap:wrap;background:var(--bad-bg);border:1px solid var(--bad);border-radius:6px;padding:8px 10px;font-size:13px;margin-top:8px}
+.confirm.on{display:flex}
+.kbd{font-family:var(--f-mono);font-size:11px;border:1px solid var(--line2);border-radius:3px;padding:0 4px}
+.scale{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.scale div{background:var(--panel2);border-radius:6px;padding:8px 10px;font-size:12.5px;color:var(--muted)}
+.scale div b{display:block;color:var(--fg);font-size:13px}
+ul.tight{margin:6px 0 0;padding-left:18px;color:var(--muted);font-size:13px}
+ul.tight li{margin:3px 0}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- impresión ---------- */
+@media print{
+  :root{--bg:#fff;--panel:#fff;--panel2:#fff;--fg:#111;--muted:#444;--dim:#666;--line:#bbb;--line2:#999;--data:#0a5f73;--accent:#c4530a}
+  body{background:#fff;color:#111;font-size:11px}
+  .top .shiftbar,.mnav,nav.side,.sechead .act,.banner,.noprint,.qbtn,.notebtn{display:none!important}
+  .top{position:static;background:#fff;border-bottom:2px solid #c4530a}
+  .shell{display:block}
+  main{padding:8px 0}
+  .colhead{position:static}
+  .item{break-inside:avoid}
+  .seg button{border:1px solid #999;width:26px;height:20px;background:#fff!important;color:#111!important}
+  .seg button.on{background:#ddd!important;font-weight:700}
+  .card,.rep,.kpi{border-color:#bbb;break-inside:avoid}
+  .item .obs{display:flex!important}
+  .item .obs textarea{min-height:22px;border:0;border-bottom:1px dotted #999}
+  .item .obs select{display:none}
+}
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div class="mark">P1</div>
+      <div><b>SUPERVISIÓN DE TURNO</b><span>WINPACK · Planta 1 Área Higiénicos · Extrusión cast</span></div>
+      <span class="pilot">PILOTO</span>
+    </div>
+    <div class="clock" id="clockbox" title="Hora actual · alarma de supervisión cada hora en punto">
+      <b id="clk" class="mono">--:--:--</b><span id="nextal">Próxima supervisión --:--</span>
+    </div>
+    <div class="shiftbar">
+      <div class="fld"><label for="f-fecha">Fecha</label><input id="f-fecha" class="in mono" type="date"></div>
+      <div class="fld"><label>Turno</label>
+        <div class="turno-seg" id="f-turno">
+          <button data-t="M">Mañana</button><button data-t="T">Tarde</button><button data-t="N">Noche</button>
+        </div>
+      </div>
+      <div class="fld"><label for="f-sup">Supervisor</label><input id="f-sup" class="in" list="dl-sup" placeholder="Nombre" style="width:160px"></div>
+      <div class="fld"><label for="f-lid">Líder de turno</label><input id="f-lid" class="in" list="dl-lid" placeholder="Nombre" style="width:150px"></div>
+    </div>
+  </div>
+</header>
+<div class="mnav" id="mnav"></div>
+<!-- pwa:start -->
+<div class="installbar" id="install" hidden>
+  <span id="install-txt">Instala Supervisión de Turno en este equipo para abrirla como app, incluso sin internet.</span>
+  <button type="button" class="btn pri" id="install-btn" hidden>Instalar app</button>
+  <button type="button" class="btn ghost" id="install-close">Ahora no</button>
+</div>
+<style>
+.installbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;max-width:1440px;margin:10px auto 0;padding:9px 14px;background:var(--acc-bg);border:1px dashed var(--accent);border-radius:var(--r);font-size:13.5px;width:calc(100% - 32px)}
+.installbar span{flex:1 1 240px;min-width:0}
+.installbar[hidden]{display:none!important}
+@media print{.installbar{display:none!important}}
+</style>
+<!-- pwa:end -->
+<div class="shell">
+  <nav class="side" id="side"></nav>
+  <main id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+<div class="alarm" id="alarm" role="alertdialog" aria-labelledby="al-t"></div>
+
+<datalist id="dl-sup"><option value="Edinson San Martín"><option value="Claudio González"><option value="Luis Vicencio"></datalist>
+<datalist id="dl-lid"><option value="Bastián Fuentes"><option value="Rodrigo Valenzuela"><option value="Cristian Valenzuela"><option value="Edinson San Martín"><option value="Reemplazo de líder"><option value="Supervisor (cubre líder)"></datalist>
+<datalist id="dl-pers"><option value="Claudio Valenzuela"><option value="Carlos Tobar"><option value="Marco Carvajal"><option value="Nicolás Valdés"><option value="Jesús Meléndez"><option value="Francisco Caro"><option value="Benjamín Severino"><option value="Jhonny Castromonte"><option value="Gerardo Pérez"><option value="Matías Tapia"><option value="Sergio Velásquez"><option value="Elvis Pereira"><option value="Yeison Urbano"></datalist>
+
+<script>
+(function(){
+"use strict";
+/* =====================================================================
+   DATOS DEL PILOTO
+   ===================================================================== */
+const EMBED = (function(){try{return window.self!==window.top}catch(e){return true}})();
+const TURNOS = {M:{n:"Mañana",h:"07:00 – 15:00"},T:{n:"Tarde",h:"15:00 – 22:00"},N:{n:"Noche",h:"22:00 – 07:00"}};
+const ACCIONES = ["— Acción inmediata —","Corregido en el momento","Capacitado en terreno","Informado al líder","Informado a jefatura","Aviso a mantención","Producto retenido / segregado","Registrado en CENTINELA","Amonestación verbal registrada"];
+
+/* item: [id, texto, por qué / criterio, crítico, columnas aplicables (opcional)] */
+const MODS = [
+ {id:"SUP", ic:"S", n:"Rutina del Supervisor", short:"Mi rutina", who:"Supervisor de turno", cols:["Supervisor"], personLbl:null,
+  d:"Tu secuencia mínima del turno: recibir, asegurar, recorrer, formar y entregar. Los registros de cada cargo se auditan en la Matriz de registros.",
+  groups:[
+   ["Inicio de turno · primeros 30 min",[
+    ["s1","Recibir el turno en persona: fallas abiertas, producto retenido, cambios de programa y ausencias","Si no hubo entrega, regístralo en la bitácora.",1],
+    ["s2","Asignar puestos según la dotación real; ninguna línea activa sin operador responsable","Si falta el líder, el supervisor asume su rol y lo deja escrito en la bitácora.",1],
+    ["s3","Charla de seguridad de 5 minutos con verificación de EPP de todo el personal","Un tema, un hecho real, la regla y una pregunta. Registra asistentes.",1],
+    ["s4","Revisar programa de producción y OT; anticipar los cambios de producto del turno","Un cambio de producto mal preparado es la mayor fuente de scrap del turno."]
+   ]],
+   ["Durante el turno",[
+    ["s5","Ronda 1 en terreno y Matriz de registros · Ronda 1","Primero ver, después preguntar. El dato del sistema debe coincidir con la máquina."],
+    ["s6","Monitorear variables críticas cada hora en sala de control / Bitwise","Una tendencia vale más que un valor aislado."],
+    ["s7","Ronda empírica de equipos en las 6 máquinas (BC1, BC2, SML1, SML2, EREMA 1 y 2)","Tacto, oído y vista: temperaturas, vibraciones, flujo de agua y presión de emboss. Toda anomalía se avisa a mantención. Consulta también al mantenedor por su chequeo preventivo."],
+    ["s8","Ronda 2 y Matriz de registros · Ronda 2: orden, aseo, celular y disciplina","Confirma que lo corregido en la primera ronda se mantuvo."],
+    ["s9","Al menos una capacitación en punto clave, registrada","Yo hago, hacemos juntos, tú haces, yo verifico."]
+   ]],
+   ["Cierre de turno · últimos 45 min",[
+    ["s10","Matriz de registros · Ronda 3 al 100 % y tiempos improductivos reales con responsable","Sin estimaciones: inicio, término y responsable."],
+    ["s11","Entregar el turno en persona y enviar el reporte de cierre a la Jefatura de Planta","Pendientes explícitos, no \"todo normal\".",1]
+   ]]
+  ]},
+ {id:"CRI", ic:"!", n:"Ronda Crítica", short:"Ronda crítica", who:"Puntos críticos por área", cols:["L1","L2","SML1","SML2","EREMA","MMPP"], personLbl:null,
+  d:"Solo lo que no admite desviación: seguridad de las personas, equipos críticos, receta y producto no conforme. Se verifica en terreno al menos una vez por turno en cada área.",
+  groups:[
+   ["A · Personas",[
+    ["c1","EPP completo y celular solo para uso operativo","Celular en la mano = atención fuera de la máquina.",1],
+    ["c2","Guardas instaladas; sin manos en zonas de corte o atrapamiento","En EREMA: alimentación sin manos cerca de zonas de corte.",1],
+    ["c3","Piso sin pellet derramado y pasillos libres","El pellet en el piso es riesgo de caída.",1]
+   ]],
+   ["B · Equipos críticos",[
+    ["c4","Cuchillo Secumax en el puesto y ningún cuchillo retráctil en zona de rodillos","Retiro manual primero; Secumax solo si no es posible. El retráctil nunca sobre un rodillo.",1,["L1","L2","SML1","SML2"]],
+    ["c5","Chill roll, cerámicos, emboss y rodillos de goma sin marcas, golpes ni cortes","Cualquier marca en la superficie se transfiere al film.",1,["L1","L2","SML1","SML2"]],
+    ["c6","Cambio de mallas o trabajo en cabezal: máquina detenida, casting en posición de cambio y rodillos cubiertos","Marca N/A si no hubo intervención en el turno. Ayudantes en rodillos de goma, solo con el operador presente.",1,["L1","L2","SML1","SML2"]]
+   ]],
+   ["C · Receta y producto",[
+    ["c7","Receta, lado tratado y lado gofrado según OT","Verificación física, no solo en papel.",1,["L1","L2","SML1","SML2"]],
+    ["c8","Material cargado coincide con la receta y OT de cada línea","Doble verificación: MMPP + operador.",1,["MMPP"]],
+    ["c9","Material de entrada a EREMA segregado y sin contaminantes (papel, metal, cintas)","La contaminación entra aquí y vuelve a la línea como geles.",1,["EREMA"]],
+    ["c10","Producto no conforme retenido, identificado y segregado","Nada NC debe llegar al cliente.",1,["L1","L2","SML1","SML2","EREMA"]]
+   ]]
+  ]}
+];
+
+/* Ronda empírica de equipos */
+const EQP = {id:"EQP", ic:"≈", n:"Ronda Empírica de Equipos", short:"Ronda equipos", who:"Verificación por máquina", cols:["BC1","BC2","SML1","SML2","EREMA 1","EREMA 2"], personLbl:null,
+ d:"Verificación con tacto, oído y vista en cada máquina. Marca ✓ si está normal y ✗ si está anormal; toda anomalía se anota y se avisa a mantención.",
+ groups:[
+  ["A · Extrusora",[
+   ["e1","Temperatura de zona de alimentación normal","Zona de alimentación muy caliente puede fundir el pellet en la garganta y cortar el flujo (puenteo)."],
+   ["e2","Temperatura de caja reductora normal","Caja más caliente que de costumbre: revisar nivel de aceite y rodamientos."],
+   ["e3","Sin vibración anormal en caja reductora","Vibración o ruido nuevo anticipa falla de rodamientos o engranajes."]
+  ]],
+  ["B · Sistema de agua",[
+   ["e4","Temperatura de bombas de agua normal","Carcasa o motor sobrecalentado: posible falta de agua, cavitación o rodamiento."],
+   ["e5","Sin vibración anormal en bombas de agua","Vibración en bomba = desalineación, rodamiento o cavitación."],
+   ["e6","Flujo y temperatura de agua de rodillos chill roll y secundario correctos (al tacto)","Mangueras frías y con flujo constante. Manguera tibia = refrigeración deficiente, riesgo de bloqueo y defectos.",0,["BC1","BC2","SML1","SML2"]]
+  ]],
+  ["C · Rodillos",[
+   ["e7","Presión de emboss dentro del estándar","Anota el valor en la observación si está fuera del estándar.",0,["BC1","BC2","SML1","SML2"]]
+  ]]
+ ]};
+/* Consulta al mantenedor por su chequeo preventivo */
+const MNT = {id:"MNT", ic:"⚙", n:"Consulta a Mantención", short:"Mantención", who:"Chequeo preventivo del mantenedor", cols:["Consulta 1","Consulta 2"], personLbl:"Mantenedor",
+ d:"Pregunta al mantenedor de turno por su chequeo preventivo (sugerido: mitad y cierre de turno). Marca ✗ cuando reporte un subestándar y anota máquina, falla y prioridad.",
+ groups:[["Chequeo preventivo del mantenedor",[
+  ["k1","El mantenedor realizó su chequeo preventivo del turno","Si no lo hizo, anota el motivo y avisa a la jefatura de mantención."],
+  ["k2","Revisó vibraciones, temperaturas, niveles de aceite y fugas en las máquinas","Rutina predictiva básica: tacto, oído, termografía o vibración si dispone de equipos."],
+  ["k3","Sin subestándares detectados en su chequeo","Marca ✗ si reporta un subestándar: anota máquina, componente, falla y prioridad en la observación."],
+  ["k4","Subestándares reportados quedaron registrados en CENTINELA o bitácora","Marca N/A si no hubo subestándares."],
+  ["k5","Acción y plazo acordados con mantención para cada subestándar","Quién lo resuelve y cuándo. Marca N/A si no hubo subestándares."]
+ ]]]};
+const ALLMODS = ()=>MODS.concat([EQP,MNT]);
+
+/* KPI de velocidad (metas por línea, editables) y números de emergencia */
+const VEL_LINES = ["BC1","BC2","SML1","SML2","EREMA 1","EREMA 2"];
+const VEL_DEF = {BC1:170,BC2:220,SML1:320,SML2:220,"EREMA 1":190,"EREMA 2":190};
+const KPI_INFO = {BC1:{u:"m/min",k:"Velocidad"},BC2:{u:"m/min",k:"Velocidad",note:"Gramajes 16 · 18 · 21 · 23 g/m²"},SML1:{u:"m/min",k:"Velocidad"},SML2:{u:"m/min",k:"Velocidad"},
+ "EREMA 1":{u:"kg/h",k:"Producción",min:1,who:"Lo mide el operador"},"EREMA 2":{u:"kg/h",k:"Producción",min:1,who:"Lo mide el operador"}};
+const velCls=(l,p)=>p==null?"":KPI_INFO[l].min?(p>=1?"g":p>=.9?"y":"r"):(p>=.98?"g":p>=.9?"y":"r");
+const velMsg=(l,v)=>v.p==null?(v.meta===""?"Meta por definir":(KPI_INFO[l].who||"Ingresa el valor real")):Math.round(v.p*100)+(KPI_INFO[l].min?"% del mínimo":"% de la meta")+(KPI_INFO[l].min&&v.p<1?" · bajo mínimo":"");
+const MAIL_TO = ["Lvicencio@winpack.cl","esanmartin@winpack.cl","cgonzalez@winpack.cl"];
+const EMERG = [
+ ["Jefe de Planta","+56 9 8951 8158","+56989518158"],
+ ["Carabineros","133","133"],
+ ["Bomberos","132","132"],
+ ["Prevención Huechuraba · Ezequiel Asenjo","+56 9 9821 2781","+56998212781"],
+ ["Ambulancia IST","800 204 000","800204000"]
+];
+const IST_DIR = "Américo Vespucio 1720, Quilicura";
+
+/* Matriz de registros */
+const MX_COLS = [["ck","Checklist diario"],["qw","Autocontrol QW"],["cl","Centerline"],["bt","Bitácora"]];
+const MX_ROWS = [
+ ["lid","Líder de turno","Checklist líder + bitácora de turno",["ck","bt"]],
+ ["l1","Operador L1","Black Clawson 1",["ck","qw","cl","bt"]],
+ ["l2","Operador L2","Black Clawson 2",["ck","qw","cl","bt"]],
+ ["s1","Operador SML1","SML 1",["ck","qw","cl","bt"]],
+ ["s2","Operador SML2","SML 2",["ck","qw","cl","bt"]],
+ ["e1","Operador EREMA 1","Reciclado",["ck","cl","bt"]],
+ ["e2","Operador EREMA 2","Reciclado",["ck","cl","bt"]],
+ ["mp","Maestro MMPP","Bodega y abastecimiento",["ck","bt"]],
+ ["ab","Ayudantes BC","Líneas Black Clawson",["ck","qw"]],
+ ["as","Ayudantes SML","Líneas SML",["ck","qw"]]
+];
+const RONDAS = [["r1","Ronda 1","Inicio + 2 h"],["r2","Ronda 2","Mitad de turno"],["r3","Ronda 3","Cierre"]];
+const MX_STATES = ["","ok","par","no","na"];
+const MX_LBL = {"":"Pendiente","ok":"✓ Al día","par":"◐ Incompleto","no":"✗ No hecho","na":"N/A"};
+
+/* Centerline */
+const CL_LINES = ["L1","L2","SML1","SML2"];
+const CL_VARS = {
+ BC:[["t_ext","Temp. perfil extrusora","°C"],["t_die","Temp. cabezal","°C"],["p_pre","Presión antes de filtro","bar"],["rpm","Velocidad tornillo","rpm"],["vel","Velocidad de línea","m/min"],["gap","Air gap","mm"],["t_cr","Temp. agua chill roll","°C"],["p_emb","Presión rodillo emboss","bar"],["cor","Potencia tratamiento corona","kW"],["gr","Gramaje (scanner)","g/m²"]],
+ SML:[["t_ext","Temp. perfil extrusora","°C"],["t_die","Temp. cabezal","°C"],["p_pre","Presión antes de filtro","bar"],["rpm","Velocidad tornillo","rpm"],["vel","Velocidad de línea","m/min"],["gap","Air gap","mm"],["t_cr","Temp. agua chill roll","°C"],["mdo_r","Relación de estiramiento MDO","x"],["cor","Potencia tratamiento corona","kW"],["gr","Gramaje (scanner)","g/m²"]]
+};
+const lineType = l => l.startsWith("SML")?"SML":"BC";
+
+/* Bitácora */
+const CATS = ["Seguridad","Calidad","Proceso","Mantención","Personal","MMPP"];
+const RESP = ["Operaciones","Mantención","Desarrollo","Calidad","Externo / Servicios","Sin detención"];
+const AREAS = ["L1","L2","SML1","SML2","EREMA 1","EREMA 2","MMPP","General planta"];
+
+/* =====================================================================
+   ESTADO
+   ===================================================================== */
+const LS_CUR="p1sup_cur_v1", LS_HIST="p1sup_hist_v1", LS_STD="p1sup_clstd_v1";
+const ls = {
+  get(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},
+  del(k){try{localStorage.removeItem(k)}catch(e){}}
+};
+function today(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function guessTurno(){const h=new Date().getHours();return h>=7&&h<15?"M":h>=15&&h<22?"T":"N"}
+function blank(){
+  const mx={};RONDAS.forEach(([r])=>{mx[r]={};MX_ROWS.forEach(([id,,,ap])=>{mx[r][id]={};MX_COLS.forEach(([c])=>{mx[r][id][c]=ap.includes(c)?"":"na"})})});
+  return {v:1,meta:{fecha:today(),turno:guessTurno(),sup:"",lid:""},checks:{},obs:{},persons:{},mx,cl:{},bit:[],cierre:{com:"",pend:""},demo:false};
+}
+let S = ls.get(LS_CUR) || blank();
+let STD = ls.get(LS_STD) || {};
+let UI = {sec:"dash", ronda:"r1", line:"L1"};
+let saveT=null;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{ls.set(LS_CUR,S);refreshNav()},250)}
+
+/* =====================================================================
+   CÁLCULOS
+   ===================================================================== */
+function itemCols(mod,it){return it[4]||mod.cols}
+function modStats(mod){
+  let tot=0,ok=0,no=0,na=0,critNo=[];
+  const ch=S.checks[mod.id]||{};
+  mod.groups.forEach(([,items])=>items.forEach(it=>{
+    itemCols(mod,it).forEach(c=>{tot++;const v=(ch[it[0]]||{})[c];if(v==="ok")ok++;else if(v==="no"){no++;if(it[3])critNo.push({mod,it,c})}else if(v==="na")na++;});
+  }));
+  const ans=ok+no+na, eval_=ok+no;
+  return {tot,ok,no,na,ans,prog:tot?ans/tot:0,score:eval_?ok/eval_:null,critNo};
+}
+function mxStats(r){
+  let ok=0,den=0,pend=0,no=0;
+  const rs=r?[r]:RONDAS.map(x=>x[0]);
+  rs.forEach(rr=>MX_ROWS.forEach(([id])=>MX_COLS.forEach(([c])=>{const v=S.mx[rr][id][c];if(v==="na")return;if(v===""){pend++;return}den++;if(v==="ok")ok++;else if(v==="par")ok+=.5;else no++;})));
+  return {score:den?ok/den:null,pend,den,no};
+}
+function clStatus(std,tol,val){
+  if(val===""||val==null||std===""||std==null||tol===""||tol==null) return null;
+  const d=Math.abs(+val-+std),t=Math.abs(+tol);if(isNaN(d)||isNaN(t))return null;
+  if(t===0) return d===0?"g":"r";
+  return d<=.8*t?"g":d<=t?"y":"r";
+}
+function clGet(l,v){S.cl[l]=S.cl[l]||{};const o=S.cl[l][v]=S.cl[l][v]||{};const st=(STD[l]||{})[v]||{};if(o.std===undefined)o.std=st.std??"";if(o.tol===undefined)o.tol=st.tol??"";return o}
+function clStats(l){
+  let g=0,y=0,r=0,n=0;const lines=l?[l]:CL_LINES;
+  lines.forEach(ln=>CL_VARS[lineType(ln)].forEach(([v])=>{const o=(S.cl[ln]||{})[v]||{};["v1","v2"].forEach(k=>{const s=clStatus(o.std,o.tol,o[k]);if(s==="g")g++;else if(s==="y")y++;else if(s==="r")r++;})}));
+  n=g+y+r;return {g,y,r,n,score:n?(g+y)/n:null};
+}
+function eqStats(){const s=modStats(EQP);const anom=[];const ch=S.checks.EQP||{};EQP.groups.forEach(([,its])=>its.forEach(it=>itemCols(EQP,it).forEach(c=>{if((ch[it[0]]||{})[c]==="no")anom.push({it,c})})));return Object.assign(s,{anom})}
+function velGet(){S.vel=S.vel||{};const meta=(STD.vel)||{};const out={};VEL_LINES.forEach(l=>{const m=(meta[l]!==undefined&&meta[l]!=="")?meta[l]:VEL_DEF[l];const r=S.vel[l]??"";const p=(m!==""&&r!==""&&+m>0)?(+r)/(+m):null;out[l]={meta:m,real:r,p}});return out}
+function toMin(hhmm){if(!hhmm)return null;const [h,m]=hhmm.split(":").map(Number);return h*60+m}
+function durMin(a,b){const x=toMin(a),y=toMin(b);if(x==null||y==null)return 0;let d=y-x;if(d<0)d+=1440;return d}
+function bitStats(){const byResp={},byCat={};let min=0,open=0;S.bit.forEach(b=>{const m=+b.min||0;min+=m;byResp[b.resp]=(byResp[b.resp]||0)+m;byCat[b.cat]=(byCat[b.cat]||0)+1;if(b.estado!=="Cerrado")open++});return {min,byResp,byCat,open,n:S.bit.length}}
+function global(){
+  let ok=0,no=0,crit=[];MODS.forEach(m=>{const s=modStats(m);ok+=s.ok;no+=s.no;crit=crit.concat(s.critNo)});
+  return {score:(ok+no)?ok/(ok+no):null,crit,ok,no};
+}
+const pct = x => x==null?"—":Math.round(x*100)+"%";
+const cls = x => x==null?"":x>=.9?"g":x>=.75?"y":"r";
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* =====================================================================
+   NAVEGACIÓN
+   ===================================================================== */
+const SECS = [
+ ["Turno",[["dash","◉","Panel del turno"],["guia","?","Guía de uso"]]],
+ ["Gestión de datos",[["mx","▦","Matriz de registros"],["eq","≈","Ronda empírica de equipos"],["mnt","⚙","Consulta a mantención"],["bit","✎","Bitácora de novedades"]]],
+ ["Supervisor",MODS.map(m=>["m_"+m.id,m.ic,m.n])],
+ ["Cierre",[["rep","▤","Reporte de cierre"],["hist","↺","Historial del piloto"]]]
+];
+function navPct(id){
+  if(id.startsWith("m_")){const m=MODS.find(x=>"m_"+x.id===id);const s=modStats(m);return s.ans?{t:pct(s.prog),c:s.prog>=1?"g":""}:null}
+  if(id==="mx"){const s=mxStats();return s.den?{t:pct(s.score),c:cls(s.score)}:null}
+  if(id==="mnt"){const s=modStats(MNT);const sub=Object.values((S.checks.MNT||{}).k3||{}).filter(v=>v==="no").length;return s.ans?{t:sub?sub+" sub.":pct(s.prog),c:sub?"y":s.prog>=1?"g":""}:null}
+  if(id==="eq"){const s=eqStats();return s.ans?{t:s.anom.length?s.anom.length+" ✗":pct(s.prog),c:s.anom.length?"r":s.prog>=1?"g":""}:null}
+  if(id==="bit"){return S.bit.length?{t:String(S.bit.length),c:""}:null}
+  return null;
+}
+function refreshNav(){
+  const side=document.getElementById("side"),mn=document.getElementById("mnav");
+  const em=`<div class="navgrp emerg"><span class="eyebrow">Emergencias</span>${EMERG.map(([n,t,tel])=>`<a class="emrow" href="tel:${tel}"><span>${n}</span><b class="mono">${t}</b></a>`).join("")}<div class="emrow"><span>Centro IST más cercano</span><b>${IST_DIR}</b></div></div>`;
+  side.innerHTML=SECS.map(([g,items])=>`<div class="navgrp"><span class="eyebrow">${g}</span>${items.map(([id,ic,n])=>{const p=navPct(id);return `<button class="navbtn ${UI.sec===id?"on":""}" data-go="${id}"><span class="ic">${ic}</span>${n}${p?`<span class="pct ${p.c}">${p.t}</span>`:""}</button>`}).join("")}</div>`).join("")+em;
+  mn.innerHTML=SECS.flatMap(([,items])=>items).map(([id,,n])=>{const m=MODS.find(x=>"m_"+x.id===id);return `<button class="${UI.sec===id?"on":""}" data-go="${id}">${m?m.short:n}</button>`}).join("");
+}
+function go(id){UI.sec=id;render();refreshNav();try{window.scrollTo({top:0})}catch(e){};try{history.replaceState(null,"","#"+id)}catch(e){}}
+document.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){go(g.dataset.go)}});
+
+/* =====================================================================
+   RENDER
+   ===================================================================== */
+function render(){
+  const M=document.getElementById("main");
+  let h="";
+  if(S.demo) h+=`<div class="banner demo"><b>EJEMPLO</b> Estás viendo un turno de demostración con datos ficticios. <button class="btn" data-act="newshift">Empezar turno real</button></div>`;
+  switch(UI.sec){
+    case "dash":h+=rDash();break;
+    case "guia":h+=rGuia();break;
+    case "mx":h+=rMx();break;
+    case "eq":h+=rMod(EQP);break;
+    case "mnt":h+=rMod(MNT);break;
+    case "bit":h+=rBit();break;
+    case "rep":h+=rRep();break;
+    case "hist":h+=rHist();break;
+    default:h+=rMod(MODS.find(m=>"m_"+m.id===UI.sec)||MODS[0]);
+  }
+  M.innerHTML=`<section class="sec on">${h}</section>`;
+  afterRender();
+}
+
+function head(title,desc,act){return `<div class="sechead"><div><span class="eyebrow">${TURNOS[S.meta.turno].n} · ${TURNOS[S.meta.turno].h} · ${fmtDate(S.meta.fecha)}</span><h2>${title}</h2>${desc?`<p>${desc}</p>`:""}</div>${act?`<div class="act">${act}</div>`:""}</div>`}
+function fmtDate(f){if(!f)return"";const [y,m,d]=f.split("-");return `${d}/${m}/${y}`}
+const PRINT_BTN = ()=> EMBED?"":`<button class="btn" data-act="print">Imprimir</button>`;
+
+/* ----- Panel ----- */
+function rDash(){
+  const g=global(),mx=mxStats(),eq=eqStats(),bs=bitStats();
+  const started = g.ok+g.no+mx.den+eq.ans+bs.n>0;
+  let h=head("Panel del turno","Estado en tiempo real del turno: registros de cada cargo, puntos críticos, equipos, velocidades y novedades.",`${PRINT_BTN()}<button class="btn pri" data-go="rep">Ir al cierre</button>`);
+  if(!started&&!S.demo) h+=`<div class="banner"><span>Turno sin registros. Completa fecha, turno y nombres arriba, y parte por <b>Mi rutina</b> y la <b>Matriz de registros</b>.</span><button class="btn" data-act="demo">Ver turno de ejemplo</button></div>`;
+  h+=`<div class="kpis">
+   ${kpi(pct(g.score),"Rutina y ronda crítica",cls(g.score),g.score)}
+   ${kpi(String(g.crit.length),"Puntos críticos fallados",g.crit.length?"r":(g.ok?"g":""),null)}
+   ${kpi(pct(mx.score),"Registros al día (QW · CL · bitácora)",cls(mx.score),mx.score)}
+   ${kpi(eq.ans?String(eq.anom.length):"—","Anomalías en ronda de equipos",eq.ans?(eq.anom.length?"r":"g"):"",null)}
+   ${kpi(String(bs.min)+"<small>min</small>","Tiempo improductivo registrado","c",null)}
+  </div>`;
+  h+=`<div class="grid2"><div class="stack">`;
+  h+=`<div class="card"><h3>Rutina y ronda crítica <span class="eyebrow">verde = cumple · rojo = no cumple</span></h3>${MODS.map(m=>{const s=modStats(m);const w=s.tot||1;return `<div class="prog" data-go="m_${m.id}"><div class="n">${m.n}</div><div class="track"><i style="width:${s.ok/w*100}%;background:var(--ok)"></i><i style="width:${s.no/w*100}%;background:var(--bad)"></i><i style="width:${s.na/w*100}%;background:var(--na)"></i></div><div class="m">${s.ans}/${s.tot} · <b style="color:var(--${s.score==null?"dim":s.score>=.9?"ok":s.score>=.75?"warn":"bad"})">${pct(s.score)}</b></div></div>`}).join("")}
+    <div class="legend"><span><i style="background:var(--ok)"></i>Cumple</span><span><i style="background:var(--bad)"></i>No cumple</span><span><i style="background:var(--na)"></i>No aplica</span><span><i style="background:var(--panel2);border:1px solid var(--line2)"></i>Pendiente</span></div></div>`;
+  h+=`<div class="card"><h3>Matriz de registros por ronda</h3><div class="mx-wrap" style="border:0"><table class="mx" style="min-width:420px"><tr><th>Ronda</th>${MX_COLS.map(c=>`<th>${c[1]}</th>`).join("")}<th>Total</th></tr>${RONDAS.map(([r,n,sub])=>{const st=mxStats(r);return `<tr><td><b>${n}</b><small>${sub}</small></td>${MX_COLS.map(([c])=>{let ok=0,d=0;MX_ROWS.forEach(([id])=>{const v=S.mx[r][id][c];if(v==="na"||v==="")return;d++;ok+=v==="ok"?1:v==="par"?.5:0});const s=d?ok/d:null;return `<td><span class="chip ${cls(s)}">${pct(s)}</span></td>`}).join("")}<td><span class="chip ${cls(st.score)}">${pct(st.score)}</span></td></tr>`}).join("")}</table></div></div>`;
+  h+=`<div id="hrscard">${hrsCard()}</div>`;
+  h+=velCard();
+  h+=`</div><div class="stack">`;
+  h+=emergCard();
+  const alerts=g.crit.map(x=>`<li><b>${x.mod.n.toUpperCase()} · ${x.c}</b>${esc(x.it[1])}</li>`);
+  Object.entries((S.checks.MNT||{}).k3||{}).filter(([c,v])=>v==="no").forEach(([c])=>alerts.push(`<li class="w"><b>SUBESTÁNDAR MANTENCIÓN · ${c}${(S.persons.MNT||{})[c]?" · "+esc(S.persons.MNT[c]):""}</b>${esc(((S.obs.MNT||{}).k3||{}).t||"Subestándar reportado por el mantenedor")}</li>`));
+  eq.anom.forEach(x=>alerts.push(`<li class="w"><b>RONDA EQUIPOS · ${x.c}</b>${esc(x.it[1])}${((S.obs.EQP||{})[x.it[0]]||{}).t?" — "+esc(S.obs.EQP[x.it[0]].t):""}</li>`));
+  h+=`<div class="card"><h3>Alertas del turno</h3>${alerts.length?`<ul class="alertlist">${alerts.join("")}</ul>`:`<div class="empty">Sin puntos críticos fallados ni anomalías en equipos.</div>`}</div>`;
+  h+=`<div class="card"><h3>Últimas novedades <span class="eyebrow">${bs.open} abiertas</span></h3>${S.bit.length?S.bit.slice(-4).reverse().map(b=>`<div style="padding:6px 0;border-bottom:1px dashed var(--line);font-size:13px"><span class="mono" style="color:var(--accent)">${esc(b.hi)}</span> · <b>${esc(b.area)}</b> · ${esc(b.cat)} — ${esc(b.desc)}</div>`).join(""):`<div class="empty">Aún no hay novedades registradas.</div>`}<div style="margin-top:10px"><button class="btn" data-go="bit">Registrar novedad</button></div></div>`;
+  h+=`</div></div>`;
+  return h;
+}
+function velCard(){const V=velGet();return `<div class="card"><h3>KPI de producción <span class="eyebrow">líneas m/min · EREMA kg/h</span></h3><div class="velgrid">${VEL_LINES.map(l=>{const v=V[l],I=KPI_INFO[l];return `<div class="vel ${velCls(l,v.p)}"><span class="eyebrow">${l} · ${I.u}</span><div class="vv mono">${v.real!==""?esc(v.real):"—"}<small> / ${v.meta!==""?esc(v.meta):"?"}${I.min?" mín.":""}</small></div><div class="vp">${velMsg(l,v)}</div>${I.note?`<div class="vnote">${I.note}</div>`:""}<div class="vin"><label>Real<input class="in mono" inputmode="decimal" data-vel="${l}|real" value="${esc(v.real)}"></label><label>${I.min?"Mínimo":"Meta"}<input class="in mono" inputmode="decimal" data-vel="${l}|meta" value="${esc(v.meta)}"></label></div></div>`}).join("")}</div></div>`}
+function emergCard(){return `<div class="card emcard"><h3>Números de seguridad</h3>${EMERG.map(([n,t,tel])=>`<div class="emline"><span>${n}</span><a class="mono" href="tel:${tel}">${t}</a></div>`).join("")}<div class="emline"><span>Centro de atención IST más cercano</span><b>${IST_DIR}</b></div></div>`}
+function kpi(v,l,c,frac){return `<div class="kpi ${c}"><div class="v">${v}</div><div class="l">${l}</div>${frac!=null?`<div class="bar" style="width:${Math.round(frac*100)}%;background:var(--${c==="g"?"ok":c==="y"?"warn":c==="r"?"bad":"data"})"></div>`:""}</div>`}
+
+/* ----- Guía ----- */
+function rGuia(){
+  return head("Guía de uso del piloto","Cómo se usa esta herramienta durante el turno y qué se espera del Supervisor de Turno.")+
+  `<div class="stack">
+   <div class="card"><h3>La jornada del supervisor</h3><div class="tl">
+    <div class="st"><span class="t">0:00 – 0:30</span><b>Recibir y asegurar</b><p>Entrega de turno, asistencia, asignación de puestos, charla de 5 min, EPP, Secumax.</p></div>
+    <div class="st"><span class="t">0:30 – 2:00</span><b>Ronda 1</b><p>Todas las líneas, EREMA y MMPP. Ronda crítica. Matriz de registros R1.</p></div>
+    <div class="st"><span class="t">Mitad de turno</span><b>Ronda de equipos y Ronda 2</b><p>Ronda empírica en las 6 máquinas. Capacitación en punto clave. Matriz R2. Disciplina.</p></div>
+    <div class="st"><span class="t">Últimos 45 min</span><b>Cerrar y entregar</b><p>Matriz R3 al 100 %, tiempos improductivos, reporte de cierre, entrega en persona.</p></div>
+   </div></div>
+   <div class="grid2">
+    <div class="card"><h3>Mi rutina y Ronda crítica</h3><p style="color:var(--muted);font-size:13px;margin:0 0 8px">Solo dos checklists: tu rutina (11 puntos) y la ronda crítica por área (10 puntos). Lo que cada cargo registra se audita en la Matriz.</p>
+     <div class="scale"><div><b style="color:var(--ok)">✓ Cumple</b>Lo verificaste en terreno y está conforme.</div><div><b style="color:var(--bad)">✗ No cumple</b>Exige observación y acción inmediata.</div><div><b style="color:var(--muted)">N/A</b>No aplica hoy (línea detenida, sin ese equipo).</div></div>
+     <ul class="tight"><li>Los puntos marcados <span class="crit" style="font-family:var(--f-mono);font-size:10px;color:var(--accent);border:1px solid var(--accent);border-radius:3px;padding:0 4px">CRÍTICO</span> son de seguridad, equipos críticos o producto. Un ✗ aparece como alerta en el panel.</li>
+     <li>El botón <span class="kbd">?</span> muestra por qué existe cada punto. Úsalo para explicar, no solo para marcar.</li>
+     <li>El % de cumplimiento se calcula como ✓ / (✓ + ✗). Los N/A no cuentan.</li></ul></div>
+    <div class="card"><h3>Los 4 registros que se auditan</h3>
+     <ul class="tight"><li><b>Checklist diario</b> de cada cargo (líder, operadores, EREMA, MMPP, ayudantes), completo y con datos reales.</li>
+     <li><b>Autocontrol en Quality Window</b> en la frecuencia definida, sin atrasos ni datos copiados.</li>
+     <li><b>Centerline</b> validado: variables dentro de la ventana o desviación justificada.</li>
+     <li><b>Bitácora de novedades</b> con hora, descripción, acción y responsable.</li></ul>
+     <p style="color:var(--muted);font-size:13px;margin:10px 0 0">En la Matriz de registros, cada celda se toca para avanzar: Pendiente → Al día → Incompleto → No hecho → N/A.</p></div>
+   </div>
+   <div class="card"><h3>Guardado de datos</h3><ul class="tight">
+    <li>Todo se guarda automáticamente en este equipo y navegador mientras trabajas.</li>
+    <li>Al terminar, usa <b>Cerrar y archivar turno</b> en el Reporte de cierre. Queda en el Historial del piloto para ver la tendencia.</li>
+    ${EMBED?"":`<li>Para respaldar o llevar los datos a otro PC, usa <b>Descargar respaldo</b> en el Historial (archivo .json) e <b>Importar</b> en el otro equipo.</li>`}
+    <li>Si un equipo se comparte entre supervisores, cada turno queda archivado por fecha y turno.</li></ul></div>
+  </div>`;
+}
+
+/* ----- Checklist module ----- */
+function rMod(m){
+  const s=modStats(m);
+  let h=head(m.n,m.d,`${PRINT_BTN()}<button class="btn ghost" data-act="allok" data-m="${m.id}">Marcar pendientes como ✓</button><button class="btn ghost danger" data-act="clearmod" data-m="${m.id}">Limpiar</button>`);
+  h+=`<div class="confirm" id="cf-${m.id}">¿Borrar todas las respuestas de ${m.n}? <button class="btn danger" data-act="clearmod-yes" data-m="${m.id}">Sí, borrar</button><button class="btn" data-act="cf-no">Cancelar</button></div>`;
+  h+=`<div class="confirm" id="cfok-${m.id}" style="background:var(--warn-bg);border-color:var(--warn)">Solo marca ✓ lo que verificaste en terreno. ¿Continuar? <button class="btn" data-act="allok-yes" data-m="${m.id}">Sí, marcar</button><button class="btn" data-act="cf-no">Cancelar</button></div>`;
+  if(m.personLbl){
+    S.persons[m.id]=S.persons[m.id]||{};
+    h+=`<div class="persons">${m.cols.map(c=>`<div class="fld"><label for="p-${m.id}-${c}">${m.personLbl} · ${c}</label><input class="in" id="p-${m.id}-${c.replace(/\s/g,"")}" list="${m.id==="LID"?"dl-lid":m.id==="MNT"?"":"dl-pers"}" data-person="${m.id}" data-col="${c}" value="${esc(S.persons[m.id][c]||"")}" placeholder="Nombre"></div>`).join("")}</div>`;
+  }
+  h+=`<div class="modstat"><span>Avance <b>${s.ans}/${s.tot}</b></span><span>Cumplimiento <b class="mono" style="color:var(--${s.score==null?"dim":s.score>=.9?"ok":s.score>=.75?"warn":"bad"})">${pct(s.score)}</b></span><span>✗ <b>${s.no}</b></span><span>Críticos fallados <b style="color:var(--${s.critNo.length?"bad":"fg"})">${s.critNo.length}</b></span></div>`;
+  const n=m.cols.length;const gtc=`2.4rem minmax(0,1fr) repeat(${n},${n>2?"7.6rem":"8.4rem"})`;
+  h+=`<div class="colhead" style="grid-template-columns:${gtc}"><span>N°</span><span>Punto de control</span>${m.cols.map(c=>`<span class="c">${c}</span>`).join("")}</div>`;
+  let k=0;const ch=S.checks[m.id]||{},ob=S.obs[m.id]||{};
+  m.groups.forEach(([g,items])=>{
+    h+=`<div class="grp">${g}</div>`;
+    items.forEach(it=>{
+      k++;const id=it[0],cols=itemCols(m,it),st=ch[id]||{},o=ob[id]||{};
+      const hasno=cols.some(c=>st[c]==="no");
+      h+=`<div class="item ${hasno?"hasno":""} ${o.t&&!hasno?"shownote":""}" id="it-${m.id}-${id}" style="grid-template-columns:${gtc}">
+       <span class="num">${String(k).padStart(2,"0")}</span>
+       <div class="txt">${esc(it[1])}${it[3]?`<span class="crit">CRÍTICO</span>`:""}${it[2]?`<button class="qbtn" data-act="why" data-t="it-${m.id}-${id}" aria-label="Por qué">?</button>`:""}<button class="notebtn noprint" data-act="note" data-t="it-${m.id}-${id}">nota</button>${it[2]?`<div class="why">${esc(it[2])}</div>`:""}</div>
+       <div class="cells">${m.cols.map(c=>cols.includes(c)?`<div class="cell"><span class="cl">${c}</span><div class="seg" role="group" aria-label="${c}">${["ok","no","na"].map(v=>`<button class="${v} ${st[c]===v?"on":""}" data-chk="${m.id}|${id}|${c}|${v}" aria-pressed="${st[c]===v}">${v==="ok"?"✓":v==="no"?"✗":"N/A"}</button>`).join("")}</div></div>`:`<div class="cell"><span class="cl">${c}</span><span class="dash">—</span></div>`).join("")}</div>
+       <div class="obs"><textarea data-obs="${m.id}|${id}" placeholder="Observación: qué se encontró, en qué línea, quién">${esc(o.t||"")}</textarea><select class="in" data-acc="${m.id}|${id}">${ACCIONES.map((a,i)=>`<option value="${i?esc(a):""}" ${o.a===a?"selected":""}>${a}</option>`).join("")}</select></div>
+      </div>`;
+    });
+  });
+  return h;
+}
+
+/* ----- Matriz ----- */
+function rMx(){
+  const r=UI.ronda,st=mxStats(r);
+  let h=head("Matriz de registros","Auditoría del ingreso de datos de todos los cargos. Toca cada celda después de verificar el registro en el sistema y en la máquina.",`${PRINT_BTN()}`);
+  h+=`<div class="rtabs">${RONDAS.map(([id,n,sub])=>{const s=mxStats(id);return `<button class="${r===id?"on":""}" data-ronda="${id}">${n} <span class="chip ${cls(s.score)}">${pct(s.score)}</span><small>${sub} · ${s.pend} pendientes</small></button>`}).join("")}<button data-act="copyr" class="noprint" title="Copia el estado de la ronda anterior">Copiar ronda anterior<small>para partir desde lo ya auditado</small></button></div>`;
+  h+=`<div class="mx-wrap"><table class="mx"><thead><tr><th>Cargo / puesto</th>${MX_COLS.map(c=>`<th>${c[1]}</th>`).join("")}</tr></thead><tbody>${MX_ROWS.map(([id,n,sub])=>`<tr><td><b>${n}</b><small>${sub}</small></td>${MX_COLS.map(([c])=>{const v=S.mx[r][id][c];return `<td><button class="mxc" data-mx="${r}|${id}|${c}" data-s="${v}">${MX_LBL[v]}</button></td>`}).join("")}</tr>`).join("")}</tbody></table></div>`;
+  h+=`<div class="legend" style="margin-top:10px"><span class="chip g">✓ Al día</span><span class="chip y">◐ Incompleto o atrasado (vale 50 %)</span><span class="chip r">✗ No realizado</span><span class="chip">N/A no aplica al cargo</span></div>`;
+  h+=`<div class="card" style="margin-top:14px"><h3>Criterio de auditoría</h3><ul class="tight">
+   <li><b>Checklist diario:</b> completo, firmado y con valores que coinciden con la máquina.</li>
+   <li><b>QW:</b> último autocontrol dentro de la frecuencia; sin valores repetidos idénticos entre controles.</li>
+   <li><b>Centerline:</b> variables registradas y desviaciones con justificación escrita.</li>
+   <li><b>Bitácora:</b> novedades con hora; detenciones con inicio, término y causa.</li>
+   <li>Lo que esté ✗ o ◐ se corrige en el momento con la persona y se anota en la bitácora si se repite.</li></ul></div>`;
+  return h;
+}
+
+/* ----- Centerline ----- */
+function rCl(){
+  const l=UI.line,t=lineType(l);
+  let h=head("Validación de centerline","Registra el estándar y la tolerancia de cada variable (una sola vez, quedan guardados para la línea) y valida los valores reales dos veces en el turno.",`${PRINT_BTN()}<button class="btn" data-act="savestd">Guardar estándares de ${l}</button>`);
+  h+=`<div class="ltabs">${CL_LINES.map(x=>{const s=clStats(x);return `<button class="${x===l?"on":""}" data-line="${x}">${x}${s.n?`<span class="chip ${cls(s.score)}">${pct(s.score)}</span>`:""}</button>`}).join("")}</div>`;
+  const vh=((S.cl[l]||{})._h)||{};
+  h+=`<div class="mx-wrap"><table class="cl"><thead><tr><th>Variable</th><th>Unidad</th><th>Estándar</th><th>Tol. ±</th><th>Validación 1 <input type="time" class="in mono" data-clh="${l}|h1" value="${esc(vh.h1||"")}" style="width:96px;margin-left:4px;padding:2px 4px"></th><th>Estado</th><th>Validación 2 <input type="time" class="in mono" data-clh="${l}|h2" value="${esc(vh.h2||"")}" style="width:96px;margin-left:4px;padding:2px 4px"></th><th>Estado</th><th>Posición en ventana</th></tr></thead><tbody>`;
+  CL_VARS[t].forEach(([v,n,u])=>{
+    const o=clGet(l,v);
+    h+=`<tr><td>${n}</td><td class="u">${u}</td>
+     <td><input class="std" inputmode="decimal" data-cl="${l}|${v}|std" value="${esc(o.std)}"></td>
+     <td><input class="std" inputmode="decimal" data-cl="${l}|${v}|tol" value="${esc(o.tol)}"></td>
+     <td><input inputmode="decimal" data-cl="${l}|${v}|v1" value="${esc(o.v1??"")}"></td><td>${sttHtml(clStatus(o.std,o.tol,o.v1))}</td>
+     <td><input inputmode="decimal" data-cl="${l}|${v}|v2" value="${esc(o.v2??"")}"></td><td>${sttHtml(clStatus(o.std,o.tol,o.v2))}</td>
+     <td>${gaugeHtml(o)}</td></tr>`;
+  });
+  h+=`</tbody></table></div>`;
+  h+=`<div class="grid2" style="margin-top:14px"><div class="card"><h3>Lectura del estado</h3><div class="scale"><div><b style="color:var(--ok)">En ventana</b>Desviación ≤ 80 % de la tolerancia.</div><div><b style="color:var(--warn)">En el borde</b>Entre 80 % y 100 %: vigilar tendencia.</div><div><b style="color:var(--bad)">Fuera</b>Sobre la tolerancia: corregir o justificar en bitácora.</div></div></div>
+   <div class="card"><h3>Ante una variable fuera</h3><ul class="tight"><li>Verifica la lectura en la máquina antes de actuar.</li><li>Pregunta al operador qué cambió y desde cuándo.</li><li>Corrige un solo parámetro a la vez y espera la respuesta del proceso.</li><li>Registra la desviación y la acción en la Bitácora (categoría Proceso).</li></ul></div></div>`;
+  return h;
+}
+function sttHtml(s){return s==="g"?`<span class="stt g">EN VENTANA</span>`:s==="y"?`<span class="stt y">BORDE</span>`:s==="r"?`<span class="stt r">FUERA</span>`:`<span class="stt n">—</span>`}
+function gaugeHtml(o){
+  const std=+o.std,tol=Math.abs(+o.tol);if(o.std===""||o.tol===""||isNaN(std)||isNaN(tol)||tol===0)return `<span class="stt n">—</span>`;
+  const pos=v=>{if(v===""||v==null||isNaN(+v))return null;const x=50+((+v-std)/(2*tol))*50;return Math.max(1,Math.min(99,x))};
+  const p1=pos(o.v1),p2=pos(o.v2);
+  return `<div class="gauge" title="Ventana verde = estándar ± tolerancia"><div class="win"></div>${p1!=null?`<div class="pt" style="left:${p1}%"></div>`:""}${p2!=null?`<div class="pt b" style="left:${p2}%"></div>`:""}</div>`;
+}
+
+/* ----- Bitácora ----- */
+function rBit(){
+  const bs=bitStats();
+  const now=new Date();const hh=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+  let h=head("Bitácora de novedades","Registro único de eventos del turno. Cada detención con hora de inicio, término y responsable real: es la base de los tiempos improductivos.",PRINT_BTN());
+  h+=`<form class="card bform noprint" id="bform" autocomplete="off">
+   <div class="fld"><label for="b-hi">Hora inicio</label><input class="in mono" type="time" id="b-hi" value="${hh}" required></div>
+   <div class="fld"><label for="b-hf">Hora término</label><input class="in mono" type="time" id="b-hf"></div>
+   <div class="fld"><label for="b-area">Línea / área</label><select class="in" id="b-area">${AREAS.map(a=>`<option>${a}</option>`).join("")}</select></div>
+   <div class="fld"><label for="b-cat">Categoría</label><select class="in" id="b-cat">${CATS.map(a=>`<option>${a}</option>`).join("")}</select></div>
+   <div class="fld w2"><label for="b-resp">Responsable de la detención</label><select class="in" id="b-resp">${RESP.map(a=>`<option ${a==="Sin detención"?"selected":""}>${a}</option>`).join("")}</select></div>
+   <div class="fld w3"><label for="b-desc">Qué pasó</label><textarea class="in" id="b-desc" required placeholder="Ej.: corte de film en bobinador por arruga en lado operador"></textarea></div>
+   <div class="fld w3"><label for="b-acc">Acción tomada</label><textarea class="in" id="b-acc" placeholder="Ej.: se ajustó tensión, se avisó a mantención (Cristián R.)"></textarea></div>
+   <div class="fld w2"><label for="b-quien">Informado a</label><input class="in" id="b-quien" placeholder="Líder, mantención, jefatura, calidad"></div>
+   <div class="fld"><label for="b-est">Estado</label><select class="in" id="b-est"><option>Abierto</option><option>Cerrado</option></select></div>
+   <div class="fld"><label for="b-min">Minutos (auto)</label><input class="in mono" id="b-min" inputmode="numeric" placeholder="auto"></div>
+   <div class="fld w2" style="flex-direction:row;gap:8px;justify-content:flex-end"><button class="btn pri" type="submit">Registrar novedad</button></div>
+  </form>`;
+  h+=`<div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:14px">${kpi(String(bs.n),"Novedades","",null)}${kpi(String(bs.open),"Abiertas",bs.open?"y":"g",null)}${kpi(bs.min+"<small>min</small>","Tiempo improductivo","c",null)}${RESP.filter(r=>bs.byResp[r]).map(r=>kpi(bs.byResp[r]+"<small>min</small>",r,"",null)).join("")}</div>`;
+  h+=`<div class="blist">${S.bit.length?S.bit.slice().sort((a,b)=>(toMin(a.hi)??0)-(toMin(b.hi)??0)).map(b=>`<div class="bent cat-${esc(b.cat)}"><div class="h">${esc(b.hi)}${b.hf?`–${esc(b.hf)}`:""}<small>${b.min?b.min+" min":"sin detención"}</small></div><div class="d"><b>${esc(b.area)} · ${esc(b.cat)}</b> — ${esc(b.desc)}${b.acc?`<p>Acción: ${esc(b.acc)}</p>`:""}${b.quien?`<p>Informado a: ${esc(b.quien)}</p>`:""}</div><div class="r"><span class="chip">${esc(b.resp)}</span><button class="chip ${b.estado==="Cerrado"?"g":"y"}" style="cursor:pointer;background:none" data-bstate="${b.id}">${esc(b.estado)}</button><button class="btn ghost danger noprint" style="padding:2px 8px;font-size:12px" data-bdel="${b.id}">Eliminar</button></div></div>`).join(""):`<div class="empty">Sin novedades. Registra cada detención, falla, incidente, desviación de calidad o tema de personal en el momento en que ocurre.</div>`}</div>`;
+  return h;
+}
+
+/* ----- Reporte ----- */
+function buildText(){
+  const g=global(),mx=mxStats(),eq=eqStats(),bs=bitStats(),T=TURNOS[S.meta.turno],V=velGet();
+  let t=`*REPORTE SUPERVISIÓN DE TURNO · PLANTA 1 HIGIÉNICOS*\n${fmtDate(S.meta.fecha)} · Turno ${T.n} (${T.h})\nSupervisor: ${S.meta.sup||"—"} · Líder: ${S.meta.lid||"—"}\n\n`;
+  t+=`*Indicadores*\n• Rutina y ronda crítica: ${pct(g.score)}\n• Puntos críticos fallados: ${g.crit.length}\n• Registros al día: ${pct(mx.score)}\n• Anomalías en equipos: ${eq.ans?eq.anom.length:"sin ronda"}\n• Tiempo improductivo: ${bs.min} min\n• Controles horarios: ${hrsStats().ok}/${hrsStats().tot}${Object.keys(S.hrs||{}).length?" ("+Object.entries(S.hrs).map(([k,v])=>k+":30→"+v).join(", ")+")":""}\n\n`;
+  const vl=VEL_LINES.filter(l=>V[l].real!=="");if(vl.length)t+=`*KPI de producción (real / meta)*\n`+vl.map(l=>`• ${l}: ${V[l].real} / ${V[l].meta||"—"}${KPI_INFO[l].min?" mín.":""} ${KPI_INFO[l].u}${V[l].p!=null?" ("+Math.round(V[l].p*100)+"%)":""}${KPI_INFO[l].min&&V[l].p!=null&&V[l].p<1?" ⚠ bajo mínimo":""}`).join("\n")+"\n\n";
+  {const sub=Object.entries((S.checks.MNT||{}).k3||{}).filter(([c,v])=>v==="no");const ok=Object.values((S.checks.MNT||{}).k1||{}).filter(v=>v==="ok").length;if(sub.length||ok)t+=`*Consulta a mantención*\n• Chequeos preventivos confirmados: ${ok}\n`+(sub.length?`• Subestándares reportados: ${((S.obs.MNT||{}).k3||{}).t||sub.length}\n`:"• Sin subestándares reportados\n")+"\n"}
+  if(eq.anom.length)t+=`*Anomalías en ronda de equipos*\n`+eq.anom.map(x=>`• [${x.c}] ${x.it[1]}${((S.obs.EQP||{})[x.it[0]]||{}).t?" → "+S.obs.EQP[x.it[0]].t:""}`).join("\n")+"\n\n";
+  t+=`*Rutina y ronda crítica*\n`+MODS.map(m=>{const s=modStats(m);return `• ${m.n}: ${pct(s.score)} (${s.ans}/${s.tot})`}).join("\n")+"\n";
+  if(g.crit.length){t+=`\n*Críticos fallados*\n`+g.crit.map(x=>`• [${x.mod.short} · ${x.c}] ${x.it[1]}${(S.obs[x.mod.id]||{})[x.it[0]]?.t?" → "+S.obs[x.mod.id][x.it[0]].t:""}`).join("\n")+"\n"}
+  const obsList=[];MODS.forEach(m=>{const ob=S.obs[m.id]||{};Object.keys(ob).forEach(k=>{const it=m.groups.flatMap(g=>g[1]).find(i=>i[0]===k);if(it&&(ob[k].t||ob[k].a))obsList.push(`• [${m.short}] ${it[1]}: ${ob[k].t||""}${ob[k].a?" ("+ob[k].a+")":""}`)})});
+  if(obsList.length)t+=`\n*Observaciones*\n${obsList.join("\n")}\n`;
+  if(S.bit.length){t+=`\n*Novedades*\n`+S.bit.map(b=>`• ${b.hi}${b.hf?"–"+b.hf:""} ${b.area} [${b.cat}] ${b.desc}${b.min?` · ${b.min} min (${b.resp})`:""} · ${b.estado}`).join("\n")+"\n"}
+  const rr=Object.entries(bs.byResp).filter(([k,v])=>v);if(rr.length)t+=`\n*Tiempo improductivo por responsable*\n`+rr.map(([k,v])=>`• ${k}: ${v} min`).join("\n")+"\n";
+  if(S.cierre.pend)t+=`\n*Pendientes para el turno entrante*\n${S.cierre.pend}\n`;
+  if(S.cierre.com)t+=`\n*Comentarios del supervisor*\n${S.cierre.com}\n`;
+  return t;
+}
+function rRep(){
+  const g=global(),mx=mxStats(),eq=eqStats(),bs=bitStats(),T=TURNOS[S.meta.turno],V=velGet();
+  let h=head("Reporte de cierre","Resumen automático del turno para la Jefatura de Planta. Completa pendientes y comentarios, copia el texto y archiva el turno.",`<button class="btn" data-act="saveall">⤓ Guardar todo en el PC</button><button class="btn" data-act="printall">⎙ Imprimir reporte completo</button><button class="btn" data-act="copy">Copiar texto</button><button class="btn pri" data-act="archive">Cerrar y archivar turno</button>`);
+  if(EMBED) h+=`<div class="banner"><span>En esta página publicada, <b>Guardar todo</b> pide confirmar la descarga. <b>Imprimir</b> descarga el reporte, que al abrirse se imprime solo.</span></div>`;
+  h+=`<div class="confirm" id="cf-arch" style="background:var(--warn-bg);border-color:var(--warn)">El turno quedará guardado en el Historial y se abrirá uno nuevo en blanco. <button class="btn pri" data-act="archive-yes">Archivar y abrir turno nuevo</button><button class="btn" data-act="cf-no">Cancelar</button></div>`;
+  h+=`<div class="grid2"><div class="rep">
+   <div class="rephead"><div><span class="eyebrow">WINPACK · Planta 1 Área Higiénicos</span><h2>Reporte de Supervisión de Turno</h2></div><div class="mono" style="text-align:right;font-size:12.5px">${fmtDate(S.meta.fecha)}<br>Turno ${T.n} · ${T.h}</div></div>
+   <p style="margin:10px 0 0;font-size:13px">Supervisor: <b>${esc(S.meta.sup||"—")}</b> · Líder: <b>${esc(S.meta.lid||"—")}</b></p>
+   <h3>Indicadores del turno</h3><table><tr><th>Indicador</th><th style="text-align:right">Resultado</th></tr>
+    <tr><td>Cumplimiento rutina y ronda crítica</td><td class="n">${pct(g.score)}</td></tr>
+    <tr><td>Puntos críticos fallados</td><td class="n">${g.crit.length}</td></tr>
+    <tr><td>Registros al día (checklist · QW · centerline · bitácora)</td><td class="n">${pct(mx.score)}</td></tr>
+    <tr><td>Anomalías en ronda de equipos</td><td class="n">${eq.ans?eq.anom.length:"sin ronda"}</td></tr>
+    <tr><td>Tiempo improductivo registrado</td><td class="n">${bs.min} min</td></tr>
+    <tr><td>Novedades (abiertas)</td><td class="n">${bs.n} (${bs.open})</td></tr><tr><td>Controles horarios de supervisión</td><td class="n">${hrsStats().ok}/${hrsStats().tot}</td></tr></table>
+   <h3>Rutina y ronda crítica</h3><table><tr><th>Módulo</th><th>Responsable</th><th style="text-align:right">Avance</th><th style="text-align:right">Cumpl.</th></tr>${MODS.map(m=>{const s=modStats(m);const p=S.persons[m.id]?Object.entries(S.persons[m.id]).filter(([k,v])=>v).map(([k,v])=>`${k}: ${v}`).join(", "):"";return `<tr><td>${m.n}</td><td style="font-size:12px;color:var(--muted)">${esc(m.id==="SUP"?S.meta.sup:p)||"—"}</td><td class="n">${s.ans}/${s.tot}</td><td class="n">${pct(s.score)}</td></tr>`}).join("")}</table>
+   <h3>KPI de producción</h3><table><tr><th>Equipo</th><th>Unidad</th><th style="text-align:right">Real</th><th style="text-align:right">Meta / mín.</th><th style="text-align:right">%</th></tr>${VEL_LINES.map(l=>`<tr><td>${l}</td><td>${KPI_INFO[l].u}</td><td class="n">${V[l].real||"—"}</td><td class="n">${V[l].meta||"—"}${KPI_INFO[l].min?" mín.":""}</td><td class="n">${V[l].p!=null?Math.round(V[l].p*100)+"%":"—"}</td></tr>`).join("")}</table>
+   ${eq.anom.length?`<h3>Anomalías en ronda de equipos</h3><table>${eq.anom.map(x=>`<tr><td style="width:90px" class="mono">${x.c}</td><td>${esc(x.it[1])}<br><small style="color:var(--muted)">${esc(((S.obs.EQP||{})[x.it[0]]||{}).t||"Sin observación")}</small></td></tr>`).join("")}</table>`:""}
+   ${g.crit.length?`<h3>Puntos críticos fallados</h3><table>${g.crit.map(x=>`<tr><td style="width:110px" class="mono">${x.mod.short} · ${x.c}</td><td>${esc(x.it[1])}<br><small style="color:var(--muted)">${esc(((S.obs[x.mod.id]||{})[x.it[0]]||{}).t||"Sin observación")}</small></td></tr>`).join("")}</table>`:""}
+   ${S.bit.length?`<h3>Novedades y tiempos improductivos</h3><table><tr><th>Hora</th><th>Área</th><th>Descripción</th><th style="text-align:right">Min</th><th>Resp.</th></tr>${S.bit.map(b=>`<tr><td class="mono">${esc(b.hi)}</td><td>${esc(b.area)}</td><td>${esc(b.desc)}</td><td class="n">${b.min||"—"}</td><td>${esc(b.resp)}</td></tr>`).join("")}</table>`:""}
+   <h3>Pendientes y comentarios</h3>
+   <div class="fld"><label for="c-pend">Pendientes para el turno entrante</label><textarea class="in" id="c-pend" data-cierre="pend" rows="3">${esc(S.cierre.pend)}</textarea></div>
+   <div class="fld" style="margin-top:8px"><label for="c-com">Comentarios del supervisor</label><textarea class="in" id="c-com" data-cierre="com" rows="3">${esc(S.cierre.com)}</textarea></div>
+   <div class="signs"><div>Supervisor de turno</div><div>Líder de turno</div><div>Jefatura de Planta</div></div>
+   <div class="mailbox noprint"><div><span class="eyebrow">Enviar reporte completo por correo</span><div class="mailto mono">${MAIL_TO.join(" · ")}</div></div><button class="btn pri" data-act="mail">Enviar por correo</button></div>
+   <div class="savebox noprint"><button class="btn" data-act="saveall">⤓ Guardar todo en el PC</button><button class="btn" data-act="printall">⎙ Imprimir reporte completo</button></div>
+   <p class="mailnote noprint" id="mailnote">Se abre tu programa de correo con los destinatarios, el asunto y el reporte. El reporte completo también queda copiado: si el correo aparece cortado, pega con Ctrl+V.</p>
+  </div>
+  <div class="stack noprint"><div class="card"><h3>Texto para WhatsApp o correo</h3><pre class="wa" id="watext">${esc(buildText())}</pre><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-act="copy">Copiar texto</button></div></div>
+  <div class="card"><h3>Antes de archivar</h3><ul class="tight"><li>Matriz de registros · Ronda 3 sin pendientes.</li><li>Todas las detenciones con hora de término y responsable.</li><li>Cada ✗ con observación y acción inmediata.</li><li>Entrega de turno realizada en persona.</li></ul></div></div></div>`;
+  return h;
+}
+
+/* ----- Reporte completo (impresión y archivo) ----- */
+const PR_CSS = `
+.prw{font-family:"IBM Plex Sans","Segoe UI",Arial,sans-serif;color:#111;background:#fff;font-size:11.5px;line-height:1.4;max-width:1000px;margin:0 auto;padding:18px}
+.prw h1{font-family:Oswald,"Arial Narrow",Arial,sans-serif;font-size:22px;margin:0;letter-spacing:.02em}
+.prw h2{font-family:Oswald,"Arial Narrow",Arial,sans-serif;font-size:14.5px;margin:18px 0 6px;color:#0a3d4a;border-bottom:1.5px solid #c4530a;padding-bottom:3px;break-after:avoid}
+.prw h3{font-size:12px;margin:10px 0 4px;color:#333}
+.prw .hd{display:flex;justify-content:space-between;gap:12px;border-bottom:3px solid #c4530a;padding-bottom:8px;flex-wrap:wrap}
+.prw .hd small{display:block;font-family:"IBM Plex Mono",Consolas,monospace;font-size:10px;letter-spacing:.12em;color:#555;text-transform:uppercase}
+.prw .meta{font-family:"IBM Plex Mono",Consolas,monospace;font-size:11px;text-align:right}
+.prw table{border-collapse:collapse;width:100%;margin:4px 0 8px}
+.prw th,.prw td{border:1px solid #bbb;padding:3px 6px;text-align:left;vertical-align:top}
+.prw th{background:#eef1f5;font-size:10px;text-transform:uppercase;letter-spacing:.05em}
+.prw td.c,.prw th.c{text-align:center}
+.prw td.n{text-align:right;font-family:"IBM Plex Mono",Consolas,monospace}
+.prw .ok{color:#137a3c;font-weight:700}.prw .no{color:#c01818;font-weight:700}.prw .pa{color:#a46a00;font-weight:700}.prw .na{color:#777}
+.prw tr{break-inside:avoid}
+.prw .obs{color:#555;font-size:10.5px}
+.prw .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.prw .kpis div{border:1px solid #bbb;padding:6px;border-radius:4px}
+.prw .kpis b{display:block;font-size:17px;font-family:Oswald,"Arial Narrow",Arial,sans-serif}
+.prw .sg{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px}
+.prw .sg div{border-top:1px solid #333;padding-top:4px;text-align:center;font-size:10.5px}
+.prw .pre{white-space:pre-wrap;border:1px solid #ddd;padding:6px;min-height:20px}
+.prw .foot{margin-top:14px;font-size:9.5px;color:#777;text-align:center}
+`;
+function fullReportHTML(){
+  const g=global(),mx=mxStats(),eq=eqStats(),bs=bitStats(),T=TURNOS[S.meta.turno],V=velGet();
+  const sym=v=>v==="ok"?'<span class="ok">✓</span>':v==="no"?'<span class="no">✗</span>':v==="na"?'<span class="na">N/A</span>':'<span class="na">·</span>';
+  const msym=v=>v==="ok"?'<span class="ok">✓</span>':v==="par"?'<span class="pa">◐</span>':v==="no"?'<span class="no">✗</span>':v==="na"?'<span class="na">N/A</span>':'<span class="na">pend.</span>';
+  let h=`<div class="prw"><div class="hd"><div><small>WINPACK S.A. · Planta 1 Área Higiénicos · Piloto Supervisor de Turno</small><h1>Reporte completo de Supervisión de Turno</h1>
+   <div style="margin-top:4px">Supervisor: <b>${esc(S.meta.sup||"—")}</b> · Líder: <b>${esc(S.meta.lid||"—")}</b></div></div>
+   <div class="meta">${fmtDate(S.meta.fecha)}<br>Turno ${T.n}<br>${T.h}</div></div>`;
+  h+=`<h2>1 · Indicadores del turno</h2><div class="kpis">
+   <div><b>${pct(g.score)}</b>Rutina y ronda crítica</div><div><b>${g.crit.length}</b>Críticos fallados</div>
+   <div><b>${pct(mx.score)}</b>Registros al día</div><div><b>${eq.ans?eq.anom.length:"—"}</b>Anomalías en equipos</div><div><b>${bs.min} min</b>Tiempo improductivo</div></div><p style="margin:6px 0 0">Controles horarios de supervisión: <b>${hrsStats().ok}/${hrsStats().tot}</b> ${slots(S.meta.turno).map(h=>`${hh(h)}:30 ${(S.hrs||{})[hh(h)]?"✓ "+S.hrs[hh(h)]:"✗"}`).join(" · ")}</p>`;
+  h+=`<h2>2 · KPI de producción</h2><table><tr><th>Equipo</th><th>Unidad</th><th class="c">Real</th><th class="c">Meta / mínimo</th><th class="c">%</th></tr>${VEL_LINES.map(l=>{const v=V[l],I=KPI_INFO[l];return `<tr><td>${l}${I.note?` <span class="obs">(${I.note})</span>`:""}</td><td>${I.u}</td><td class="n">${v.real||"—"}</td><td class="n">${v.meta||"—"}${I.min?" mín.":""}</td><td class="n">${v.p!=null?Math.round(v.p*100)+"%":"—"}${I.min&&v.p!=null&&v.p<1?' <span class="no">bajo mín.</span>':""}</td></tr>`}).join("")}</table>`;
+  const al=g.crit.map(x=>`<tr><td>${x.mod.n} · ${x.c}</td><td>${esc(x.it[1])}<div class="obs">${esc(((S.obs[x.mod.id]||{})[x.it[0]]||{}).t||"")} ${esc(((S.obs[x.mod.id]||{})[x.it[0]]||{}).a||"")}</div></td></tr>`).concat(Object.entries((S.checks.MNT||{}).k3||{}).filter(([c,v])=>v==="no").map(([c])=>`<tr><td>Mantención · ${c}</td><td>Subestándar reportado por el mantenedor ${esc((S.persons.MNT||{})[c]||"")}<div class="obs">${esc(((S.obs.MNT||{}).k3||{}).t||"")}</div></td></tr>`)).concat(eq.anom.map(x=>`<tr><td>Ronda equipos · ${x.c}</td><td>${esc(x.it[1])}<div class="obs">${esc(((S.obs.EQP||{})[x.it[0]]||{}).t||"")} ${esc(((S.obs.EQP||{})[x.it[0]]||{}).a||"")}</div></td></tr>`));
+  h+=`<h2>3 · Alertas: críticos fallados y anomalías</h2>${al.length?`<table><tr><th style="width:24%">Origen</th><th>Punto y observación</th></tr>${al.join("")}</table>`:"<p>Sin críticos fallados ni anomalías en equipos.</p>"}`;
+  h+=`<h2>4 · Matriz de registros</h2>`;
+  RONDAS.forEach(([r,n,sub])=>{const st=mxStats(r);h+=`<h3>${n} · ${sub} · ${pct(st.score)}</h3><table><tr><th>Cargo</th>${MX_COLS.map(c=>`<th class="c">${c[1]}</th>`).join("")}</tr>${MX_ROWS.map(([id,nm])=>`<tr><td>${nm}</td>${MX_COLS.map(([c])=>`<td class="c">${msym(S.mx[r][id][c])}</td>`).join("")}</tr>`).join("")}</table>`});
+  let sec=5;
+  ALLMODS().forEach(m=>{const s2=modStats(m);const ch=S.checks[m.id]||{},ob=S.obs[m.id]||{};let k=0;
+    h+=`<h2>${sec++} · ${m.n} · ${pct(s2.score)} (${s2.ans}/${s2.tot})</h2><table><tr><th style="width:26px">N°</th><th>Punto de control</th>${m.cols.map(c=>`<th class="c">${c}</th>`).join("")}</tr>`;
+    m.groups.forEach(([gname,its])=>{h+=`<tr><td colspan="${m.cols.length+2}" style="background:#f6f7f9;font-weight:600">${gname}</td></tr>`;
+      its.forEach(it=>{k++;const cols=itemCols(m,it),st=ch[it[0]]||{},o=ob[it[0]]||{};h+=`<tr><td class="c">${k}</td><td>${esc(it[1])}${it[3]?" <b style='color:#c4530a'>[C]</b>":""}${o.t||o.a?`<div class="obs">${esc(o.t||"")}${o.a?" · "+esc(o.a):""}</div>`:""}</td>${m.cols.map(c=>`<td class="c">${cols.includes(c)?sym(st[c]):"—"}</td>`).join("")}</tr>`})});
+    h+=`</table>`});
+  h+=`<h2>${sec++} · Bitácora de novedades</h2>${S.bit.length?`<table><tr><th>Inicio</th><th>Término</th><th>Área</th><th>Categoría</th><th>Descripción / acción</th><th class="c">Min</th><th>Responsable</th><th>Estado</th></tr>${S.bit.slice().sort((a,b)=>(toMin(a.hi)??0)-(toMin(b.hi)??0)).map(b=>`<tr><td>${esc(b.hi)}</td><td>${esc(b.hf||"—")}</td><td>${esc(b.area)}</td><td>${esc(b.cat)}</td><td>${esc(b.desc)}${b.acc?`<div class="obs">Acción: ${esc(b.acc)}</div>`:""}${b.quien?`<div class="obs">Informado a: ${esc(b.quien)}</div>`:""}</td><td class="n">${b.min||"—"}</td><td>${esc(b.resp)}</td><td>${esc(b.estado)}</td></tr>`).join("")}</table>`:"<p>Sin novedades registradas.</p>"}`;
+  const rr=Object.entries(bs.byResp).filter(([k,v])=>v);
+  if(rr.length)h+=`<h3>Tiempo improductivo por responsable</h3><table><tr>${rr.map(([k])=>`<th class="c">${k}</th>`).join("")}<th class="c">Total</th></tr><tr>${rr.map(([k,v])=>`<td class="n">${v} min</td>`).join("")}<td class="n"><b>${bs.min} min</b></td></tr></table>`;
+  h+=`<h2>${sec++} · Pendientes y comentarios</h2><h3>Pendientes para el turno entrante</h3><div class="pre">${esc(S.cierre.pend||"—")}</div><h3>Comentarios del supervisor</h3><div class="pre">${esc(S.cierre.com||"—")}</div>`;
+  h+=`<div class="sg"><div>Supervisor de turno<br>${esc(S.meta.sup||"")}</div><div>Líder de turno<br>${esc(S.meta.lid||"")}</div><div>Jefatura de Planta</div></div>`;
+  h+=`<div class="foot">Generado el ${new Date().toLocaleString("es-CL")} · Supervisión de Turno P1${S.demo?" · DATOS DE EJEMPLO":""}</div></div>`;
+  return h;
+}
+/* Descarga de archivos: en la página publicada usa el permiso de descargas del visor; offline usa la descarga del navegador */
+let DL=null;(async()=>{try{if(window.claude&&window.claude.use)DL=await window.claude.use("downloads")}catch(e){DL=null}})();
+async function downloadFile(filename,content,mime){
+  if(!DL&&EMBED&&window.claude&&window.claude.use){try{DL=await window.claude.use("downloads")}catch(e){DL=null}}
+  if(DL){try{await DL.save({filename,data:content});toast("Archivo guardado");return true}catch(e){if(e&&e.code==="declined"){toast("Descarga cancelada");return false}if(e&&e.code==="rate_limited"){toast("Ya hay una descarga esperando confirmación");return false}}}
+  try{
+    const bl=new Blob([content],{type:mime});
+    if(window.navigator&&window.navigator.msSaveOrOpenBlob){window.navigator.msSaveOrOpenBlob(bl,filename);return true}
+    const u=URL.createObjectURL(bl);const a=document.createElement("a");a.href=u;a.download=filename;a.rel="noopener";a.style.display="none";document.body.appendChild(a);a.click();
+    setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},60000);
+    showSaved(filename,content,mime);return true;
+  }catch(e){showSaved(filename,content,mime,true);return false}
+}
+function showSaved(filename,content,mime,failed){
+  let d=document.getElementById("savedbox");if(!d){d=document.createElement("div");d.id="savedbox";d.className="savedbox";document.body.appendChild(d)}
+  d.innerHTML=`<div class="savedin"><b>${failed?"No se pudo descargar automáticamente":"Archivo enviado a Descargas"}</b><span class="mono">${esc(filename)}</span>
+   <p>${failed?"":"Si no aparece en la carpeta Descargas, "}abre el reporte en una pestaña nueva y guárdalo con <span class="kbd">Ctrl</span> + <span class="kbd">S</span>.</p>
+   <div class="row"><button class="btn pri" id="sv-open">Abrir en pestaña nueva</button><button class="btn" id="sv-close">Cerrar</button></div></div>`;
+  d.classList.add("on");
+  d.querySelector("#sv-close").onclick=()=>d.classList.remove("on");
+  d.querySelector("#sv-open").onclick=()=>{try{const u=URL.createObjectURL(new Blob([content],{type:mime}));const w=window.open(u,"_blank");if(!w)toast("El navegador bloqueó la ventana: permite ventanas emergentes")}catch(e){}};
+}
+function reportFileHTML(autoPrint){
+  const T=TURNOS[S.meta.turno];const key=S.meta.fecha+"_"+S.meta.turno+(S.demo?"_ejemplo":"");
+  const data={app:"supervisor-turno-p1",tipo:"turno",fecha:new Date().toISOString(),key,actual:S,std:STD};
+  const json=JSON.stringify(data).replace(/</g,"\\u003c");
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reporte Supervisión P1 ${fmtDate(S.meta.fecha)} ${T.n}</title><style>body{margin:0;background:#fff}${PR_CSS}@page{size:A4;margin:12mm}.pbar{max-width:1000px;margin:10px auto 0;padding:0 18px;text-align:right}.pbar button{font:inherit;padding:6px 14px;cursor:pointer}@media print{.pbar{display:none}}</style></head><body><div class="pbar"><button onclick="window.print()">Imprimir</button></div>${fullReportHTML()}<script type="application/json" id="p1data">${json}<\/script>${autoPrint?"<script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script>":""}</body></html>`;
+}
+const reportName=()=>`Reporte_Supervision_P1_${S.meta.fecha}_${TURNOS[S.meta.turno].n}${S.demo?"_ejemplo":""}.html`;
+function printAll(){
+  if(EMBED){downloadFile(reportName(),reportFileHTML(true),"text/html").then(ok=>{if(ok)toast("Abre el archivo descargado: se imprime solo")});return}
+  let st=document.getElementById("prcss");if(!st){st=document.createElement("style");st.id="prcss";document.head.appendChild(st)}
+  st.textContent=PR_CSS+"#printall{display:none}@media print{body.printing-all>*:not(#printall){display:none!important}body.printing-all{background:#fff!important}body.printing-all #printall{display:block!important}@page{size:A4;margin:12mm}}";
+  let d=document.getElementById("printall");if(!d){d=document.createElement("div");d.id="printall";document.body.appendChild(d)}
+  d.innerHTML=fullReportHTML();document.body.classList.add("printing-all");
+  const done=()=>{document.body.classList.remove("printing-all");window.removeEventListener("afterprint",done)};
+  window.addEventListener("afterprint",done);
+  setTimeout(()=>{try{window.print()}catch(e){};setTimeout(done,500)},60);
+}
+function saveAll(){ls.set(LS_CUR,S);downloadFile(reportName(),reportFileHTML(false),"text/html")}
+
+/* ----- Historial ----- */
+function histAll(){return ls.get(LS_HIST)||{}}
+function rHist(){
+  const H=histAll();const keys=Object.keys(H).sort().reverse();
+  let h=head("Historial del piloto","Turnos archivados en este equipo. La tendencia muestra si la supervisión está subiendo el estándar de la planta.",`<button class="btn" data-act="export">Descargar respaldo</button><label class="btn" for="imp" style="cursor:pointer">Importar respaldo</label><input type="file" id="imp" accept=".json,.html,application/json,text/html" hidden>`);
+  if(!keys.length) return h+`<div class="card"><div class="empty">Aún no hay turnos archivados. Al terminar un turno, usa <b>Cerrar y archivar turno</b> en el Reporte de cierre.</div></div>`;
+  const rows=keys.map(k=>{const s=H[k];const sv=S;S=s;const g=global(),mx=mxStats(),eq=eqStats(),bs=bitStats();S=sv;return {k,s,g,mx,eq,bs}});
+  const last=rows.slice(0,21).reverse();
+  const slot=40,pad=30,Hh=160,W=pad+Math.max(last.length,6)*slot;
+  const bw=18;
+  let svg=`<svg viewBox="0 0 ${W} ${Hh+28}" width="${W}" height="${Hh+28}" style="max-width:none" role="img" aria-label="Tendencia de cumplimiento"><g font-family="IBM Plex Mono,monospace" font-size="10" fill="var(--dim)">`;
+  [0,.5,.75,.9,1].forEach(y=>{const yy=10+(1-y)*Hh;svg+=`<line x1="${pad}" x2="${W}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-dasharray="${y===.9?"4 3":"0"}"/><text x="0" y="${yy+3}">${Math.round(y*100)}</text>`});
+  last.forEach((r,i)=>{const x=pad+i*slot+(slot-bw)/2;const v=r.g.score??0;const y=10+(1-v)*Hh;svg+=`<rect x="${x}" y="${y}" width="${bw}" height="${Hh+10-y}" rx="2" fill="var(--${r.g.score==null?"line2":r.g.score>=.9?"ok":r.g.score>=.75?"warn":"bad"})"/>`;
+    const m=r.mx.score;if(m!=null)svg+=`<circle cx="${x+bw/2}" cy="${10+(1-m)*Hh}" r="3.5" fill="var(--data)"/>`;
+    svg+=`<text x="${x+bw/2}" y="${Hh+24}" text-anchor="middle">${r.s.meta.fecha.slice(8)}${r.s.meta.turno}</text>`});
+  svg+=`</g></svg>`;
+  h+=`<div class="card trend"><h3>Tendencia · últimos ${last.length} turnos <span class="eyebrow">meta 90 %</span></h3><div style="overflow-x:auto">${svg}</div><div class="legend"><span><i style="background:var(--ok)"></i>Rutina y ronda crítica</span><span><i style="background:var(--data);border-radius:50%"></i>Registros al día</span></div></div>`;
+  h+=`<div class="card" style="margin-top:14px;overflow-x:auto"><table class="hist"><tr><th>Fecha</th><th>Turno</th><th>Supervisor</th><th>Rutina/crítica</th><th>Críticos</th><th>Registros</th><th>Anomalías eq.</th><th>Min improd.</th><th></th></tr>${rows.map(r=>`<tr><td class="mono">${fmtDate(r.s.meta.fecha)}</td><td>${TURNOS[r.s.meta.turno].n}</td><td>${esc(r.s.meta.sup||"—")}</td><td><span class="chip ${cls(r.g.score)}">${pct(r.g.score)}</span></td><td class="mono">${r.g.crit.length}</td><td><span class="chip ${cls(r.mx.score)}">${pct(r.mx.score)}</span></td><td class="mono">${r.eq.ans?r.eq.anom.length:"—"}</td><td class="mono">${r.bs.min}</td><td style="white-space:nowrap"><button class="btn" style="padding:3px 9px" data-hload="${r.k}">Abrir</button> <button class="btn ghost danger" style="padding:3px 9px" data-hdel="${r.k}">Borrar</button></td></tr>`).join("")}</table>
+  <div class="confirm" id="cf-hdel">¿Borrar este turno del historial? <button class="btn danger" data-act="hdel-yes">Sí, borrar</button><button class="btn" data-act="cf-no">Cancelar</button></div>
+  <div class="confirm" id="cf-hload" style="background:var(--warn-bg);border-color:var(--warn)">El turno actual sin archivar se reemplazará. <button class="btn" data-act="hload-yes">Abrir turno archivado</button><button class="btn" data-act="cf-no">Cancelar</button></div></div>`;
+  return h;
+}
+
+/* =====================================================================
+   EVENTOS
+   ===================================================================== */
+let pendingKey=null;
+function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2200)}
+function copyText(t){
+  const fallback=()=>{const p=document.getElementById("watext");if(p){const r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Texto seleccionado: usa Ctrl+C")}};
+  try{navigator.clipboard.writeText(t).then(()=>toast("Reporte copiado"),fallback)}catch(e){fallback()}
+}
+function afterRender(){
+  const f=document.getElementById("bform");
+  if(f){
+    const upd=()=>{const hi=document.getElementById("b-hi").value,hf=document.getElementById("b-hf").value;const m=document.getElementById("b-min");if(hf&&!m.dataset.manual)m.value=durMin(hi,hf)};
+    document.getElementById("b-hf").addEventListener("input",upd);document.getElementById("b-hi").addEventListener("input",upd);
+    document.getElementById("b-min").addEventListener("input",e=>{e.target.dataset.manual=e.target.value?"1":""});
+    f.addEventListener("submit",e=>{e.preventDefault();
+      const g=id=>document.getElementById(id).value.trim();
+      if(!g("b-desc")){toast("Describe qué pasó");return}
+      let min=g("b-min");if(min===""&&g("b-hf"))min=durMin(g("b-hi"),g("b-hf"));
+      const resp=g("b-resp");
+      S.bit.push({id:Date.now().toString(36),hi:g("b-hi"),hf:g("b-hf"),area:g("b-area"),cat:g("b-cat"),resp,desc:g("b-desc"),acc:g("b-acc"),quien:g("b-quien"),estado:g("b-est"),min:resp==="Sin detención"&&!g("b-hf")?0:(+min||0)});
+      save();render();toast("Novedad registrada");});
+  }
+  const imp=document.getElementById("imp");
+  if(imp)imp.addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;const rd=new FileReader();rd.onload=()=>{try{let txt=rd.result;const mm=txt.match(/<script type="application\/json" id="p1data">([\s\S]*?)<\/script>/);if(mm)txt=mm[1];const d=JSON.parse(txt);const H=histAll();Object.assign(H,d.hist||{});if(d.tipo==="turno"&&d.actual&&d.key)H[d.key]=d.actual;ls.set(LS_HIST,H);if(d.std){STD=Object.assign(STD,d.std);ls.set(LS_STD,STD)}render();toast("Respaldo importado")}catch(err){toast("El archivo no es un respaldo válido")}};rd.readAsText(file)});
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button,[data-act]");if(!b)return;
+  if(b.dataset.chk){const [m,id,c,v]=b.dataset.chk.split("|");S.checks[m]=S.checks[m]||{};S.checks[m][id]=S.checks[m][id]||{};S.checks[m][id][c]=S.checks[m][id][c]===v?undefined:v;save();
+    const y=window.scrollY;render();window.scrollTo(0,y);if(v==="no"&&S.checks[m][id][c]==="no"){const ta=document.querySelector(`[data-obs="${m}|${id}"]`);if(ta)ta.focus({preventScroll:true})}return}
+  if(b.dataset.mx){const [r,id,c]=b.dataset.mx.split("|");const cur=S.mx[r][id][c];S.mx[r][id][c]=MX_STATES[(MX_STATES.indexOf(cur)+1)%MX_STATES.length];save();b.dataset.s=S.mx[r][id][c];b.textContent=MX_LBL[S.mx[r][id][c]];
+    document.querySelectorAll(".rtabs button[data-ronda]").forEach(bt=>{const s=mxStats(bt.dataset.ronda);const ch=bt.querySelector(".chip");ch.className="chip "+cls(s.score);ch.textContent=pct(s.score);bt.querySelector("small").textContent=RONDAS.find(x=>x[0]===bt.dataset.ronda)[2]+" · "+s.pend+" pendientes"});return}
+  if(b.dataset.ronda){UI.ronda=b.dataset.ronda;render();return}
+  if(b.dataset.line){UI.line=b.dataset.line;render();return}
+  if(b.dataset.bdel){S.bit=S.bit.filter(x=>x.id!==b.dataset.bdel);save();render();return}
+  if(b.dataset.bstate){const x=S.bit.find(x=>x.id===b.dataset.bstate);x.estado=x.estado==="Cerrado"?"Abierto":"Cerrado";save();render();return}
+  if(b.dataset.hdel){pendingKey=b.dataset.hdel;document.getElementById("cf-hdel").classList.add("on");return}
+  if(b.dataset.hload){pendingKey=b.dataset.hload;document.getElementById("cf-hload").classList.add("on");return}
+  const a=b.dataset.act;if(!a)return;
+  const m=b.dataset.m;
+  switch(a){
+    case "why":document.getElementById(b.dataset.t).classList.toggle("showwhy");break;
+    case "note":document.getElementById(b.dataset.t).classList.toggle("shownote");break;
+    case "print":try{window.print()}catch(err){}break;
+    case "cf-no":document.querySelectorAll(".confirm").forEach(c=>c.classList.remove("on"));break;
+    case "clearmod":document.getElementById("cf-"+m).classList.add("on");break;
+    case "clearmod-yes":delete S.checks[m];delete S.obs[m];save();render();toast("Checklist limpiado");break;
+    case "allok":document.getElementById("cfok-"+m).classList.add("on");break;
+    case "allok-yes":{const mod=ALLMODS().find(x=>x.id===m);S.checks[m]=S.checks[m]||{};mod.groups.forEach(([,its])=>its.forEach(it=>{S.checks[m][it[0]]=S.checks[m][it[0]]||{};itemCols(mod,it).forEach(c=>{if(!S.checks[m][it[0]][c])S.checks[m][it[0]][c]="ok"})}));save();render();break}
+    case "copyr":{const i=RONDAS.findIndex(x=>x[0]===UI.ronda);if(i<1){toast("La Ronda 1 no tiene ronda anterior");break}S.mx[UI.ronda]=JSON.parse(JSON.stringify(S.mx[RONDAS[i-1][0]]));save();render();toast("Ronda anterior copiada");break}
+    case "savestd":{const l=UI.line;STD[l]={};CL_VARS[lineType(l)].forEach(([v])=>{const o=clGet(l,v);STD[l][v]={std:o.std,tol:o.tol}});ls.set(LS_STD,STD);toast("Estándares de "+l+" guardados");break}
+    case "copy":copyText(buildText());break;
+    case "saveall":saveAll();break;
+    case "printall":printAll();break;
+    case "mail":{const T=TURNOS[S.meta.turno];const full=buildText().replace(/\*/g,"");
+      const subj=`Reporte Supervisión de Turno P1 · ${fmtDate(S.meta.fecha)} · Turno ${T.n}`;
+      try{navigator.clipboard.writeText(full).catch(()=>{})}catch(e){}
+      let body=full;if(encodeURIComponent(body).length>1800){body=full.slice(0,600)+"\n…\n\n[El reporte completo está copiado en el portapapeles: pégalo aquí con Ctrl+V]"}
+      const url=`mailto:${MAIL_TO.join(",")}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+      const a=document.createElement("a");a.href=url;a.target="_top";document.body.appendChild(a);a.click();a.remove();
+      toast("Abriendo el correo… reporte copiado");break}
+    case "archive":document.getElementById("cf-arch").classList.add("on");break;
+    case "archive-yes":{const H=histAll();const k=S.meta.fecha+"_"+S.meta.turno+(S.demo?"_ejemplo":"");H[k]=S;ls.set(LS_HIST,H);const keep={sup:S.meta.sup};S=blank();S.meta.sup=keep.sup;ls.set(LS_CUR,S);syncHeader();go("hist");toast("Turno archivado");break}
+    case "hdel-yes":{const H=histAll();delete H[pendingKey];ls.set(LS_HIST,H);render();break}
+    case "hload-yes":{const H=histAll();if(H[pendingKey]){S=JSON.parse(JSON.stringify(H[pendingKey]));ls.set(LS_CUR,S);syncHeader();go("dash");toast("Turno archivado abierto")}break}
+    case "export":{const data={app:"supervisor-turno-p1",fecha:new Date().toISOString(),hist:histAll(),std:STD,actual:S};downloadFile("respaldo_supervision_P1_"+today()+".json",JSON.stringify(data,null,1),"application/json");break}
+    case "demo":S=demoState();save();syncHeader();render();refreshNav();break;
+    case "newshift":S=blank();save();syncHeader();go("dash");break;
+  }
+});
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.dataset.obs){const [m,id]=t.dataset.obs.split("|");S.obs[m]=S.obs[m]||{};S.obs[m][id]=S.obs[m][id]||{};S.obs[m][id].t=t.value;save();return}
+  if(t.dataset.person){S.persons[t.dataset.person]=S.persons[t.dataset.person]||{};S.persons[t.dataset.person][t.dataset.col]=t.value;save();return}
+  if(t.dataset.cierre){S.cierre[t.dataset.cierre]=t.value;save();const w=document.getElementById("watext");if(w)w.textContent=buildText();return}
+  if(t.dataset.clh){const [l,k]=t.dataset.clh.split("|");S.cl[l]=S.cl[l]||{};S.cl[l]._h=S.cl[l]._h||{};S.cl[l]._h[k]=t.value;save();return}
+  if(t.dataset.vel){const [l,k]=t.dataset.vel.split("|");const v=t.value.replace(",",".");if(k==="real"){S.vel=S.vel||{};S.vel[l]=v}else{STD.vel=STD.vel||Object.assign({},VEL_DEF);STD.vel[l]=v;ls.set(LS_STD,STD)}save();
+    const card=t.closest(".vel");const V=velGet()[l];card.className="vel "+velCls(l,V.p);card.querySelector(".vv").innerHTML=`${V.real!==""?esc(V.real):"—"}<small> / ${V.meta!==""?esc(V.meta):"?"}${KPI_INFO[l].min?" mín.":""}</small>`;card.querySelector(".vp").textContent=velMsg(l,V);return}
+  if(t.dataset.cl){const [l,v,k]=t.dataset.cl.split("|");const o=clGet(l,v);o[k]=t.value.replace(",",".");save();
+    const tr=t.closest("tr");const td=tr.children;td[5].innerHTML=sttHtml(clStatus(o.std,o.tol,o.v1));td[7].innerHTML=sttHtml(clStatus(o.std,o.tol,o.v2));td[8].innerHTML=gaugeHtml(o);return}
+});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.acc){const [m,id]=t.dataset.acc.split("|");S.obs[m]=S.obs[m]||{};S.obs[m][id]=S.obs[m][id]||{};S.obs[m][id].a=t.value;save()}});
+
+/* cabecera */
+function syncHeader(){
+  document.getElementById("f-fecha").value=S.meta.fecha;
+  document.getElementById("f-sup").value=S.meta.sup;
+  document.getElementById("f-lid").value=S.meta.lid;
+  document.querySelectorAll("#f-turno button").forEach(b=>b.classList.toggle("on",b.dataset.t===S.meta.turno));
+}
+document.getElementById("f-fecha").addEventListener("input",e=>{S.meta.fecha=e.target.value;save();render()});
+document.getElementById("f-sup").addEventListener("input",e=>{S.meta.sup=e.target.value;save()});
+document.getElementById("f-lid").addEventListener("input",e=>{S.meta.lid=e.target.value;save()});
+document.getElementById("f-turno").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.meta.turno=b.dataset.t;syncHeader();save();render()});
+
+/* =====================================================================
+   TURNO DE EJEMPLO (datos ficticios, marcados como EJEMPLO)
+   ===================================================================== */
+function demoState(){
+  const s=blank();s.demo=true;s.meta={fecha:today(),turno:"N",sup:"Supervisor ejemplo",lid:"Líder ejemplo"};
+  let seed=7;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280};
+  MODS.forEach(m=>{s.checks[m.id]={};m.groups.forEach(([,its])=>its.forEach(it=>{s.checks[m.id][it[0]]={};itemCols(m,it).forEach(c=>{const r=rnd();s.checks[m.id][it[0]][c]=r<.86?"ok":r<.95?"no":"na"})}))});
+  s.checks.CRI.c4={L1:"ok",L2:"no",SML1:"ok",SML2:"ok"};
+  s.obs.CRI={c4:{t:"Cuchillo retráctil sobre la mesa junto al pull roll L2. Retirado y entregado Secumax.",a:"Corregido en el momento"}};
+  RONDAS.forEach(([r],ri)=>MX_ROWS.forEach(([id,,,ap])=>ap.forEach(c=>{const x=rnd();s.mx[r][id][c]=ri===2?(x<.9?"ok":"par"):(x<.7?"ok":x<.88?"par":"no")})));
+  s.checks.EQP={};EQP.groups.forEach(([,its])=>its.forEach(it=>{s.checks.EQP[it[0]]={};itemCols(EQP,it).forEach(c=>{s.checks.EQP[it[0]][c]="ok"})}));
+  s.checks.EQP.e5["EREMA 1"]="no";s.obs.EQP={e5:{t:"Bomba de agua EREMA 1 con vibración y ruido en rodamiento lado motor.",a:"Aviso a mantención"}};
+  s.hrs={"23":"23:03","00":"00:05","01":"01:22","03":"03:02","04":"04:01"};
+  s.checks.MNT={k1:{"Consulta 1":"ok","Consulta 2":"ok"},k2:{"Consulta 1":"ok","Consulta 2":"ok"},k3:{"Consulta 1":"ok","Consulta 2":"no"},k4:{"Consulta 1":"na","Consulta 2":"ok"},k5:{"Consulta 1":"na","Consulta 2":"ok"}};
+  s.obs.MNT={k3:{t:"SML1: rodamiento de rodillo secundario con ruido lado accionamiento. Prioridad media, cambio en próxima detención.",a:"Registrado en CENTINELA"}};s.persons.MNT={"Consulta 1":"Mantenedor ejemplo","Consulta 2":"Mantenedor ejemplo"};
+  s.vel={BC1:"168",BC2:"214",SML1:"305",SML2:"221","EREMA 1":"196","EREMA 2":"178"};
+  s.bit=[
+   {id:"d1",hi:"22:40",hf:"23:05",area:"SML2",cat:"Proceso",resp:"Operaciones",desc:"Corte de film en bobinador por arruga lado operador",acc:"Ajuste de tensión y rodillo expander; se recapacita al operador en enhebrado",quien:"Líder",estado:"Cerrado",min:25},
+   {id:"d2",hi:"01:15",hf:"02:10",area:"L1",cat:"Mantención",resp:"Mantención",desc:"Falla de resistencia zona 3 del cabezal",acc:"Aviso a mantención; cambio de resistencia",quien:"Mantención turno, Jefatura",estado:"Cerrado",min:55},
+   {id:"d3",hi:"03:40",hf:"",area:"L2",cat:"Seguridad",resp:"Sin detención",desc:"Cuchillo retráctil encontrado en zona de pull roll",acc:"Retirado; charla en punto clave con operador y ayudante",quien:"Líder",estado:"Cerrado",min:0},
+   {id:"d4",hi:"05:20",hf:"",area:"EREMA 1",cat:"Calidad",resp:"Sin detención",desc:"Pellet con puntos negros en maxisaco 14",acc:"Maxisaco segregado e identificado; revisión de malla",quien:"Calidad",estado:"Abierto",min:0}
+  ];
+  s.cierre={pend:"• EREMA 1: revisar malla y estado del pellet del maxisaco 14.\n• L1: confirmar con mantención resistencia de reemplazo en bodega.",com:"Turno estable después de la falla de L1. Se reforzó uso de Secumax en L2."};
+  return s;
+}
+
+/* =====================================================================
+   RELOJ Y ALARMA HORARIA DE SUPERVISIÓN
+   ===================================================================== */
+const SHIFT={M:{s:7,len:8},T:{s:15,len:7},N:{s:22,len:9}};
+function slots(t){const z=SHIFT[t];const o=[];for(let i=0;i<z.len;i++)o.push((z.s+i)%24);return o}
+const ALL24=Array.from({length:24},(_,i)=>(7+i)%24);
+const hh=n=>String(n).padStart(2,"0");
+const nowHM=()=>{const d=new Date();return hh(d.getHours())+":"+hh(d.getMinutes())};
+function slotState(h){
+  S.hrs=S.hrs||{};if(S.hrs[hh(h)])return "ok";
+  const z=SHIFT[S.meta.turno];const d=new Date();const nowM=d.getHours()*60+d.getMinutes();
+  if(!slots(S.meta.turno).includes(h))return "off";
+  const el=(nowM-z.s*60+1440)%1440, off=(h*60+30-z.s*60+1440)%1440;
+  if(el>=z.len*60)return "na";
+  if(el>=off+60)return "miss"; if(el>=off)return "now"; return "pend";
+}
+function hrsStats(){const sl=slots(S.meta.turno);const ok=sl.filter(h=>(S.hrs||{})[hh(h)]).length;return {ok,tot:sl.length}}
+function hrsCard(){const st=hrsStats();
+  const grp=[["M","Mañana",ALL24.slice(0,8)],["T","Tarde",ALL24.slice(8,15)],["N","Noche",ALL24.slice(15)]];
+  return `<div class="card"><h3>Controles horarios de supervisión <span class="eyebrow">turno ${TURNOS[S.meta.turno].n.toLowerCase()}: ${st.ok}/${st.tot} realizados</span></h3>
+  <p class="hint" style="margin:-4px 0 10px">Lista de 24 horas: un control cada hora a partir de las 07:30. La alarma suena a cada hora y media (HH:30).</p>
+  ${grp.map(([t,n,hs])=>`<div class="hrgrp ${t===S.meta.turno?"cur":""}"><span class="eyebrow">${n}${t===S.meta.turno?" · turno actual":""}</span><div class="hrs">${hs.map(h=>{const s=slotState(h);const a=(S.hrs||{})[hh(h)];return `<button class="hr ${s}" data-hr="${hh(h)}" title="${s==="ok"?"Realizado a las "+a:s==="miss"?"No registrado":s==="now"?"En curso":s==="off"?"Otro turno":"Pendiente"}"><b class="mono">${hh(h)}:30</b><span>${s==="ok"?"✓ "+a:s==="miss"?"✗ omitido":s==="now"?"● ahora":s==="na"||s==="off"?"—":"pendiente"}</span></button>`}).join("")}</div></div>`).join("")}
+  <div class="hrsact"><button class="btn" data-act="testalarm">Probar alarma</button>${!EMBED&&("Notification" in window)&&Notification.permission!=="granted"?`<button class="btn" data-act="notif">Activar avisos del PC</button>`:""}<span class="hint">La alarma suena con la app abierta. Toca una hora para registrarla o desmarcarla a mano.</span></div></div>`}
+let AC=null;function audioUnlock(){try{if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state==="suspended")AC.resume()}catch(e){}}
+document.addEventListener("pointerdown",audioUnlock,{once:false,passive:true});
+function beep(){try{audioUnlock();if(!AC)return;const t0=AC.currentTime;[0,.35,.7].forEach((dt,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type="square";o.frequency.value=i===2?1175:880;g.gain.setValueAtTime(.0001,t0+dt);g.gain.exponentialRampToValueAtTime(.25,t0+dt+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+dt+.28);o.connect(g);g.connect(AC.destination);o.start(t0+dt);o.stop(t0+dt+.3)})}catch(e){}}
+let alarmOpen=null,beepT=null,titleT=null,snoozeUntil=0;const fired={};const baseTitle=document.title;
+function fireAlarm(h,test){
+  alarmOpen=h;const el=document.getElementById("alarm");
+  el.innerHTML=`<div class="alin"><span class="eyebrow">${test?"Prueba de alarma":"Alarma de supervisión"} · ${TURNOS[S.meta.turno].n}</span><h2 id="al-t">Control horario ${h}:30</h2>
+   <ol class="alist"><li>Sala de control / Bitwise: variables críticas de cada línea</li><li>Recorrido en terreno: personas, EPP, celular, Secumax</li><li>KPI de producción: velocidad real de líneas y kg/h EREMA</li><li>Registros: QW, checklist y bitácora al día (matriz)</li><li>Anomalías: avisar a mantención y anotar en bitácora</li></ol>
+   <div class="row"><button class="btn pri" data-act="alack">Control realizado</button><button class="btn" data-act="alsnooze">Posponer 10 min</button><button class="btn ghost" data-act="alclose">Cerrar sin registrar</button></div></div>`;
+  el.classList.add("on");beep();clearInterval(beepT);let n=0;beepT=setInterval(()=>{if(++n>9){clearInterval(beepT);return}beep()},20000);
+  clearInterval(titleT);let f=0;titleT=setInterval(()=>{document.title=(f=!f)?"⚠ SUPERVISIÓN "+h+":30":baseTitle},1000);
+  if(!EMBED&&("Notification" in window)&&Notification.permission==="granted"){try{new Notification("Control horario de supervisión "+h+":30",{body:"Sala de control, terreno, KPI y registros.",requireInteraction:true})}catch(e){}}
+}
+function closeAlarm(){document.getElementById("alarm").classList.remove("on");clearInterval(beepT);clearInterval(titleT);document.title=baseTitle;alarmOpen=null}
+function tick(){
+  const d=new Date();const H=d.getHours(),Mi=d.getMinutes(),Se=d.getSeconds();
+  document.getElementById("clk").textContent=hh(H)+":"+hh(Mi)+":"+hh(Se);
+  const secNow=Mi*60+Se;const left=secNow<1800?1800-secNow:5400-secNow;const nH=(Mi<30?H:H+1)%24;
+  const sn=snoozeUntil>Date.now();const nx=sn?Math.ceil((snoozeUntil-Date.now())/1000):left;
+  document.getElementById("nextal").textContent=(sn?"Alarma pospuesta · ":"Próxima supervisión ")+(sn?hh(new Date(snoozeUntil).getHours())+":"+hh(new Date(snoozeUntil).getMinutes()):hh(nH)+":30")+" · faltan "+hh(Math.floor(nx/60))+":"+hh(nx%60);
+  const key=today()+"_"+hh(H);
+  if(Mi===30&&!fired[key]&&!alarmOpen){fired[key]=1;fireAlarm(hh(H))}
+  if(snoozeUntil&&Date.now()>=snoozeUntil&&!alarmOpen){const h=snoozeH;snoozeUntil=0;fireAlarm(h)}
+  if(Se===0&&UI.sec==="dash"&&!document.activeElement.matches("input,textarea,select")){const c=document.getElementById("hrscard");if(c)c.outerHTML=`<div id="hrscard">${hrsCard()}</div>`}
+}
+let snoozeH=null;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act],[data-hr]");if(!b)return;
+  if(b.dataset.hr){S.hrs=S.hrs||{};const k=b.dataset.hr;if(S.hrs[k])delete S.hrs[k];else S.hrs[k]=nowHM();save();const c=document.getElementById("hrscard");if(c)c.outerHTML=`<div id="hrscard">${hrsCard()}</div>`;return}
+  const a=b.dataset.act;
+  if(a==="alack"){S.hrs=S.hrs||{};if(alarmOpen&&!b.closest(".alarm").querySelector(".eyebrow").textContent.startsWith("Prueba"))S.hrs[alarmOpen]=nowHM();save();closeAlarm();render();toast("Control horario registrado")}
+  if(a==="alsnooze"){snoozeH=alarmOpen;snoozeUntil=Date.now()+10*60000;closeAlarm();toast("Alarma pospuesta 10 minutos")}
+  if(a==="alclose"){closeAlarm()}
+  if(a==="testalarm"){audioUnlock();fireAlarm(hh(new Date().getHours()),true)}
+  if(a==="notif"){try{Notification.requestPermission().then(p=>{toast(p==="granted"?"Avisos del PC activados":"Avisos no permitidos");render()})}catch(e){}}
+});
+setInterval(tick,1000);
+
+/* altura real de la cabecera para los elementos fijos */
+(function(){const t=document.querySelector(".top");const f=()=>{const h=getComputedStyle(t).position==="sticky"?t.offsetHeight:0;document.documentElement.style.setProperty("--toph",h+"px")};f();try{new ResizeObserver(f).observe(t)}catch(e){window.addEventListener("resize",f)}})();
+/* init */
+syncHeader();
+const h0=(location.hash||"").slice(1);if(h0&&SECS.some(([,it])=>it.some(x=>x[0]===h0)))UI.sec=h0;
+refreshNav();render();
+})();
+</script>
+<!-- pwa:start -->
+<script>
+/* Instalación como app (PWA) en celular y PC. Solo actúa cuando la página se abre directamente. */
+(function(){
+  var framed = true; try{ framed = window.self !== window.top; }catch(e){}
+  if(framed) return;
+  if("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost" || location.hostname==="127.0.0.1")){
+    window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
+  }
+  var standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  var dismissed = false; try{ dismissed = localStorage.getItem("p1sup_install_off")==="1"; }catch(e){}
+  if(standalone || dismissed) return;
+  var box = document.getElementById("install"), btn = document.getElementById("install-btn"), txt = document.getElementById("install-txt");
+  document.getElementById("install-close").onclick = function(){ box.hidden = true; try{ localStorage.setItem("p1sup_install_off","1"); }catch(e){} };
+  var deferred = null;
+  window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); deferred = e; btn.hidden = false; box.hidden = false; });
+  btn.onclick = function(){ if(!deferred) return; deferred.prompt(); deferred.userChoice.then(function(){ deferred = null; box.hidden = true; }); };
+  window.addEventListener("appinstalled", function(){ box.hidden = true; });
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+  if(ios){ txt.innerHTML = "Para instalar en iPhone: toca <strong>Compartir</strong> en Safari y luego <strong>Agregar a pantalla de inicio</strong>."; box.hidden = false; }
+})();
+</script>
+<!-- pwa:end -->
+
+</body>
+</html>
