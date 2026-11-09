@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seguimiento — CENTINELA Extrusión</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/centinela.css">
+<style>
+  .filter-chip{ cursor:pointer; user-select:none; }
+  .filter-chip.active{ background:#ff9d00; color:#1a0f00; border-color:#ff9d00; font-weight:700; }
+  .report-row{ cursor:pointer; }
+  .report-row.open-detail{ border-color:#ff9d00 !important; }
+</style>
+</head>
+<body>
+
+<nav id="site-nav">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+    <a href="index.html" class="flex items-center gap-2">
+      <i data-lucide="shield-alert" class="w-6 h-6 text-amber-400"></i>
+      <span class="nav-logo text-white text-sm sm:text-base">CENTINELA <span class="text-amber-400">EXTRUSIÓN</span></span>
+    </a>
+    <div class="hidden lg:flex items-center gap-6">
+      <a href="index.html" class="nav-link">Dashboard</a>
+      <a href="reportar.html" class="nav-link">Reportar</a>
+      <a href="seguimiento.html" class="nav-link active">Seguimiento</a>
+      <a href="matriz-riesgo.html" class="nav-link">Matriz de Riesgo</a>
+      <a href="checklist.html" class="nav-link">Checklist EPP/5S</a>
+      <a href="base-riesgos.html" class="nav-link">Base de Riesgos</a>
+    </div>
+    <button id="nav-toggle" class="lg:hidden text-amber-300" aria-label="Abrir menú"><i data-lucide="menu" class="w-6 h-6"></i></button>
+  </div>
+  <div id="mobile-menu" class="lg:hidden px-4 pb-3 flex flex-col gap-3 border-t border-white/10">
+    <a href="index.html" class="nav-link">Dashboard</a>
+    <a href="reportar.html" class="nav-link">Reportar</a>
+    <a href="seguimiento.html" class="nav-link">Seguimiento</a>
+    <a href="matriz-riesgo.html" class="nav-link">Matriz de Riesgo</a>
+    <a href="checklist.html" class="nav-link">Checklist EPP/5S</a>
+    <a href="base-riesgos.html" class="nav-link">Base de Riesgos</a>
+  </div>
+</nav>
+<div class="hazard-stripe-thin"></div>
+
+<header class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-4">
+  <h1 class="font-orbitron font-black text-2xl sm:text-3xl text-white">Seguimiento de Reportes</h1>
+  <p class="text-steel text-sm mt-1">Estado, responsables y cierre de acciones correctivas.</p>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 pb-20">
+  <div class="flex flex-wrap gap-2 mb-5" id="filters"></div>
+
+  <div class="grid lg:grid-cols-5 gap-6">
+    <div class="lg:col-span-3 space-y-2" id="report-list"></div>
+    <div class="lg:col-span-2">
+      <div id="detail-panel" class="panel p-6 sticky top-20">
+        <div class="text-center text-steel py-10">
+          <i data-lucide="mouse-pointer-click" class="w-7 h-7 mx-auto mb-2 text-amber-500/50"></i>
+          Selecciona un reporte para ver el detalle.
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="border-t border-white/10 py-8 text-center text-xs text-steel">
+  CENTINELA — Sistema de seguridad industrial de la planta.
+</footer>
+
+<script src="assets/centinela-data.js"></script>
+<script src="assets/centinela.js"></script>
+<script>
+(function(){
+  const $=(s,c=document)=>c.querySelector(s);
+  const $$=(s,c=document)=>Array.from(c.querySelectorAll(s));
+  const create=(t,c)=>{const e=document.createElement(t); if(c) e.className=c; return e;};
+  const D = window.CENTINELA;
+  const typeMap = Object.fromEntries(D.REPORT_TYPES.map(t=>[t.id,t]));
+  const statusMap = Object.fromEntries(D.STATUSES.map(s=>[s.id,s]));
+
+  const params = new URLSearchParams(location.search);
+  let activeFilter = params.get('filter') || 'todos';
+  let openId = params.get('open') || null;
+
+  const FILTERS = [
+    {id:'todos', label:'Todos'},
+    {id:'abierto', label:'Abiertos'},
+    {id:'proceso', label:'En proceso'},
+    {id:'cerrado', label:'Cerrados'},
+    {id:'critico', label:'Riesgo Alto/Crítico'},
+  ];
+  const filtersWrap = $('#filters');
+  FILTERS.forEach(f=>{
+    const chip = create('span', `chip filter-chip ${f.id===activeFilter?'active':''}`);
+    chip.textContent = f.label; chip.dataset.id = f.id;
+    chip.addEventListener('click', ()=>{ activeFilter=f.id; $$('.filter-chip').forEach(c=>c.classList.remove('active')); chip.classList.add('active'); renderList(); });
+    filtersWrap.appendChild(chip);
+  });
+
+  function formatDate(iso){ return new Date(iso).toLocaleDateString('es-ES',{day:'2-digit',month:'short',year:'numeric'}); }
+
+  function renderList(){
+    const listWrap = $('#report-list');
+    listWrap.innerHTML = '';
+    let reports = window.Centinela.state.reports.slice();
+    if(activeFilter==='critico') reports = reports.filter(r=> r.riskLevel==='Alto' || r.riskLevel==='Crítico');
+    else if(activeFilter!=='todos') reports = reports.filter(r=> r.status===activeFilter);
+
+    if(reports.length===0){
+      listWrap.innerHTML = `<div class="panel p-8 text-center text-steel">Sin reportes en este filtro. <a href="reportar.html" class="text-amber-400 underline">Crear reporte</a></div>`;
+      return;
+    }
+
+    reports.forEach(r=>{
+      const t = typeMap[r.type]; const st = statusMap[r.status];
+      const row = create('div', `panel panel-hover report-row p-4 ${r.id===openId?'open-detail':''}`);
+      row.dataset.id = r.id;
+      row.innerHTML = `
+        <div class="flex items-start justify-between gap-2 mb-1.5">
+          <span class="pill" style="background:rgb(${t.color} / .15); color:rgb(${t.color}); border:1px solid rgb(${t.color} / .4)">${t.label}</span>
+          <span class="pill" style="background:rgb(${st.color} / .15); color:rgb(${st.color}); border:1px solid rgb(${st.color} / .4)">${st.label}</span>
+        </div>
+        <p class="text-slate-200 text-sm mb-1.5 line-clamp-2">${r.desc || '(sin descripción)'}</p>
+        <div class="flex items-center justify-between text-[0.62rem] text-steel">
+          <span>${r.area}</span>
+          <span>${r.id} · ${formatDate(r.date)}</span>
+        </div>
+        ${r.riskLevel ? `<div class="mt-1.5 text-[0.6rem]" style="color:rgb(${D.riskLevel(r.riskScore).color})">Riesgo ${r.riskLevel} (${r.riskScore})</div>` : ''}
+      `;
+      row.addEventListener('click', ()=>{ openId=r.id; renderList(); renderDetail(r.id); });
+      listWrap.appendChild(row);
+    });
+    if(window.lucide) lucide.createIcons();
+  }
+
+  function renderDetail(id){
+    const r = window.Centinela.state.reports.find(x=>x.id===id);
+    const panel = $('#detail-panel');
+    if(!r){ panel.innerHTML = '<div class="text-center text-steel py-10">Reporte no encontrado.</div>'; return; }
+    const t = typeMap[r.type]; const st = statusMap[r.status];
+    const hazard = r.hazardId ? D.HAZARDS.find(h=>h.id===r.hazardId) : null;
+    const lvl = r.riskLevel ? D.riskLevel(r.riskScore) : null;
+
+    panel.innerHTML = `
+      <div class="flex items-center justify-between mb-3">
+        <span class="pill" style="background:rgb(${t.color} / .15); color:rgb(${t.color}); border:1px solid rgb(${t.color} / .4)">${t.label}</span>
+        <span class="text-[0.6rem] text-steel">${r.id}</span>
+      </div>
+      <h3 class="text-white font-bold text-base mb-1">${r.area}</h3>
+      <p class="text-slate-300 text-sm mb-3">${r.desc || '(sin descripción)'}</p>
+      ${r.photo ? `<img src="${r.photo}" class="rounded-lg border border-white/10 mb-3 max-h-48 w-full object-cover">` : ''}
+      ${lvl ? `<div class="p-3 rounded-lg mb-3" style="background:rgb(${lvl.color} / .12); border:1px solid rgb(${lvl.color} / .4)"><span class="font-bold text-sm" style="color:rgb(${lvl.color})">Riesgo ${r.riskLevel}</span><span class="text-xs text-slate-300"> (score ${r.riskScore}) — ${lvl.action}</span></div>` : ''}
+      ${hazard ? `<div class="chip mb-3"><i data-lucide="link" class="w-3 h-3 inline mr-1"></i>${hazard.title}</div>` : ''}
+      ${r.immediateAction ? `<div class="mb-3"><div class="ctl-label">Acción inmediata</div><p class="text-sm text-slate-300">${r.immediateAction}</p></div>` : ''}
+      <div class="mb-3"><div class="ctl-label">Reportado por</div><p class="text-sm text-slate-300">${r.reporter} · ${formatDate(r.date)}</p></div>
+
+      <div class="border-t border-white/10 pt-4 mt-4">
+        <div class="ctl-label">Estado</div>
+        <div class="flex gap-2 mb-3" id="status-buttons"></div>
+
+        <div class="ctl-label">Responsable asignado</div>
+        <input type="text" id="d-assigned" class="ctl-input mb-3" value="${r.assignedTo||''}" placeholder="Nombre del responsable">
+
+        <div class="ctl-label">Plazo de corrección</div>
+        <input type="date" id="d-due" class="ctl-input mb-3" value="${r.dueDate||''}">
+
+        <div class="ctl-label">Acción correctiva</div>
+        <textarea id="d-corrective" class="ctl-textarea mb-3" rows="3" placeholder="¿Qué se hizo para corregir/controlar el riesgo?">${r.correctiveAction||''}</textarea>
+
+        <div class="flex gap-2">
+          <button id="d-save" class="btn btn-outline btn-sm flex-1 justify-center"><i data-lucide="save" class="w-3.5 h-3.5"></i> Guardar</button>
+          <button id="d-close" class="btn btn-green btn-sm flex-1 justify-center" ${r.status==='cerrado'?'disabled style="opacity:.4;pointer-events:none"':''}><i data-lucide="check" class="w-3.5 h-3.5"></i> Cerrar reporte</button>
+        </div>
+        ${r.status==='cerrado' ? `<p class="text-[0.6rem] text-green-400 mt-2">Cerrado el ${formatDate(r.closedDate)}</p>` : ''}
+      </div>
+    `;
+
+    const statusBtns = $('#status-buttons');
+    D.STATUSES.forEach(s=>{
+      const b = create('button', `pill`);
+      b.type = 'button';
+      b.style.background = r.status===s.id ? `rgb(${s.color} / .9)` : `rgb(${s.color} / .12)`;
+      b.style.color = r.status===s.id ? '#0a0b0d' : `rgb(${s.color})`;
+      b.style.border = `1px solid rgb(${s.color} / .5)`;
+      b.textContent = s.label;
+      b.addEventListener('click', ()=>{
+        window.Centinela.updateReport(r.id, { status: s.id });
+        window.Centinela.showToast(`Estado actualizado: ${s.label}`, 'refresh-ccw');
+        renderList(); renderDetail(r.id);
+      });
+      statusBtns.appendChild(b);
+    });
+
+    $('#d-save').addEventListener('click', ()=>{
+      window.Centinela.updateReport(r.id, {
+        assignedTo: $('#d-assigned').value.trim(),
+        dueDate: $('#d-due').value,
+        correctiveAction: $('#d-corrective').value.trim(),
+      });
+      window.Centinela.showToast('Reporte actualizado.', 'save');
+      renderList();
+    });
+    $('#d-close').addEventListener('click', ()=>{
+      window.Centinela.closeReport(r.id, $('#d-corrective').value.trim());
+      window.Centinela.showToast('Reporte cerrado.', 'check-circle-2');
+      renderList(); renderDetail(r.id);
+    });
+
+    if(window.lucide) lucide.createIcons();
+  }
+
+  renderList();
+  if(openId) renderDetail(openId);
+  if(window.lucide) lucide.createIcons();
+})();
+</script>
+</body>
+</html>

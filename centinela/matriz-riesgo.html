@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matriz de Riesgo — CENTINELA Extrusión</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/centinela.css">
+</head>
+<body>
+
+<nav id="site-nav">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+    <a href="index.html" class="flex items-center gap-2">
+      <i data-lucide="shield-alert" class="w-6 h-6 text-amber-400"></i>
+      <span class="nav-logo text-white text-sm sm:text-base">CENTINELA <span class="text-amber-400">EXTRUSIÓN</span></span>
+    </a>
+    <div class="hidden lg:flex items-center gap-6">
+      <a href="index.html" class="nav-link">Dashboard</a>
+      <a href="reportar.html" class="nav-link">Reportar</a>
+      <a href="seguimiento.html" class="nav-link">Seguimiento</a>
+      <a href="matriz-riesgo.html" class="nav-link active">Matriz de Riesgo</a>
+      <a href="checklist.html" class="nav-link">Checklist EPP/5S</a>
+      <a href="base-riesgos.html" class="nav-link">Base de Riesgos</a>
+    </div>
+    <button id="nav-toggle" class="lg:hidden text-amber-300" aria-label="Abrir menú"><i data-lucide="menu" class="w-6 h-6"></i></button>
+  </div>
+  <div id="mobile-menu" class="lg:hidden px-4 pb-3 flex flex-col gap-3 border-t border-white/10">
+    <a href="index.html" class="nav-link">Dashboard</a>
+    <a href="reportar.html" class="nav-link">Reportar</a>
+    <a href="seguimiento.html" class="nav-link">Seguimiento</a>
+    <a href="matriz-riesgo.html" class="nav-link">Matriz de Riesgo</a>
+    <a href="checklist.html" class="nav-link">Checklist EPP/5S</a>
+    <a href="base-riesgos.html" class="nav-link">Base de Riesgos</a>
+  </div>
+</nav>
+<div class="hazard-stripe-thin"></div>
+
+<header class="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-4">
+  <h1 class="font-orbitron font-black text-2xl sm:text-3xl text-white">Matriz de Riesgo</h1>
+  <p class="text-steel text-sm mt-1">Probabilidad × Consecuencia — referencia usada en todos los reportes de CENTINELA.</p>
+</header>
+
+<main class="max-w-5xl mx-auto px-4 sm:px-6 pb-20 space-y-6">
+  <div class="panel p-6">
+    <div id="matrix-wrap"></div>
+  </div>
+
+  <div class="grid sm:grid-cols-4 gap-3" id="legend"></div>
+
+  <div class="panel p-6">
+    <h2 class="text-white font-bold text-sm mb-3 flex items-center gap-2"><i data-lucide="info" class="w-4 h-4 text-amber-400"></i> Cómo se usa</h2>
+    <ol class="space-y-2 text-sm text-slate-300 list-decimal list-inside">
+      <li>Estima la <strong class="text-white">probabilidad</strong> de que el evento ocurra (de "Rara vez" a "Casi segura").</li>
+      <li>Estima la <strong class="text-white">consecuencia</strong> potencial si ocurre (de "Insignificante" a "Catastrófica").</li>
+      <li>El cruce entrega un puntaje y un nivel de riesgo (Bajo, Medio, Alto o Crítico).</li>
+      <li>Un riesgo <strong style="color:#ff3b5c">Crítico</strong> exige detener la actividad hasta controlarlo; un riesgo <strong style="color:#ff9d00">Alto</strong> requiere acción prioritaria.</li>
+    </ol>
+  </div>
+</main>
+
+<footer class="border-t border-white/10 py-8 text-center text-xs text-steel">
+  CENTINELA — Sistema de seguridad industrial de la planta.
+</footer>
+
+<script src="assets/centinela-data.js"></script>
+<script src="assets/centinela.js"></script>
+<script>
+(function(){
+  const $=(s,c=document)=>c.querySelector(s);
+  const create=(t,c)=>{const e=document.createElement(t); if(c) e.className=c; return e;};
+  const D = window.CENTINELA;
+
+  const wrap = $('#matrix-wrap');
+  const grid = create('div');
+  grid.style.display = 'grid';
+  grid.style.gridTemplateColumns = `110px repeat(${D.CONSECUENCIA.length}, 1fr)`;
+  grid.style.gap = '6px';
+  grid.appendChild(create('div'));
+  D.CONSECUENCIA.forEach(c=>{
+    const h = create('div','text-[0.6rem] text-steel text-center flex items-end justify-center pb-1 leading-tight font-semibold');
+    h.textContent = c.label; grid.appendChild(h);
+  });
+  D.PROBABILIDAD.slice().reverse().forEach(p=>{
+    const rowLabel = create('div','text-[0.65rem] text-steel flex items-center pr-2 font-semibold');
+    rowLabel.textContent = p.label; grid.appendChild(rowLabel);
+    D.CONSECUENCIA.forEach(c=>{
+      const score = p.v*c.v;
+      const lvl = D.riskLevel(score);
+      const cell = create('div','risk-cell');
+      cell.style.background = `rgb(${lvl.color} / .8)`;
+      cell.style.minHeight = '52px';
+      cell.textContent = score;
+      cell.title = `${p.label} × ${c.label} = ${lvl.label}`;
+      grid.appendChild(cell);
+    });
+  });
+  wrap.appendChild(grid);
+
+  const legend = $('#legend');
+  [[1,4,'Bajo'],[5,9,'Medio'],[10,15,'Alto'],[16,25,'Crítico']].forEach(([a,b,label])=>{
+    const lvl = D.riskLevel(a);
+    const card = create('div','panel p-4 text-center');
+    card.style.borderColor = `rgb(${lvl.color} / .4)`;
+    card.innerHTML = `<div class="font-orbitron font-bold text-sm mb-1" style="color:rgb(${lvl.color})">${label}</div><div class="text-steel text-xs">Puntaje ${a}–${b}</div>`;
+    legend.appendChild(card);
+  });
+
+  if(window.lucide) lucide.createIcons();
+})();
+</script>
+</body>
+</html>

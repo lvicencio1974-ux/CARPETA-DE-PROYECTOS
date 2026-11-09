@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checklist EPP / 5S — CENTINELA Extrusión</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/centinela.css">
+<style>
+  .check-item{ display:flex; align-items:flex-start; gap:.7rem; padding:.7rem; border-radius:8px; border:1px solid #23262c; background:#121417; }
+  .check-item.checked{ border-color:rgba(34,197,94,.5); background:rgba(34,197,94,.08); }
+  .tab-btn{ cursor:pointer; }
+  .tab-btn.active{ background:#ff9d00; color:#1a0f00; border-color:#ff9d00; font-weight:700; }
+</style>
+</head>
+<body>
+
+<nav id="site-nav">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+    <a href="index.html" class="flex items-center gap-2">
+      <i data-lucide="shield-alert" class="w-6 h-6 text-amber-400"></i>
+      <span class="nav-logo text-white text-sm sm:text-base">CENTINELA <span class="text-amber-400">EXTRUSIÓN</span></span>
+    </a>
+    <div class="hidden lg:flex items-center gap-6">
+      <a href="index.html" class="nav-link">Dashboard</a>
+      <a href="reportar.html" class="nav-link">Reportar</a>
+      <a href="seguimiento.html" class="nav-link">Seguimiento</a>
+      <a href="matriz-riesgo.html" class="nav-link">Matriz de Riesgo</a>
+      <a href="checklist.html" class="nav-link active">Checklist EPP/5S</a>
+      <a href="base-riesgos.html" class="nav-link">Base de Riesgos</a>
+    </div>
+    <button id="nav-toggle" class="lg:hidden text-amber-300" aria-label="Abrir menú"><i data-lucide="menu" class="w-6 h-6"></i></button>
+  </div>
+  <div id="mobile-menu" class="lg:hidden px-4 pb-3 flex flex-col gap-3 border-t border-white/10">
+    <a href="index.html" class="nav-link">Dashboard</a>
+    <a href="reportar.html" class="nav-link">Reportar</a>
+    <a href="seguimiento.html" class="nav-link">Seguimiento</a>
+    <a href="matriz-riesgo.html" class="nav-link">Matriz de Riesgo</a>
+    <a href="checklist.html" class="nav-link">Checklist EPP/5S</a>
+    <a href="base-riesgos.html" class="nav-link">Base de Riesgos</a>
+  </div>
+</nav>
+<div class="hazard-stripe-thin"></div>
+
+<header class="max-w-3xl mx-auto px-4 sm:px-6 pt-8 pb-4">
+  <h1 class="font-orbitron font-black text-2xl sm:text-3xl text-white">Checklist de Inicio de Turno</h1>
+  <p class="text-steel text-sm mt-1">Verificación de EPP y 5S antes de operar la línea.</p>
+</header>
+
+<main class="max-w-3xl mx-auto px-4 sm:px-6 pb-20 space-y-6">
+  <div class="flex gap-2">
+    <span class="chip tab-btn active" data-tab="epp">EPP</span>
+    <span class="chip tab-btn" data-tab="5s">5S</span>
+  </div>
+
+  <form id="checklist-form" class="panel p-6 space-y-5">
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div>
+        <label class="ctl-label">Área / Línea</label>
+        <select id="c-area" class="ctl-select"></select>
+      </div>
+      <div>
+        <label class="ctl-label">Inspector / Operador</label>
+        <input type="text" id="c-inspector" class="ctl-input" placeholder="Nombre">
+      </div>
+    </div>
+
+    <div id="epp-items" class="space-y-2"></div>
+    <div id="fives-items" class="space-y-2 hidden"></div>
+
+    <button type="submit" class="btn btn-primary w-full justify-center py-3"><i data-lucide="clipboard-check" class="w-4 h-4"></i> Guardar inspección</button>
+  </form>
+
+  <section class="panel p-6">
+    <h2 class="text-white font-bold text-sm mb-4 flex items-center gap-2"><i data-lucide="history" class="w-4 h-4 text-amber-400"></i> Inspecciones recientes</h2>
+    <div id="inspections-list" class="space-y-2"></div>
+  </section>
+</main>
+
+<footer class="border-t border-white/10 py-8 text-center text-xs text-steel">
+  CENTINELA — Sistema de seguridad industrial de la planta.
+</footer>
+
+<script src="assets/centinela-data.js"></script>
+<script src="assets/centinela.js"></script>
+<script>
+(function(){
+  const $=(s,c=document)=>c.querySelector(s);
+  const $$=(s,c=document)=>Array.from(c.querySelectorAll(s));
+  const create=(t,c)=>{const e=document.createElement(t); if(c) e.className=c; return e;};
+  const D = window.CENTINELA;
+
+  const areaSel = $('#c-area');
+  D.AREAS.forEach(a=>{ const o=create('option'); o.value=a; o.textContent=a; areaSel.appendChild(o); });
+
+  let activeTab = 'epp';
+  $$('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      activeTab = btn.dataset.tab;
+      $$('.tab-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      $('#epp-items').classList.toggle('hidden', activeTab!=='epp');
+      $('#fives-items').classList.toggle('hidden', activeTab!=='5s');
+    });
+  });
+
+  function buildItem(id, label, sub){
+    const row = create('label','check-item cursor-pointer');
+    row.innerHTML = `
+      <input type="checkbox" data-item="${id}" class="mt-0.5 accent-green-500 w-4 h-4 flex-shrink-0">
+      <div>
+        <div class="text-sm text-slate-200">${label}</div>
+        ${sub ? `<div class="text-[0.6rem] text-steel mt-0.5">${sub}</div>` : ''}
+      </div>`;
+    const cb = row.querySelector('input');
+    cb.addEventListener('change', ()=> row.classList.toggle('checked', cb.checked));
+    return row;
+  }
+
+  const eppWrap = $('#epp-items');
+  D.EPP_CHECKLIST.forEach(i=> eppWrap.appendChild(buildItem(i.id, i.label, i.always?'Uso obligatorio permanente':null)));
+
+  const fiveSWrap = $('#fives-items');
+  D.CHECKLIST_5S.forEach(i=> fiveSWrap.appendChild(buildItem(i.id, i.item, i.s)));
+
+  $('#checklist-form').addEventListener('submit', (e)=>{
+    e.preventDefault();
+    const eppResults = D.EPP_CHECKLIST.map(i=> ({ id:i.id, label:i.label, ok: $(`[data-item="${i.id}"]`).checked }));
+    const fiveSResults = D.CHECKLIST_5S.map(i=> ({ id:i.id, label:i.item, ok: $(`[data-item="${i.id}"]`).checked }));
+    const allItems = eppResults.concat(fiveSResults);
+    const failedCount = allItems.filter(i=>!i.ok).length;
+
+    window.Centinela.addInspection({
+      area: areaSel.value,
+      inspector: $('#c-inspector').value.trim() || 'Sin registrar',
+      epp: eppResults, fiveS: fiveSResults, failedCount,
+    });
+    window.Centinela.showToast(failedCount===0 ? 'Checklist completo — todo conforme.' : `Checklist guardado — ${failedCount} punto(s) pendiente(s).`, failedCount===0?'check-circle-2':'alert-triangle');
+    renderInspections();
+    $$('.check-item input').forEach(cb=>{ cb.checked=false; cb.closest('.check-item').classList.remove('checked'); });
+    $('#c-inspector').value = '';
+  });
+
+  function renderInspections(){
+    const wrap = $('#inspections-list');
+    const list = window.Centinela.state.inspections.slice(0,8);
+    wrap.innerHTML = '';
+    if(list.length===0){ wrap.innerHTML = '<p class="text-steel text-sm">Sin inspecciones registradas todavía.</p>'; return; }
+    list.forEach(i=>{
+      const row = create('div','flex items-center justify-between p-2.5 rounded-lg border border-white/5');
+      const ok = i.failedCount===0;
+      row.innerHTML = `
+        <div>
+          <div class="text-sm text-slate-200">${i.area} <span class="text-steel">· ${i.inspector}</span></div>
+          <div class="text-[0.6rem] text-steel">${new Date(i.date).toLocaleString('es-ES')}</div>
+        </div>
+        <span class="pill" style="background:${ok?'rgba(34,197,94,.15)':'rgba(255,157,0,.15)'}; color:${ok?'#22c55e':'#ff9d00'}; border:1px solid ${ok?'rgba(34,197,94,.4)':'rgba(255,157,0,.4)'}">${ok?'Conforme':i.failedCount+' pendiente(s)'}</span>
+      `;
+      wrap.appendChild(row);
+    });
+  }
+  renderInspections();
+
+  if(window.lucide) lucide.createIcons();
+})();
+</script>
+</body>
+</html>

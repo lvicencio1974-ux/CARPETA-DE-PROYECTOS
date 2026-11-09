@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reportar — CENTINELA Extrusión</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/centinela.css">
+<style>
+  .type-card{ cursor:pointer; padding:.9rem; border-radius:10px; text-align:center; border:1px solid #23262c; background:#121417; transition:all .15s ease; }
+  .type-card.selected{ border-color:rgb(var(--tc)); background:rgb(var(--tc) / .12); box-shadow:0 0 0 1px rgb(var(--tc) / .5); }
+  #photo-preview{ max-height:160px; border-radius:8px; border:1px solid #2a2d33; }
+</style>
+</head>
+<body>
+
+<nav id="site-nav">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+    <a href="index.html" class="flex items-center gap-2">
+      <i data-lucide="shield-alert" class="w-6 h-6 text-amber-400"></i>
+      <span class="nav-logo text-white text-sm sm:text-base">CENTINELA <span class="text-amber-400">EXTRUSIÓN</span></span>
+    </a>
+    <div class="hidden lg:flex items-center gap-6">
+      <a href="index.html" class="nav-link">Dashboard</a>
+      <a href="reportar.html" class="nav-link active">Reportar</a>
+      <a href="seguimiento.html" class="nav-link">Seguimiento</a>
+      <a href="matriz-riesgo.html" class="nav-link">Matriz de Riesgo</a>
+      <a href="checklist.html" class="nav-link">Checklist EPP/5S</a>
+      <a href="base-riesgos.html" class="nav-link">Base de Riesgos</a>
+    </div>
+    <button id="nav-toggle" class="lg:hidden text-amber-300" aria-label="Abrir menú"><i data-lucide="menu" class="w-6 h-6"></i></button>
+  </div>
+  <div id="mobile-menu" class="lg:hidden px-4 pb-3 flex flex-col gap-3 border-t border-white/10">
+    <a href="index.html" class="nav-link">Dashboard</a>
+    <a href="reportar.html" class="nav-link">Reportar</a>
+    <a href="seguimiento.html" class="nav-link">Seguimiento</a>
+    <a href="matriz-riesgo.html" class="nav-link">Matriz de Riesgo</a>
+    <a href="checklist.html" class="nav-link">Checklist EPP/5S</a>
+    <a href="base-riesgos.html" class="nav-link">Base de Riesgos</a>
+  </div>
+</nav>
+<div class="hazard-stripe-thin"></div>
+
+<header class="max-w-3xl mx-auto px-4 sm:px-6 pt-8 pb-4">
+  <h1 class="font-orbitron font-black text-2xl sm:text-3xl text-white">Reportar Acto o Condición</h1>
+  <p class="text-steel text-sm mt-1">Todo reporte suma a la prevención. Puedes reportar de forma anónima.</p>
+</header>
+
+<main class="max-w-3xl mx-auto px-4 sm:px-6 pb-20">
+  <form id="report-form" class="space-y-6">
+
+    <!-- TYPE -->
+    <div class="panel p-5">
+      <label class="ctl-label">1. Tipo de reporte</label>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="type-grid"></div>
+    </div>
+
+    <!-- CONTEXT -->
+    <div class="panel p-5 space-y-4">
+      <div>
+        <label class="ctl-label">2. Área / Línea</label>
+        <select id="f-area" class="ctl-select" required></select>
+      </div>
+      <div>
+        <label class="ctl-label">3. Descripción de lo observado</label>
+        <textarea id="f-desc" class="ctl-textarea" rows="4" required placeholder="Describe qué viste, dónde y cuándo..."></textarea>
+      </div>
+      <div>
+        <label class="ctl-label">4. Peligro relacionado (opcional — sugerido según el área)</label>
+        <select id="f-hazard" class="ctl-select"><option value="">— Ninguno en particular —</option></select>
+      </div>
+      <div>
+        <label class="ctl-label">5. Acción inmediata tomada (si aplica)</label>
+        <textarea id="f-immediate" class="ctl-textarea" rows="2" placeholder="¿Hiciste algo en el momento? ej: avisé al supervisor, aislé la zona..."></textarea>
+      </div>
+      <div>
+        <label class="ctl-label">6. Fotografía (opcional, se guarda solo en este navegador)</label>
+        <input type="file" id="f-photo" accept="image/*" class="ctl-input">
+        <img id="photo-preview" class="hidden mt-2">
+      </div>
+    </div>
+
+    <!-- RISK MATRIX -->
+    <div class="panel p-5">
+      <label class="ctl-label">7. Clasificación de riesgo</label>
+      <p class="text-steel text-xs mb-3">Selecciona la probabilidad (fila) y consecuencia (columna) que mejor describen el riesgo.</p>
+      <div id="risk-matrix-wrap"></div>
+      <div id="risk-result" class="mt-4 hidden"></div>
+    </div>
+
+    <!-- REPORTER -->
+    <div class="panel p-5">
+      <label class="ctl-label">8. Identificación</label>
+      <label class="flex items-center gap-2 text-sm text-slate-300 mb-3 cursor-pointer">
+        <input type="checkbox" id="f-anon" class="accent-amber-500 w-4 h-4"> Reportar de forma anónima
+      </label>
+      <input type="text" id="f-reporter" class="ctl-input" placeholder="Tu nombre (opcional si es anónimo)">
+    </div>
+
+    <button type="submit" class="btn btn-primary w-full justify-center py-3"><i data-lucide="send" class="w-4 h-4"></i> Enviar Reporte</button>
+  </form>
+
+  <div id="success-panel" class="hidden panel p-8 text-center panel-accent-green"></div>
+</main>
+
+<footer class="border-t border-white/10 py-8 text-center text-xs text-steel">
+  CENTINELA — Sistema de seguridad industrial de la planta.
+</footer>
+
+<script src="assets/centinela-data.js"></script>
+<script src="assets/centinela.js"></script>
+<script>
+(function(){
+  const $=(s,c=document)=>c.querySelector(s);
+  const create=(t,c)=>{const e=document.createElement(t); if(c) e.className=c; return e;};
+  const D = window.CENTINELA;
+
+  // Type cards
+  let selectedType = null;
+  const typeGrid = $('#type-grid');
+  D.REPORT_TYPES.forEach(t=>{
+    const card = create('div','type-card');
+    card.style.setProperty('--tc', t.color);
+    card.dataset.id = t.id;
+    card.innerHTML = `<i data-lucide="${t.icon}" class="w-5 h-5 mx-auto mb-1.5" style="color:rgb(${t.color})"></i><div class="text-white text-xs font-bold">${t.label}</div><div class="text-steel text-[0.6rem] mt-0.5 leading-snug">${t.desc}</div>`;
+    card.addEventListener('click', ()=>{
+      selectedType = t.id;
+      $$('.type-card').forEach(c=>c.classList.remove('selected'));
+      card.classList.add('selected');
+    });
+    typeGrid.appendChild(card);
+  });
+  function $$(s){ return Array.from(document.querySelectorAll(s)); }
+
+  // Area select
+  const areaSel = $('#f-area');
+  D.AREAS.forEach(a=>{ const o=create('option'); o.value=a; o.textContent=a; areaSel.appendChild(o); });
+
+  // Hazard select (filtered live by area)
+  const hazardSel = $('#f-hazard');
+  function refreshHazards(){
+    hazardSel.innerHTML = '<option value="">— Ninguno en particular —</option>';
+    D.HAZARDS.filter(h=> h.area===areaSel.value).forEach(h=>{
+      const o = create('option'); o.value=h.id; o.textContent = h.title;
+      hazardSel.appendChild(o);
+    });
+    D.HAZARDS.filter(h=> h.area!==areaSel.value).forEach(h=>{
+      const o = create('option'); o.value=h.id; o.textContent = `${h.title} (${h.area})`;
+      hazardSel.appendChild(o);
+    });
+  }
+  areaSel.addEventListener('change', refreshHazards);
+  refreshHazards();
+
+  hazardSel.addEventListener('change', ()=>{
+    const h = D.HAZARDS.find(x=>x.id===hazardSel.value);
+    if(h){ setRisk(h.probDefault, h.consDefault); }
+  });
+
+  // Photo
+  let photoDataUrl = null;
+  $('#f-photo').addEventListener('change', (e)=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev)=>{
+      const img = new Image();
+      img.onload = ()=>{
+        const canvas = document.createElement('canvas');
+        const maxW = 480;
+        const scale = Math.min(1, maxW/img.width);
+        canvas.width = img.width*scale; canvas.height = img.height*scale;
+        canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+        photoDataUrl = canvas.toDataURL('image/jpeg', 0.7);
+        const prev = $('#photo-preview');
+        prev.src = photoDataUrl; prev.classList.remove('hidden');
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // Risk matrix
+  let selProb = null, selCons = null;
+  const matrixWrap = $('#risk-matrix-wrap');
+  function buildMatrix(){
+    const table = create('div');
+    table.style.display = 'grid';
+    table.style.gridTemplateColumns = `80px repeat(${D.CONSECUENCIA.length}, 1fr)`;
+    table.style.gap = '4px';
+    table.appendChild(create('div'));
+    D.CONSECUENCIA.forEach(c=>{
+      const h = create('div','text-[0.55rem] text-steel text-center flex items-end justify-center pb-1 leading-tight');
+      h.textContent = c.label; table.appendChild(h);
+    });
+    D.PROBABILIDAD.slice().reverse().forEach(p=>{
+      const rowLabel = create('div','text-[0.58rem] text-steel flex items-center pr-1');
+      rowLabel.textContent = p.label; table.appendChild(rowLabel);
+      D.CONSECUENCIA.forEach(c=>{
+        const score = p.v*c.v;
+        const lvl = D.riskLevel(score);
+        const cell = create('div','risk-cell');
+        cell.style.background = `rgb(${lvl.color} / .75)`;
+        cell.textContent = score;
+        cell.dataset.p = p.v; cell.dataset.c = c.v;
+        cell.addEventListener('click', ()=> setRisk(p.v, c.v));
+        table.appendChild(cell);
+      });
+    });
+    matrixWrap.appendChild(table);
+  }
+  function setRisk(p,c){
+    selProb = p; selCons = c;
+    $$('.risk-cell').forEach(cell=> cell.classList.toggle('selected', +cell.dataset.p===p && +cell.dataset.c===c));
+    const score = p*c;
+    const lvl = D.riskLevel(score);
+    const resultEl = $('#risk-result');
+    resultEl.classList.remove('hidden');
+    resultEl.innerHTML = `
+      <div class="flex items-center gap-3 p-3 rounded-lg" style="background:rgb(${lvl.color} / .12); border:1px solid rgb(${lvl.color} / .4)">
+        <div class="kpi-value" style="color:rgb(${lvl.color})">${score}</div>
+        <div>
+          <div class="font-bold text-sm" style="color:rgb(${lvl.color})">Riesgo ${lvl.label}</div>
+          <div class="text-xs text-slate-300">${lvl.action}</div>
+        </div>
+      </div>`;
+  }
+  buildMatrix();
+
+  // Submit
+  $('#report-form').addEventListener('submit', (e)=>{
+    e.preventDefault();
+    if(!selectedType){ window.Centinela.showToast('Selecciona un tipo de reporte.', 'alert-circle'); return; }
+    if(selProb===null){ window.Centinela.showToast('Selecciona la probabilidad y consecuencia en la matriz.', 'alert-circle'); return; }
+    const anon = $('#f-anon').checked;
+    const score = selProb*selCons;
+    const lvl = D.riskLevel(score);
+    const report = window.Centinela.addReport({
+      type: selectedType,
+      area: $('#f-area').value,
+      desc: $('#f-desc').value.trim(),
+      hazardId: $('#f-hazard').value || null,
+      immediateAction: $('#f-immediate').value.trim(),
+      photo: photoDataUrl,
+      prob: selProb, cons: selCons, riskScore: score, riskLevel: lvl.label,
+      reporter: anon ? 'Anónimo' : ($('#f-reporter').value.trim() || 'Anónimo'),
+    });
+
+    document.getElementById('report-form').classList.add('hidden');
+    const sp = $('#success-panel');
+    sp.classList.remove('hidden');
+    sp.innerHTML = `
+      <i data-lucide="check-circle-2" class="w-10 h-10 mx-auto mb-3 text-green-400"></i>
+      <h2 class="text-white font-bold text-xl mb-1">Reporte enviado</h2>
+      <p class="text-steel text-sm mb-1">N° ${report.id} · Riesgo <span style="color:rgb(${lvl.color})">${lvl.label}</span></p>
+      <p class="text-slate-400 text-sm mb-6">Gracias por reportar. El equipo de seguridad dará seguimiento.</p>
+      <div class="flex flex-wrap gap-3 justify-center">
+        <a href="seguimiento.html?open=${report.id}" class="btn btn-outline">Ver seguimiento</a>
+        <a href="reportar.html" class="btn btn-primary">Reportar otro</a>
+      </div>`;
+    if(window.lucide) lucide.createIcons();
+    sp.scrollIntoView({behavior:'smooth'});
+  });
+
+  if(window.lucide) lucide.createIcons();
+})();
+</script>
+</body>
+</html>
