@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#120C38">
+<meta name="description" content="Aventura Azteca: app de Historia 4° básico sobre la civilización azteca.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Aventura Azteca">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="iconos/icono-192.png" type="image/png">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<title>Aventura Azteca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: una sola columna de 720px; cielo nocturno sobre el lago, volcanes quietos al fondo. Brotes, paleta espacial + cacao. */
+:root{
+  --noche:#120C38; --panel:#241A66; --panel2:#1B1350; --borde:#453399;
+  --texto:#F3F0FF; --texto2:#B3A8E8;
+  --turquesa:#14E0C8; --amarillo:#FFD233; --magenta:#FF4D9D;
+  --violeta:#9B7BFF; --verde:#3BE07D; --rojo:#FF7070; --naranja:#FF9F43;
+  --cacao:#9A5532; --oscuro:#120C38; --sombra:rgba(0,0,0,.28);
+  --fd:"Baloo 2","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  --fb:"Nunito","Segoe UI",system-ui,-apple-system,sans-serif;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--noche:#120C38;--panel:#241A66;--texto:#F3F0FF;color-scheme:dark}}
+:root[data-theme="dark"]{--noche:#120C38;--panel:#241A66;--texto:#F3F0FF;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--noche);color:var(--texto);font-family:var(--fb);font-size:17px;line-height:1.45;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+#cielo{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+   radial-gradient(1.5px 1.5px at 12% 18%,#fff 60%,transparent),radial-gradient(1px 1px at 28% 8%,#fff 60%,transparent),
+   radial-gradient(1.5px 1.5px at 44% 22%,#fff 60%,transparent),radial-gradient(1px 1px at 63% 12%,#fff 60%,transparent),
+   radial-gradient(2px 2px at 81% 26%,#fff 60%,transparent),radial-gradient(1px 1px at 92% 6%,#fff 60%,transparent),
+   radial-gradient(1px 1px at 6% 40%,#fff 60%,transparent),radial-gradient(1.5px 1.5px at 72% 44%,#fff 60%,transparent),
+   radial-gradient(1px 1px at 36% 50%,#fff 60%,transparent),radial-gradient(1px 1px at 52% 36%,#fff 60%,transparent),
+   radial-gradient(120% 70% at 50% 110%,#2A1F7A 0%,transparent 60%);
+  animation:titila 4s ease-in-out infinite alternate}
+#cielo svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:22vh;min-height:110px}
+@keyframes titila{from{opacity:.65}to{opacity:1}}
+body.quiet #cielo{animation:none;opacity:.55}
+body.enfoque #cielo{display:none}
+.app{position:relative;z-index:1;max-width:720px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 40px}
+h1,h2,h3,.fd{font-family:var(--fd);font-weight:800;line-height:1.1;text-wrap:balance;margin:0}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amarillo);outline-offset:3px}
+
+/* Barra superior */
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-block:6px 14px}
+.marca{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.sol{width:38px;height:38px;border-radius:50%;background:conic-gradient(var(--amarillo) 0 12.5%,var(--naranja) 0 25%,var(--amarillo) 0 37.5%,var(--naranja) 0 50%,var(--amarillo) 0 62.5%,var(--naranja) 0 75%,var(--amarillo) 0 87.5%,var(--naranja) 0);display:grid;place-items:center;flex:none}
+.sol i{width:20px;height:20px;border-radius:50%;background:var(--turquesa);border:3px solid var(--noche)}
+.marca small{display:block;font:800 11px var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--texto2)}
+.marca b{font:800 22px var(--fd)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--borde);border-radius:999px;padding:6px 12px;font-weight:800;font-size:15px;white-space:nowrap}
+.icb{width:42px;height:42px;border-radius:14px;background:var(--panel);border:1px solid var(--borde);display:grid;place-items:center;font-size:19px;box-shadow:0 4px 0 var(--sombra)}
+.icb:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sombra)}
+.icb.on{background:var(--turquesa);color:var(--oscuro)}
+.grano{display:inline-block;width:12px;height:17px;border-radius:50%;background:linear-gradient(90deg,var(--cacao) 45%,#6E3A20 50%,var(--cacao) 55%);box-shadow:inset -2px -2px 0 rgba(0,0,0,.25)}
+
+/* Botones físicos */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:18px;padding:14px 20px;font:800 19px var(--fd);background:var(--turquesa);color:var(--oscuro);box-shadow:0 5px 0 var(--sombra);transition:transform .06s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--sombra)}
+.btn.sec{background:var(--panel);color:var(--texto);border:1px solid var(--borde)}
+.btn.am{background:var(--amarillo)}
+.btn.mg{background:var(--magenta);color:#fff}
+.btn.big{width:100%;padding:18px 20px;font-size:22px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+
+.card{background:color-mix(in srgb,var(--panel) 88%,transparent);border:1px solid var(--borde);border-radius:22px;padding:18px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+body.enfoque .card{backdrop-filter:none;background:var(--panel)}
+.eyebrow{font:800 12px var(--fb);letter-spacing:.12em;text-transform:uppercase;color:var(--texto2)}
+.stack{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 180px}
+.muted{color:var(--texto2)}
+
+/* Inicio */
+.hero{display:grid;gap:14px}
+.hero h1{font-size:clamp(28px,7vw,40px)}
+.hero h1 em{font-style:normal;color:var(--amarillo)}
+.diag{border-color:var(--amarillo);background:linear-gradient(135deg,rgba(255,210,51,.14),rgba(255,210,51,0))}
+.mapa{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.pl{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:16px 10px 14px;border-radius:20px;background:var(--panel2);border:1px solid var(--borde);box-shadow:0 5px 0 var(--sombra)}
+.pl:active{transform:translateY(4px);box-shadow:0 1px 0 var(--sombra)}
+.pl.lock{opacity:.5}
+.orbe{position:relative;width:70px;height:70px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.55),var(--uc) 45%,rgba(0,0,0,.45) 100%)}
+.orbe::after{content:"";position:absolute;left:-14px;right:-14px;top:50%;height:70px;margin-top:-35px;border:3px solid var(--uc);border-radius:50%;opacity:.55;transform:scaleY(.3) rotate(-12deg);animation:gira 8s linear infinite}
+@keyframes gira{from{transform:scaleY(.3) rotate(0)}to{transform:scaleY(.3) rotate(360deg)}}
+body.enfoque .orbe::after{animation:none}
+.corona{position:absolute;top:-16px;font-size:22px}
+.pl b{font:800 16px/1.15 var(--fd)}
+.est{font:800 12px var(--fb);padding:3px 10px;border-radius:999px;background:rgba(0,0,0,.28);color:var(--ec)}
+.barra{width:100%;height:6px;border-radius:9px;background:rgba(0,0,0,.35);overflow:hidden}
+.barra i{display:block;height:100%;background:var(--uc);border-radius:9px}
+
+/* Juego */
+.prog{display:flex;gap:5px;margin-bottom:10px}
+.prog i{flex:1;height:7px;border-radius:9px;background:var(--panel)}
+.prog i.ok{background:var(--verde)}.prog i.no{background:var(--rojo)}.prog i.ya{background:var(--violeta)}.prog i.act{background:var(--amarillo)}
+.fase{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.qcard{border-left:0;border-top:6px solid var(--uc)}
+.utag{font:800 13px var(--fb);color:var(--uc);margin-bottom:8px}
+.q{font-size:clamp(22px,5.6vw,28px);font-weight:800}
+.src{margin:0 0 12px;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.25);font-style:italic;color:var(--texto);border:1px dashed var(--borde)}
+.src cite{display:block;margin-top:6px;font-style:normal;font-size:13px;color:var(--texto2)}
+.ops{display:grid;gap:10px;margin-top:14px}
+.op{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:14px 14px;border-radius:18px;background:var(--panel);border:2px solid var(--borde);font-weight:700;font-size:18px;box-shadow:0 5px 0 var(--sombra)}
+.op:active{transform:translateY(4px);box-shadow:0 1px 0 var(--sombra)}
+.op .l{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font:800 18px var(--fd);background:rgba(255,255,255,.1)}
+.op.bien{background:var(--verde);border-color:var(--verde);color:var(--oscuro)}
+.op.mal{background:var(--rojo);border-color:var(--rojo);color:var(--oscuro)}
+.op.apaga{opacity:.45}
+.op.sel{border-color:var(--amarillo)}
+.op .n{margin-left:auto;font:800 20px var(--fd);color:var(--amarillo)}
+.aux{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.aux .btn{flex:1 1 150px;font-size:16px;padding:11px 14px}
+.pista{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(255,210,51,.12);border:1px solid var(--amarillo)}
+.fb{margin-top:16px}
+.fb .card{border-width:2px}
+.fb.si .card{border-color:var(--verde)}
+.fb.no .card{border-color:var(--rojo)}
+.fb h3{font-size:26px}
+.combo{font:800 20px var(--fd);color:var(--amarillo)}
+.ejemplo .paso{display:flex;gap:12px;align-items:flex-start}
+.ejemplo .paso p{min-width:0}
+.ejemplo .paso p b{color:var(--amarillo)}
+.ejemplo .paso>b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--violeta);color:var(--oscuro);font-family:var(--fd)}
+
+/* Reloj circular */
+.reloj{width:64px;height:64px}
+.reloj .bg{fill:none;stroke:var(--panel);stroke-width:7}
+.reloj .fg{fill:none;stroke:var(--turquesa);stroke-width:7;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
+.reloj text{fill:var(--texto);font:800 18px var(--fd);text-anchor:middle;dominant-baseline:central}
+
+/* Partículas */
+.pt{position:fixed;z-index:50;pointer-events:none;width:12px;height:12px;border-radius:50%;animation:vuela var(--d) cubic-bezier(.2,.7,.3,1) forwards}
+.pt.g{width:11px;height:16px;background:linear-gradient(90deg,var(--cacao) 45%,#6E3A20 50%,var(--cacao) 55%)!important}
+@keyframes vuela{0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(.4);opacity:0}}
+.flash{position:fixed;inset:0;z-index:40;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(59,224,125,.35),transparent 60%);animation:fl .6s forwards}
+@keyframes fl{to{opacity:0}}
+body.enfoque .pt,body.enfoque .flash{display:none}
+
+/* Descubre */
+.esc{width:100%;max-width:100%;aspect-ratio:320/220;background:#1E3354;border-radius:18px;display:block}
+.esc text{font-family:var(--fb);font-weight:800}
+.st{opacity:0;animation:aparece .6s forwards}
+.draw{stroke-dasharray:420;stroke-dashoffset:420;animation:dibuja 1s forwards}
+.baja{animation:baja 1.4s cubic-bezier(.3,.8,.3,1) forwards;opacity:0}
+.seca{animation:seca 1.8s forwards}
+@keyframes aparece{to{opacity:1}}
+@keyframes dibuja{to{stroke-dashoffset:0}}
+@keyframes baja{0%{opacity:0;transform:translateY(-120px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes seca{to{opacity:.08}}
+.caps{display:grid;gap:8px;margin-top:12px}
+.caps p{opacity:0;animation:aparece .5s forwards;padding-left:14px;border-left:3px solid var(--uc)}
+.dlist{display:grid;gap:10px}
+.dbtn{display:flex;align-items:center;gap:12px;text-align:left;padding:14px;border-radius:18px;background:var(--panel2);border:1px solid var(--borde);box-shadow:0 5px 0 var(--sombra);font-weight:800}
+.dbtn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--sombra)}
+.dbtn .e{font-size:28px}
+.dbtn .ok{margin-left:auto;color:var(--verde)}
+
+/* Pausa */
+.pausa{text-align:center;display:grid;gap:14px;justify-items:center}
+.pausa .ag{font-size:80px}
+
+/* Panel apoderado */
+.pan h2{font-size:24px;margin-bottom:8px}
+.pan section{display:grid;gap:10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.kpi{background:var(--panel2);border:1px solid var(--borde);border-radius:16px;padding:12px}
+.kpi b{display:block;font:800 28px var(--fd);font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--texto2)}
+.lst{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.lst li{display:flex;gap:10px;align-items:baseline;padding:10px 12px;border-radius:12px;background:var(--panel2)}
+.lst li>span:first-child{flex:none}
+.aviso{padding:12px 14px;border-radius:14px;background:rgba(155,123,255,.14);border:1px solid var(--violeta);font-size:15px}
+.chart{width:100%;height:auto;display:block}
+.chart text{fill:var(--texto2);font:700 10px var(--fb)}
+input.num{width:100%;font:800 28px var(--fd);text-align:center;padding:12px;border-radius:16px;border:2px solid var(--borde);background:var(--panel2);color:var(--texto)}
+.pie{margin-top:22px;font-size:13px;color:var(--texto2);text-align:center}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;transition:none!important}
+  #cielo{animation:none}
+  .pt,.flash{display:none}
+}
+</style>
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+
+<div id="cielo" aria-hidden="true">
+  <svg viewBox="0 0 400 100" preserveAspectRatio="none">
+    <path d="M0 100 L0 70 L60 52 L110 64 L150 38 L172 30 L196 40 L230 58 L262 42 L292 26 L318 40 L350 60 L400 54 L400 100Z" fill="#1D145A"/>
+    <path d="M286 30 L292 26 L299 31 L294 33Z M166 33 L172 30 L178 34 L171 35Z" fill="#CFC8FF" opacity=".6"/>
+    <rect x="0" y="86" width="400" height="14" fill="#16326B" opacity=".75"/>
+  </svg>
+</div>
+
+<div class="app">
+  <header class="top">
+    <div class="marca"><div class="sol"><i></i></div><div><small>Brotes · Historia 4° básico</small><b>Aventura Azteca</b></div></div>
+    <span class="chip" title="Semillas de cacao ganadas"><span class="grano"></span><span id="cacaoTxt">0</span></span>
+    <button class="icb" id="bEnfoque" title="Modo enfoque" aria-label="Modo enfoque">🎯</button>
+    <button class="icb" id="bSonido" title="Sonido" aria-label="Sonido">🔊</button>
+    <button class="icb" id="bPadres" title="Panel del apoderado" aria-label="Panel del apoderado">👪</button>
+  </header>
+  <main id="vista"></main>
+  <p class="pie">Brotes · Contenido de la civilización azteca para Historia 4° básico (Bases Curriculares Mineduc). Sin notas, sin comparación con otros niños.</p>
+</div>
+
+<script>
+window.onerror=function(m,u,l){try{var d=document.createElement("div");d.style.cssText="position:fixed;top:0;left:0;right:0;z-index:999;background:#FF4D9D;color:#fff;padding:9px;font:700 12px sans-serif";d.textContent="Error: "+m+" ("+l+")";document.body.appendChild(d);}catch(e){}return false;};
+
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function mezclar(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+
+/* ================== CATÁLOGO ================== */
+var UN=[
+ {id:"geo",n:"El valle y los lagos",ic:"🌋",c:"var(--turquesa)"},
+ {id:"ori",n:"El origen y la leyenda",ic:"🦅",c:"var(--amarillo)"},
+ {id:"tie",n:"La línea de tiempo",ic:"⏳",c:"var(--violeta)"},
+ {id:"ciu",n:"Tenochtitlan, ciudad del lago",ic:"🛶",c:"var(--magenta)"},
+ {id:"vid",n:"La vida diaria",ic:"🌽",c:"var(--verde)"},
+ {id:"fue",n:"Fuentes escritas",ic:"📜",c:"var(--naranja)"},
+ {id:"des",n:"Desafíos del lago",ic:"💧",c:"var(--rojo)"}
+];
+function U(id){for(var i=0;i<UN.length;i++)if(UN[i].id===id)return UN[i];}
+var IT=[],CNT={};
+function nid(u,t){CNT[u+t]=(CNT[u+t]||0)+1;return u+(t?"T":"")+CNT[u+t];}
+/* M: pregunta de 3 alternativas. d = distractores [texto, firma de error] */
+function M(u,q,a,d,p,x){IT.push({id:nid(u,""),u:u,k:"mc",q:q,a:a,d:d,p:p,x:x});}
+/* T: transferencia (formato nunca entrenado: fuente para interpretar) */
+function T(u,src,cite,q,a,d,x){IT.push({id:nid(u,"T"),u:u,k:"mc",t:true,src:src,cite:cite,q:q,a:a,d:d,x:x});}
+/* O: ordenar hechos en el tiempo (transferencia) */
+function O(u,q,ev,x){IT.push({id:nid(u,"T"),u:u,k:"or",t:true,q:q,ev:ev,x:x});}
+
+/* --- 1. Geografía --- */
+M("geo","Hoy, ¿en qué país está la mayor parte del antiguo territorio azteca?","México",[["Chile","lugar"],["Perú","civ"]],"Los aztecas también se llamaban “mexicas”. ¿Qué país tiene un nombre parecido?","La mayor parte del territorio azteca está hoy en el centro y el sur de México. Por el sur llegaba cerca de Guatemala.");
+M("geo","¿Dónde se construyó la ciudad de Tenochtitlan?","En una isla del lago Texcoco",[["En la cima de un volcán","lugar"],["En la orilla del océano Pacífico","lugar"]],"Cortés dijo que la ciudad estaba “fundada en una laguna”.","Tenochtitlan estaba en un islote del lago Texcoco, en el centro de la cuenca de México.");
+M("geo","¿Cómo se llama la gran zona donde estaba Tenochtitlan?","La cuenca de México",[["El valle del Cusco","civ"],["La península de Yucatán","civ"]],"Una cuenca es como una gran olla: plana abajo y con montañas alrededor.","La cuenca (o valle) de México es una gran planicie rodeada de montañas y lagos.");
+M("geo","¿Qué rodeaba la cuenca de México?","Montañas y volcanes",[["El mar por todos lados","lugar"],["Un desierto de arena","lugar"]],"Mira el dibujo del valle: los bordes eran altos.","La cuenca estaba rodeada por cordones de montañas y volcanes.");
+M("geo","¿Cuál de estos es un volcán cerca de Tenochtitlan?","Popocatépetl",[["Teotihuacan","lugar"],["Texcoco","lugar"]],"Su cima tiene nieve y a veces echa humo.","El Popocatépetl y el Iztaccíhuatl son volcanes nevados del valle de México. Teotihuacan es una ciudad y Texcoco un lago.");
+M("geo","Según Hernán Cortés, ¿cómo era el agua del lago donde estaba la ciudad?","Salada",[["Dulce y buena para beber","causa"],["Congelada todo el año","lugar"]],"Piensa por qué tenían que traer agua para beber desde lejos.","Cortés escribió que la ciudad estaba “fundada en esta laguna salada”. Por eso necesitaban traer agua dulce.");
+M("geo","Texcoco, Xochimilco y Chalco eran…","Lagos conectados entre sí",[["Volcanes nevados","lugar"],["Ciudades de los mayas","civ"]],"En el mapa del valle aparecen pintados de azul.","La cuenca tenía una serie de lagos interconectados: Texcoco, Xochimilco, Chalco y otros.");
+M("geo","Además de paisajes templados y secos, en el territorio azteca también había…","Montañas frías y selvas",[["Glaciares con pingüinos","lugar"],["Solo desiertos","lugar"]],"El territorio era muy grande y variado.","Predominaban paisajes templados y áridos, pero también había montañas frías y selvas.");
+M("geo","¿Qué era Teotihuacan?","Una ciudad antigua con grandes pirámides",[["El lago donde fundaron Tenochtitlan","lugar"],["La capital de los incas","civ"]],"En la foto del libro se ven pirámides enormes.","Teotihuacan es una ciudad antigua con pirámides, dentro del territorio azteca, mucho más antigua que Tenochtitlan.");
+T("geo","“Esta gran ciudad de Tenochtitlan está fundada en esta laguna salada.”","Hernán Cortés, 1522","Si el lago era salado, ¿qué problema tenían los habitantes?","El agua del lago no servía para beber",[["No tenían nada de agua alrededor","causa"],["El agua estaba demasiado caliente","otro"]],"El agua salada no se puede beber. Por eso construyeron un acueducto que traía agua dulce desde Chapultepec.");
+
+/* --- 2. Origen --- */
+M("ori","Al principio, los aztecas eran un pueblo…","Nómade, que se movía de un lugar a otro",[["Que nunca se movió de su ciudad","causa"],["De navegantes del océano","otro"]],"Antes de fundar su ciudad, caminaron mucho tiempo.","Los aztecas comenzaron como un pueblo nómade que vivía cerca de la frontera norte de Mesoamérica.");
+M("ori","¿Desde dónde migraron los aztecas?","Desde el norte de Mesoamérica",[["Desde el sur, donde hoy está Chile","lugar"],["Desde España, cruzando el mar","civ"]],"Bajaron caminando hacia el sur.","Vivían cerca de la frontera norte de Mesoamérica y migraron hacia el sur.");
+M("ori","¿Qué otro nombre tenían los aztecas?","Mexicas",[["Incas","civ"],["Mapuches","civ"]],"De ese nombre viene la palabra “México”.","A los aztecas también se les llama mexicas. De ahí viene el nombre de México.");
+M("ori","Según la leyenda, ¿qué señal encontraron en el lago?","Un águila sobre un nopal devorando una serpiente",[["Una llama en la cima de un cerro","civ"],["Un jaguar bebiendo en un río","otro"]],"La señal tiene un ave, una planta con espinas y un animal que se arrastra.","Dos sacerdotes vieron un águila posada en un nopal, sobre una roca, devorando una serpiente.");
+M("ori","¿Qué dios pedía construir un templo en ese lugar?","Huitzilopochtli",[["Viracocha","civ"],["Kukulkán","civ"]],"Es un nombre largo, en náhuatl, que empieza con “Huitzi…”.","La señal indicaba que el dios Huitzilopochtli exigía construir ahí un templo, centro de la futura ciudad.");
+M("ori","Según la leyenda, ¿por qué fundaron Tenochtitlan en ese lugar?","Porque vieron la señal de su dios",[["Porque encontraron mucho oro","causa"],["Porque estaba junto al mar","causa"]],"Busca la respuesta que habla de la leyenda.","Según la leyenda, eligieron el lugar porque ahí vieron la señal que les había anunciado Huitzilopochtli.");
+M("ori","¿En qué año fundaron Tenochtitlan?","1325",[["1521","fecha"],["1100","fecha"]],"Es el año del medio en la línea de tiempo.","Tenochtitlan se fundó en 1325.");
+M("ori","¿Dónde aparece hoy el águila de la leyenda?","En la bandera de México",[["En la bandera de Chile","lugar"],["En las monedas de España","civ"]],"Es el símbolo de un país actual.","El escudo de la bandera mexicana muestra el águila sobre el nopal devorando una serpiente.");
+M("ori","¿Cerca de qué año empezaron a migrar hacia el sur?","1100",[["1325","fecha"],["1521","fecha"]],"Es el primer año de la línea de tiempo.","Alrededor del año 1100 comenzó la migración hacia el sur.");
+T("ori","En el centro del Códice Mendoza hay un águila sobre un nopal, rodeada de canales de agua.","Códice Mendoza, siglo XVI","¿Qué hecho de la historia azteca muestra ese dibujo?","La fundación de Tenochtitlan",[["La llegada de los españoles","fecha"],["El comienzo de la migración","fecha"]],"El águila sobre el nopal es la señal de la fundación. Los canales muestran que la ciudad estaba en el lago.");
+
+/* --- 3. Línea de tiempo --- */
+M("tie","¿Qué ocurrió cerca del año 1100?","Comenzó la migración hacia el sur",[["Fundaron Tenochtitlan","fecha"],["Llegaron los españoles","fecha"]],"Es el principio de la historia: todavía no tenían ciudad.","1100: comienza la migración hacia el sur.");
+M("tie","¿Qué ocurrió cerca del año 1200?","Se asentaron en el valle central de México",[["Los españoles conquistaron la ciudad","fecha"],["El imperio llegó a su mayor tamaño","fecha"]],"Después de caminar, llegaron al valle.","1200: se asientan en el valle central de México.");
+M("tie","¿Qué ocurrió en 1325?","Fundaron Tenochtitlan",[["Comenzó la migración","fecha"],["Terminó el imperio azteca","fecha"]],"Es el año de la leyenda del águila.","1325: fundación de Tenochtitlan.");
+M("tie","¿Qué ocurrió en 1486?","El imperio alcanzó su máxima extensión",[["Fundaron Tenochtitlan","fecha"],["Comenzó la migración","fecha"]],"Es cuando el imperio fue más grande.","1486: el imperio azteca alcanza su máxima extensión territorial.");
+M("tie","¿Qué ocurrió en 1521?","Los españoles conquistaron Tenochtitlan",[["Fundaron Tenochtitlan","fecha"],["Se asentaron en el valle","fecha"]],"Es el último año de la línea de tiempo.","1521: los españoles conquistan Tenochtitlan. Fin del imperio azteca.");
+M("tie","¿Qué pasó primero?","La migración hacia el sur",[["La fundación de Tenochtitlan","fecha"],["La conquista española","fecha"]],"Para fundar una ciudad, primero hay que llegar.","Orden: migración (1100) → fundación (1325) → conquista (1521).");
+M("tie","¿Cuántos años pasaron entre la fundación de Tenochtitlan (1325) y la conquista (1521)?","Casi 200 años",[["Unos 20 años","fecha"],["Unos 2.000 años","fecha"]],"De 1325 a 1525 serían justo 200.","1521 − 1325 = 196 años, casi dos siglos.");
+M("tie","¿Quién dirigió a los españoles en la conquista de Tenochtitlan?","Hernán Cortés",[["Moctezuma","otro"],["Cristóbal Colón","otro"]],"Es el autor de la carta sobre Tenochtitlan.","Hernán Cortés lideró la conquista y escribió cartas al emperador Carlos V.");
+M("tie","¿Quién gobernaba a los aztecas cuando llegaron los españoles?","Moctezuma",[["Hernán Cortés","civ"],["Pachacútec","civ"]],"Era el tlatoani, el gobernante azteca.","Moctezuma II era el tlatoani (gobernante) cuando llegaron los españoles en 1519.");
+O("tie","Toca los hechos en el orden en que ocurrieron, del más antiguo al más reciente.",["Migración hacia el sur","Fundación de Tenochtitlan","Máxima extensión del imperio","Conquista española"],"1100 migración → 1325 fundación → 1486 máxima extensión → 1521 conquista.");
+T("tie","Los aztecas comenzaron a migrar cerca del año 1100 y su imperio terminó en 1521.","Cronología del libro","¿La historia azteca fue breve o extensa?","Extensa: duró más de 400 años",[["Breve: duró unos 10 años","fecha"],["Extensa: duró más de 3.000 años","fecha"]],"1521 − 1100 = 421 años. Es un proceso largo, de muchas generaciones.");
+
+/* --- 4. Ciudad --- */
+M("ciu","¿Cómo se llegaba caminando a Tenochtitlan desde tierra firme?","Por calzadas hechas a mano",[["Por puentes de acero","otro"],["Solo nadando","otro"]],"Eran caminos anchos, construidos por las personas, que cruzaban el agua.","Calzadas anchas de tierra y piedra unían la isla con las orillas del lago.");
+M("ciu","Según Cortés, ¿cuántas entradas tenía la ciudad?","Cuatro",[["Una","otro"],["Diez","otro"]],"Piensa en los puntos cardinales.","Cortés escribió: “Tiene cuatro entradas, todas de calzada hecha a mano”.");
+M("ciu","Algunas calles eran mitad tierra y mitad agua. ¿En qué se movían por el agua?","En canoas",[["A caballo","civ"],["En carretas con ruedas","civ"]],"Antes de los españoles no había caballos en América.","Los aztecas andaban en canoas por los canales. Los caballos llegaron con los españoles.");
+M("ciu","Cortés dijo que Tenochtitlan era tan grande como…","Sevilla y Córdoba, en España",[["Lima, en Perú","lugar"],["Cusco, la ciudad inca","civ"]],"Cortés comparó con ciudades que él conocía en su país.","“Es tan grande la ciudad como Sevilla y Córdoba”, escribió Cortés.");
+M("ciu","Según Cortés, ¿cuántas personas compraban y vendían cada día en la gran plaza?","Más de sesenta mil",[["Unas cien","otro"],["Solo los soldados","otro"]],"Cortés la comparó con una ciudad entera.","Cortés escribió que había “más de sesenta mil ánimas comprando y vendiendo”.");
+M("ciu","¿Qué era una chinampa?","Una pequeña isla de cultivo hecha con ramas y lodo",[["Un barco de guerra","otro"],["Un templo en la cima de una pirámide","lugar"]],"Servía para sembrar en el lago.","Las chinampas eran parcelas que construían en el lago con estacas, ramas y lodo para cultivar.");
+M("ciu","¿Por qué los aztecas construyeron chinampas?","Les faltaba tierra para cultivar",[["Para jugar en el agua","causa"],["Para protegerse del mar","causa"]],"La ciudad estaba en una isla pequeña.","En la isla había poca tierra. Las chinampas les permitieron sembrar sobre el lago.");
+M("ciu","¿A qué dioses estaba dedicado el Templo Mayor?","A Huitzilopochtli y a Tláloc, dios de la lluvia",[["A Inti, el dios Sol de los incas","civ"],["A los reyes de España","civ"]],"Uno es el dios de la leyenda; el otro trae la lluvia.","El Templo Mayor tenía dos santuarios: uno para Huitzilopochtli y otro para Tláloc.");
+M("ciu","¿Cómo se llamaba el gran mercado junto a Tenochtitlan?","Tlatelolco",[["Teotihuacan","lugar"],["Machu Picchu","civ"]],"Es la ciudad vecina de Tenochtitlan, en la misma isla.","El mercado de Tlatelolco era el más grande: allí se vendían alimentos, telas, plumas y mucho más.");
+M("ciu","Si el lago era salado, ¿de dónde sacaban agua para beber?","De Chapultepec, por un acueducto",[["Del mismo lago salado","causa"],["Del océano","lugar"]],"Un acueducto es un canal que lleva agua dulce.","Un acueducto traía agua dulce desde los manantiales de Chapultepec hasta la ciudad.");
+T("ciu","“Tiene esta ciudad muchas plazas, donde hay continuo mercado y trato de comprar y vender.”","Hernán Cortés, 1522","¿Qué nos dice este texto sobre Tenochtitlan?","Que el comercio era muy importante",[["Que nadie compraba ni vendía","causa"],["Que la ciudad no tenía plazas","otro"]],"“Continuo mercado” significa que se comerciaba todo el tiempo, en muchas plazas.");
+
+/* --- 5. Vida diaria --- */
+M("vid","¿Cuál era el alimento más importante de los aztecas?","El maíz",[["El trigo","civ"],["La papa","civ"]],"Con él se hacen las tortillas.","El maíz era la base de la alimentación, junto al frijol, la calabaza y el chile. El trigo llegó con los españoles.");
+M("vid","¿Qué usaban como dinero en el mercado?","Semillas de cacao",[["Monedas de oro con la cara de un rey","civ"],["Billetes de papel","otro"]],"Con esta semilla hoy hacemos chocolate.","Muchas cosas se intercambiaban (trueque), y las semillas de cacao servían como dinero.");
+M("vid","¿Qué idioma hablaban los aztecas?","Náhuatl",[["Quechua","civ"],["Mapudungun","civ"]],"Palabras como “chocolate” vienen de este idioma.","Hablaban náhuatl, que hoy todavía hablan más de un millón de personas en México.");
+M("vid","¿Cuáles de estas palabras vienen del náhuatl?","Chocolate y tomate",[["Cóndor y cancha","civ"],["Fútbol y computador","otro"]],"Son comidas que vienen de México.","Chocolate (xocolatl), tomate (tomatl) y aguacate (ahuacatl) vienen del náhuatl.");
+M("vid","¿Cómo se llamaba el gobernante de los aztecas?","Tlatoani",[["Inca","civ"],["Rey de España","civ"]],"Significa “el que habla”.","El tlatoani era el gobernante. Moctezuma fue uno de ellos.");
+M("vid","¿A qué escuela iban los hijos de los nobles?","Al calmécac",[["Al telpochcalli","otro"],["Al liceo","otro"]],"Las dos escuelas tienen nombres en náhuatl; la de los nobles empieza con “cal”.","En el calmécac los nobles aprendían historia, religión, escritura y a gobernar.");
+M("vid","¿A qué escuela iban los jóvenes del pueblo?","Al telpochcalli",[["Al calmécac","otro"],["A la universidad","otro"]],"“Telpochtli” significa joven.","En el telpochcalli los jóvenes del pueblo aprendían a trabajar, a pelear en la guerra, canto y danza.");
+M("vid","¿Qué entregaban como tributo los pueblos conquistados?","Productos como cacao, mantas y plumas",[["Nada, eran libres de pagar","causa"],["Billetes de papel","otro"]],"Mira la imagen de Cortés recibiendo tributos.","Los pueblos conquistados debían pagar tributo con productos: alimentos, cacao, mantas, plumas y más.");
+M("vid","¿Qué ciudades formaban la Triple Alianza?","Tenochtitlan, Texcoco y Tlacopan",[["Lima, Cusco y Quito","civ"],["Sevilla, Córdoba y Salamanca","civ"]],"Las tres estaban en la cuenca de México.","En 1428 Tenochtitlan se unió con Texcoco y Tlacopan: la Triple Alianza.");
+M("vid","¿Qué es la Piedra del Sol?","Una gran piedra tallada con el calendario azteca",[["Un volcán del valle","lugar"],["Una moneda de los incas","civ"]],"Es redonda y tiene en el centro un rostro.","La Piedra del Sol es un enorme disco de piedra con símbolos del calendario y del tiempo.");
+T("vid","En el mercado, una persona podía cambiar unas diez semillas de cacao por un conejo.","Mercado de Tlatelolco","¿Para qué servía el cacao en este ejemplo?","Como dinero para pagar",[["Solo como adorno","causa"],["Para construir casas","otro"]],"Si sirve para obtener otra cosa, funciona como dinero.");
+
+/* --- 6. Fuentes --- */
+M("fue","¿Qué es una fuente histórica?","Un testimonio que nos da información del pasado",[["Un cuento inventado","causa"],["Una pileta con agua","otro"]],"La palabra “fuente” aquí significa “de dónde sale la información”.","Las fuentes son testimonios o evidencias que permiten extraer información del pasado.");
+M("fue","¿Cuáles son ejemplos de fuentes escritas?","Cartas, periódicos y libros",[["Montañas y ríos","lugar"],["Juguetes de hoy","otro"]],"Tienen palabras escritas.","Cartas, periódicos y libros son fuentes escritas.");
+M("fue","¿Qué era un códice?","Un libro con dibujos que registraba la historia",[["Una moneda de cacao","otro"],["Un templo del lago","lugar"]],"El Códice Mendoza es uno.","Los códices registraban la historia, las costumbres y los tributos con dibujos y símbolos.");
+M("fue","¿Quién escribió la carta que describe Tenochtitlan al emperador Carlos V?","Hernán Cortés",[["Moctezuma","civ"],["Huitzilopochtli","civ"]],"Fue el español que lideró la conquista.","La Segunda carta de relación la escribió Hernán Cortés.");
+M("fue","¿En qué año escribió Cortés esa carta?","1522",[["1325","fecha"],["1100","fecha"]],"Fue justo después de la conquista de 1521.","La carta es de 1522, un año después de la conquista.");
+M("fue","¿Cuándo se hizo el Códice Mendoza?","Después de la conquista, por encargo de los españoles",[["Antes de que existieran los aztecas","fecha"],["Lo hicieron los incas","civ"]],"Lleva el nombre de un virrey español.","El Códice Mendoza se hizo después de la conquista, por encargo de las autoridades españolas.");
+M("fue","Para entender una fuente, ¿qué conviene preguntar primero?","¿Quién la escribió y cuándo?",[["¿De qué color es la hoja?","otro"],["¿Cuántas páginas tiene?","otro"]],"Saber quién la hizo nos dice desde qué mirada fue escrita.","Primero: quién la hizo, cuándo y para quién. Después: qué dice.");
+M("fue","La carta de Cortés muestra principalmente…","Lo que vio un conquistador español",[["Lo que pensaban todos los aztecas","causa"],["Un cuento de hadas","otro"]],"Piensa en quién la escribió.","Es la mirada de Cortés. Para conocer la mirada azteca hay que leer también otras fuentes, como los códices.");
+T("fue","Un soldado español y un guerrero azteca describen la misma batalla de manera distinta.","Situación para pensar","¿Por qué pueden contarla distinto?","Cada uno la vio desde su propio lado",[["Porque uno de los dos no estaba en la batalla","causa"],["Porque usaban relojes distintos","otro"]],"Cada fuente tiene un punto de vista. Por eso conviene comparar varias fuentes.");
+
+/* --- 7. Desafíos --- */
+M("des","Desafío: había poca tierra para cultivar en la isla. ¿Qué hicieron?","Construyeron chinampas en el lago",[["Se fueron a vivir al mar","lugar"],["Dejaron de comer maíz","causa"]],"Agrandaron la tierra… sobre el agua.","Las chinampas convirtieron partes del lago en tierra de cultivo.");
+M("des","Desafío: el agua del lago era salada. ¿Qué hicieron?","Trajeron agua dulce por un acueducto",[["Tomaron agua salada igual","causa"],["Esperaron a que lloviera nieve","otro"]],"Necesitaban un canal desde un manantial.","El acueducto de Chapultepec llevaba agua dulce a la ciudad.");
+M("des","Desafío: cuando llovía mucho, el lago se desbordaba. ¿Qué construyeron?","Un gran dique para controlar el agua",[["Una pirámide más alta","causa"],["Un puerto para barcos de vela","civ"]],"Un dique es un muro largo que frena el agua.","El albarradón de Nezahualcóyotl, un dique de varios kilómetros, protegía la ciudad y separaba el agua dulce de la salada.");
+M("des","Desafío: había canales por toda la ciudad. ¿Cómo llevaban cargas?","En canoas",[["En camiones","otro"],["En carretas tiradas por caballos","civ"]],"Por el agua, no por tierra.","Las canoas llevaban alimentos y productos por los canales hasta los mercados.");
+M("des","Desafío: la ciudad estaba en una isla. ¿Cómo la unieron a tierra firme?","Con calzadas",[["Con túneles bajo el lago","otro"],["Con puentes colgantes de acero","otro"]],"Cortés las describió “hechas a mano”.","Las calzadas eran caminos elevados sobre el lago.");
+M("des","¿Qué oportunidades les daba el lago?","Peces, aves, agua para sus canoas y protección",[["Petróleo y oro","otro"],["Nieve para hacer helados","lugar"]],"Piensa en qué se puede obtener del agua.","El lago daba alimento (peces, aves), transporte en canoa y protección frente a enemigos.");
+M("des","¿Por qué el lago protegía a Tenochtitlan?","Era difícil atacar una ciudad rodeada de agua",[["Porque el agua era venenosa","causa"],["Porque los volcanes la tapaban","lugar"]],"Para entrar, solo había calzadas.","Rodeada de agua, solo se podía llegar por las calzadas o en canoa: eso la hacía fácil de defender.");
+M("des","Si tuvieras que describir el paisaje de la cuenca de México, dirías que tenía…","Planicies, lagos, montañas y volcanes",[["Solo playas y mar","lugar"],["Selva en todas partes","lugar"]],"Recuerda las fotos: volcanes, Teotihuacan y Xochimilco.","La cuenca es una planicie con lagos, rodeada por montañas y volcanes como el Popocatépetl.");
+T("des","Hoy la Ciudad de México está sobre el antiguo lago, y algunos barrios se inundan cuando llueve mucho.","Situación de hoy","¿Qué idea azteca podría ayudar?","Construir diques y canales para controlar el agua",[["Secar todos los ríos","causa"],["Construir más volcanes","otro"]],"Los aztecas aprendieron a manejar el agua con diques, canales y chinampas.");
+
+/* ================== ESTADO ================== */
+var K="brotes_aztecas_v1",mem=null,E=null;
+var INT=[1,1,2,4,9,21],DIA=86400000;
+var ESTADOS=["Sin explorar","Empezando","Va bien","Dominado","Rápido y seguro","¡Lo aplica!"];
+var ESTC=["var(--texto2)","var(--rojo)","var(--amarillo)","var(--turquesa)","var(--violeta)","var(--verde)"];
+function guardar(){try{localStorage.setItem(K,JSON.stringify(E));}catch(e){mem=JSON.stringify(E);}}
+function cargar(){try{var s=localStorage.getItem(K);if(s)return JSON.parse(s);}catch(e){if(mem)return JSON.parse(mem);}return null;}
+function nuevo(){return {v:1,items:{},units:{},cacao:0,best60:0,ses:[],err:{},errLog:[],racha:{last:"",dias:0},diag:false,disc:{},total:0,okTot:0,enfoque:false,sonido:true,sesNo:0,meta:{n:0,ok:0}};}
+function migrar(){
+  if(!E||typeof E!=="object")E=nuevo();
+  var b=nuevo();for(var k in b)if(E[k]===undefined)E[k]=b[k];
+  IT.forEach(function(it){if(!E.items[it.id])E.items[it.id]={b:0,n:0,ok:0,mal:0,due:0,last:0};});
+  UN.forEach(function(u){if(!E.units[u.id])E.units[u.id]={hist:[],dom:[],tr:false};});
+}
+E=cargar();migrar();guardar();
+
+function estado(uid){
+  var u=E.units[uid],h=u.hist.slice(-12);
+  if(!h.length)return 0;
+  if(h.length<3)return 1;
+  var ok=h.filter(function(x){return x.ok;}),acc=ok.length/h.length;
+  if(acc<.6)return 1;
+  if(acc<=.85||u.dom.length<2)return 2;
+  if(u.tr)return 5;
+  var ms=ok.reduce(function(s,x){return s+x.ms;},0)/ok.length;
+  if(acc>.9&&ms<9000)return 4;
+  return 3;
+}
+function desbloq(i){
+  if(i<2)return true;
+  var u=UN[i];
+  if(E.units[u.id].hist.some(function(h){return h.ok;}))return true;
+  return estado(UN[i-1].id)>=2;
+}
+function idx(uid){for(var i=0;i<UN.length;i++)if(UN[i].id===uid)return i;}
+function hoy(d){d=d||new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+
+/* ================== SONIDO ================== */
+var ac=null;
+function initAudio(){if(ac)return;try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+document.addEventListener("touchstart",initAudio,{once:true});
+document.addEventListener("mousedown",initAudio,{once:true});
+function tono(f,d,t,v){
+  if(!E.sonido||!ac)return;
+  try{var o=ac.createOscillator(),g=ac.createGain();o.type=t||"sine";o.frequency.value=f;
+  g.gain.setValueAtTime(0,ac.currentTime);g.gain.linearRampToValueAtTime(v||.09,ac.currentTime+.012);
+  g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}
+}
+function sAcierto(){tono(660,.14,"triangle");setTimeout(function(){tono(880,.2,"triangle");},110);}
+function sError(){tono(200,.3,"sine",.07);}
+function sCombo(n){tono(520+n*55,.12,"square",.05);}
+function sFin(){[523,659,784,1046].forEach(function(f,i){setTimeout(function(){tono(f,.22,"triangle");},i*120);});}
+
+/* ================== ESPECTÁCULO (solo después de responder) ================== */
+function rafaga(x,y,n){
+  if(E.enfoque)return;
+  var cols=["var(--amarillo)","var(--turquesa)","var(--magenta)","var(--verde)","var(--violeta)"];
+  for(var i=0;i<n;i++){
+    var p=document.createElement("div");p.className="pt"+(i%3===0?" g":"");
+    var a=Math.random()*Math.PI*2,r=80+Math.random()*160;
+    p.style.left=x+"px";p.style.top=y+"px";p.style.background=cols[i%cols.length];
+    p.style.setProperty("--x",Math.cos(a)*r+"px");p.style.setProperty("--y",(Math.sin(a)*r-60)+"px");
+    p.style.setProperty("--r",(Math.random()*540-270)+"deg");p.style.setProperty("--d",(.7+Math.random()*.6)+"s");
+    document.body.appendChild(p);(function(el){setTimeout(function(){el.remove();},1400);})(p);
+  }
+  var f=document.createElement("div");f.className="flash";document.body.appendChild(f);setTimeout(function(){f.remove();},650);
+}
+function quieto(on){document.body.classList.toggle("quiet",!!on);}
+
+/* ================== CABECERA ================== */
+function pintarCab(){
+  $("cacaoTxt").textContent=E.cacao;
+  $("bEnfoque").classList.toggle("on",E.enfoque);
+  $("bSonido").textContent=E.sonido?"🔊":"🔈";
+  document.body.classList.toggle("enfoque",E.enfoque);
+}
+$("bEnfoque").onclick=function(){E.enfoque=!E.enfoque;guardar();pintarCab();};
+$("bSonido").onclick=function(){E.sonido=!E.sonido;guardar();pintarCab();};
+$("bPadres").onclick=function(){pararTodo();puerta();};
+
+var V=$("vista"),S=null,timers=[];
+function pararTodo(){timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];S=null;quieto(false);}
+function pon(h){V.innerHTML=h;window.scrollTo(0,0);}
+
+/* ================== INICIO ================== */
+function inicio(){
+  pararTodo();pintarCab();
+  var h='<div class="stack">';
+  h+='<section class="hero"><div class="eyebrow">Unidad: la civilización azteca</div><h1>Viaja a <em>Tenochtitlan</em>, la ciudad construida sobre un lago.</h1><p class="muted">Sesiones de 5 minutos. Primero entiendes, después practicas.</p></section>';
+  if(!E.diag){
+    h+='<div class="card diag stack"><div><div class="eyebrow">Para empezar</div><h2 style="font-size:24px">Prueba de inicio</h2><p class="muted">10 preguntas como máximo, sin reloj. Sirve para saber por dónde partir. Si no sabes, no pasa nada.</p></div><button class="btn am big" id="bDiag">Empezar la prueba</button></div>';
+  }
+  h+='<button class="btn big" id="bSes">▶ Sesión del día · 5 min</button>';
+  h+='<div class="row"><button class="btn sec" id="bDesc">🔭 Descubre (antes de memorizar)</button><button class="btn sec" id="bDuelo">🏃 Reto del mensajero · 60 s</button></div>';
+  h+='<div class="eyebrow" style="margin-top:6px">Tu mapa · toca un tema para practicarlo</div><div class="mapa">';
+  UN.forEach(function(u,i){
+    var lk=!desbloq(i),st=lk?0:estado(u.id);
+    var its=IT.filter(function(x){return x.u===u.id&&!x.t;}),dom=its.filter(function(x){return E.items[x.id].b>=3;}).length;
+    h+='<button class="pl'+(lk?' lock':'')+'" data-u="'+u.id+'" style="--uc:'+u.c+'">'+(st>=3?'<span class="corona">👑</span>':'')+
+      '<span class="orbe">'+(lk?'🔒':u.ic)+'</span><b>'+u.n+'</b><span class="est" style="--ec:'+ESTC[st]+'">'+(lk?'Se abre pronto':ESTADOS[st])+'</span>'+
+      '<span class="barra"><i style="width:'+Math.round(dom/its.length*100)+'%"></i></span></button>';
+  });
+  h+='</div></div>';
+  pon(h);
+  if($("bDiag"))$("bDiag").onclick=diagnostico;
+  $("bSes").onclick=function(){sesion(unidadDelDia());};
+  $("bDesc").onclick=descubreMenu;
+  $("bDuelo").onclick=duelo;
+  [].forEach.call(V.querySelectorAll(".pl"),function(b){
+    b.onclick=function(){var i=idx(b.dataset.u);if(!desbloq(i)){tono(240,.15);b.querySelector(".est").textContent="Avanza en el tema anterior";return;}sesion(b.dataset.u);};
+  });
+}
+function unidadDelDia(){
+  for(var i=0;i<UN.length;i++){if(desbloq(i)&&estado(UN[i].id)<3)return UN[i].id;}
+  var best=UN[0].id,min=Infinity;
+  UN.forEach(function(u){IT.forEach(function(it){if(it.u===u.id&&E.items[it.id].due<min){min=E.items[it.id].due;best=u.id;}});});
+  return best;
+}
+
+/* ================== ARMADO DE SESIÓN ================== */
+function porPrioridad(lista){
+  var now=Date.now();
+  return lista.map(function(i){var s=E.items[i.id];var g=(s.n>0&&s.due<=now)?0:(s.n===0?1:2);return {i:i,k:g*100+s.b*10+Math.random()};})
+    .sort(function(a,b){return a.k-b.k;}).map(function(x){return x.i;});
+}
+function sesion(uid){
+  pararTodo();
+  var st=estado(uid),usados={},pasos=[];
+  var cal=IT.filter(function(i){return !i.t&&E.items[i.id].b>=2;}).sort(function(a,b){return E.items[a.id].due-E.items[b.id].due;}).slice(0,2);
+  cal.forEach(function(i){usados[i.id]=1;pasos.push({t:"q",it:i,f:"Calentamiento"});});
+  var del=porPrioridad(IT.filter(function(i){return i.u===uid&&!i.t&&!usados[i.id];}));
+  if(st<=1&&del.length>5){var m=del.shift();usados[m.id]=1;pasos.push({t:"ej",it:m});}
+  del.splice(0,4).forEach(function(i){usados[i.id]=1;pasos.push({t:"q",it:i,f:"Práctica guiada",g:true});});
+  pasos.push({t:"pausa"});
+  var ind=del.splice(0,4);ind.forEach(function(i){usados[i.id]=1;});
+  if(st>=3){
+    var tr=IT.filter(function(i){return i.u===uid&&i.t;});
+    if(tr.length){var tt=tr[Math.floor(Math.random()*tr.length)];if(ind.length)ind[ind.length-1]=tt;else ind.push(tt);}
+  }
+  var viejos=IT.filter(function(i){return !i.t&&!usados[i.id]&&i.u!==uid&&E.items[i.id].n>0;}).sort(function(a,b){return E.items[a.id].due-E.items[b.id].due;}).slice(0,2);
+  while(viejos.length<2&&del.length)viejos.push(del.shift());
+  mezclar(ind.concat(viejos)).forEach(function(i){pasos.push({t:"q",it:i,f:"Práctica independiente"});});
+  var nq=0;pasos=pasos.filter(function(p){if(p.t==="q"||p.t==="ej"){nq++;return nq<=12;}return true;});
+  pasos.push({t:"meta"});pasos.push({t:"fin"});
+  E.sesNo++;guardar();
+  S={modo:"ses",uid:uid,pasos:pasos,i:0,res:[],combo:0,cacao:0,t0:Date.now(),seguidasSinAyuda:0,andamio:true,est0:estado(uid),malSeg:0};
+  paso();
+}
+function diagnostico(){
+  pararTodo();
+  var pasos=[],orden=["geo","ori","tie","ciu","vid","fue","des","geo","ori","ciu"],usados={};
+  orden.forEach(function(u){var c=IT.filter(function(i){return i.u===u&&!i.t&&!usados[i.id];})[0];if(c){usados[c.id]=1;pasos.push({t:"q",it:c,f:"Prueba de inicio"});}});
+  pasos.push({t:"fin"});
+  E.sesNo++;
+  S={modo:"diag",uid:null,pasos:pasos,i:0,res:[],combo:0,cacao:0,t0:Date.now(),malSeg:0};
+  paso();
+}
+function nPreg(){return S.pasos.filter(function(p){return p.t==="q";}).length;}
+function barraProg(){
+  var h='<div class="prog">',k=0;
+  S.pasos.forEach(function(p,j){if(p.t!=="q")return;var r=S.res[k];h+='<i class="'+(j===S.i?'act':r?(r.ok?'ok':(r.nma?'ya':'no')):'')+'"></i>';k++;});
+  return h+'</div>';
+}
+function paso(){
+  if(!S)return;
+  var p=S.pasos[S.i];
+  if(S.modo==="diag"&&S.malSeg>=3&&p.t!=="fin"){S.i=S.pasos.length-1;p=S.pasos[S.i];}
+  if(p.t==="q")preguntar(p);
+  else if(p.t==="ej")ejemplo(p.it);
+  else if(p.t==="pausa")pausa();
+  else if(p.t==="meta")meta();
+  else fin();
+}
+function sigue(){S.i++;paso();}
+
+/* ================== PREGUNTA ================== */
+var LET=["A","B","C","D"];
+function cabeza(p){
+  var u=U(p.it.u),num=S.res.length+1;
+  return barraProg()+'<div class="fase"><span class="eyebrow">'+p.f+' · '+num+' de '+nPreg()+'</span><button class="btn sec" style="padding:6px 12px;font-size:14px" id="bSalir">Salir</button></div>'+
+   '<div class="card qcard" style="--uc:'+u.c+'"><div class="utag">'+u.ic+' '+u.n+(p.it.t?' · Desafío nuevo':'')+'</div>'+
+   (p.it.src?'<blockquote class="src">'+esc(p.it.src)+'<cite>'+esc(p.it.cite)+'</cite></blockquote>':'')+
+   '<h2 class="q">'+esc(p.it.q)+'</h2></div>';
+}
+function preguntar(p){
+  quieto(true);
+  var it=p.it,h=cabeza(p);
+  if(it.k==="or"){
+    S.ord=[];S.evs=mezclar(it.ev);
+    h+='<div class="ops" id="ops">';
+    S.evs.forEach(function(e,j){h+='<button class="op" data-j="'+j+'"><span class="l">·</span><span>'+esc(e)+'</span><span class="n"></span></button>';});
+    h+='</div>';
+  }else{
+    S.opts=mezclar([{t:it.a,ok:true}].concat(it.d.map(function(d){return {t:d[0],e:d[1]};})));
+    h+='<div class="ops" id="ops">';
+    S.opts.forEach(function(o,j){h+='<button class="op" data-j="'+j+'"><span class="l">'+LET[j]+'</span><span>'+esc(o.t)+'</span></button>';});
+    h+='</div>';
+  }
+  h+='<div class="aux" id="aux">';
+  if(p.g&&S.andamio&&it.p)h+='<button class="btn sec" id="bPista">💡 Pista</button>';
+  if(S.modo!=="diag"&&it.k!=="or")h+='<button class="btn sec" id="bNma">🤔 No me acuerdo</button>';
+  h+='</div><div id="pistaBox"></div><div class="fb" id="fb"></div>';
+  pon(h);
+  S.ayuda=false;S.tq=Date.now();
+  $("bSalir").onclick=inicio;
+  if($("bPista"))$("bPista").onclick=function(){S.ayuda=true;$("pistaBox").innerHTML='<div class="pista">💡 '+esc(it.p)+'</div>';this.disabled=true;};
+  if($("bNma"))$("bNma").onclick=function(){responder(-1,this);};
+  [].forEach.call(document.querySelectorAll("#ops .op"),function(b){
+    b.onclick=function(){it.k==="or"?tocarOrden(+b.dataset.j,b):responder(+b.dataset.j,b);};
+  });
+}
+function lentoUmbral(it){var txt=(it.q+(it.src||"")+(it.a||"")).length;return 6000+txt*55;}
+function clasificar(it,o,ms,ok){
+  if(ok)return ms>lentoUmbral(it)?"lento":null;
+  if(o&&o.e&&o.e!=="otro")return o.e;
+  if(ms<1800)return "rapido";
+  return "otro";
+}
+function registrar(it,ok,ms,tag,nma){
+  var s=E.items[it.id],now=Date.now(),u=E.units[it.u],stAntes=estado(it.u);
+  s.n++;s.last=now;
+  if(ok){s.ok++;s.b=Math.min(5,s.b+1);if(S.modo==="diag")s.b=Math.max(s.b,2);}
+  else if(nma){s.b=Math.max(0,s.b-1);}
+  else{s.mal++;s.b=Math.max(0,s.b-2);}
+  s.due=now+INT[s.b]*DIA;
+  u.hist.push({ok:!!ok,ms:ms,s:E.sesNo});if(u.hist.length>40)u.hist.shift();
+  if(ok&&it.t&&stAntes>=3)u.tr=true;
+  if(tag){E.err[tag]=(E.err[tag]||0)+1;E.errLog.push({id:it.id,e:tag,t:now});if(E.errLog.length>150)E.errLog.shift();}
+  E.total++;if(ok)E.okTot++;
+  S.res.push({id:it.id,u:it.u,ok:!!ok,tag:tag,nma:!!nma,ms:ms});
+  guardar();
+}
+function premio(){var n=S.combo>=10?3:S.combo>=5?2:1;S.cacao+=n;E.cacao+=n;return n;}
+var COMBOS={3:"¡Tres seguidas!",5:"¡Combo jaguar! Ahora ganas 2 semillas",8:"¡Guerrero águila!",12:"¡Leyenda de Tenochtitlan!"};
+function responder(j,btn){
+  var p=S.pasos[S.i],it=p.it,ms=Date.now()-S.tq,nma=j<0;
+  var o=nma?null:S.opts[j],ok=!!(o&&o.ok);
+  [].forEach.call(document.querySelectorAll("#ops .op"),function(b,k){b.disabled=true;if(S.opts[k].ok)b.classList.add("bien");else if(k===j)b.classList.add("mal");else b.classList.add("apaga");});
+  $("aux").innerHTML="";
+  var tag=nma?null:clasificar(it,o,ms,ok);
+  registrar(it,ok,ms,tag,nma);
+  if(ok){S.combo++;S.malSeg=0;if(!S.ayuda){S.seguidasSinAyuda++;if(S.seguidasSinAyuda>=2)S.andamio=false;}else S.seguidasSinAyuda=0;}
+  else{S.combo=nma?S.combo:0;S.malSeg++;S.seguidasSinAyuda=0;}
+  feedback(ok,nma,it,btn);
+}
+function tocarOrden(j,b){
+  if(b.disabled)return;
+  var p=S.pasos[S.i],it=p.it;
+  S.ord.push(S.evs[j]);b.disabled=true;b.classList.add("sel");b.querySelector(".n").textContent=S.ord.length;
+  tono(440+S.ord.length*60,.08,"triangle",.05);
+  if(S.ord.length<it.ev.length)return;
+  var ms=Date.now()-S.tq,ok=S.ord.join("|")===it.ev.join("|"),tag=null;
+  if(!ok){tag=(S.ord[0]===it.ev[0])?"parcial":"fecha";if(ms<1800)tag="rapido";}
+  else if(ms>lentoUmbral(it))tag="lento";
+  [].forEach.call(document.querySelectorAll("#ops .op"),function(bt){var k=+bt.dataset.j,pos=S.ord.indexOf(S.evs[k]);bt.classList.remove("sel");bt.classList.add(it.ev[pos]===S.evs[k]?"bien":"mal");});
+  $("aux").innerHTML="";
+  registrar(it,ok,ms,tag,false);
+  if(ok){S.combo++;S.malSeg=0;}else{S.combo=0;S.malSeg++;}
+  feedback(ok,false,it,b);
+}
+function feedback(ok,nma,it,btn){
+  quieto(false);
+  var r=btn?btn.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0,height:0};
+  var h;
+  if(ok){
+    var n=premio();sAcierto();rafaga(r.left+r.width/2,r.top+r.height/2,S.combo>=5?30:18);
+    var cm=COMBOS[S.combo];if(cm){setTimeout(function(){sCombo(S?S.combo:3);},250);}
+    h='<div class="card stack"><h3 style="color:var(--verde)">¡Correcto!</h3>'+(cm?'<div class="combo">🔥 '+cm+'</div>':'')+
+      '<p>'+esc(it.x)+'</p><p class="muted"><span class="grano"></span> +'+n+' semilla'+(n>1?'s':'')+' de cacao · combo '+S.combo+'</p>';
+  }else if(nma){
+    h='<div class="card stack"><h3 style="color:var(--amarillo)">Pedir ayuda está bien</h3><p>La respuesta es: <b>'+esc(it.k==="or"?it.ev.join(" → "):it.a)+'</b></p><p>'+esc(it.x)+'</p>'+(it.p?'<p class="muted">Truco: '+esc(it.p)+'</p>':'')+'<p class="muted">Esta pregunta volverá pronto para que la recuerdes.</p>';
+  }else{
+    sError();
+    h='<div class="card stack"><h3 style="color:var(--rojo)">Casi</h3><p>La respuesta es: <b>'+esc(it.k==="or"?it.ev.join(" → "):it.a)+'</b></p><p>'+esc(it.x)+'</p><p class="muted">Volverá en otra sesión.</p>';
+  }
+  h+='<button class="btn big" id="bSig">Siguiente ➜</button></div>';
+  var fb=$("fb");fb.className="fb "+(ok?"si":"no");fb.innerHTML=h;
+  $("cacaoTxt").textContent=E.cacao;
+  $("bSig").onclick=sigue;
+  setTimeout(function(){try{fb.scrollIntoView({behavior:"smooth",block:"nearest"});$("bSig").focus({preventScroll:true});}catch(e){}},120);
+}
+
+/* ================== EJEMPLO RESUELTO ================== */
+function ejemplo(it){
+  quieto(true);
+  var u=U(it.u);
+  var h=barraProg()+'<div class="fase"><span class="eyebrow">Ejemplo resuelto · mira y después imita</span></div>'+
+   '<div class="card qcard ejemplo stack" style="--uc:'+u.c+'"><div class="utag">'+u.ic+' '+u.n+' · Tema nuevo</div><h2 class="q">'+esc(it.q)+'</h2>'+
+   '<div class="ops"><div class="op bien"><span class="l">✓</span><span>'+esc(it.a)+'</span></div>'+
+   it.d.map(function(d){return '<div class="op apaga"><span class="l">✗</span><span>'+esc(d[0])+'</span></div>';}).join("")+'</div>'+
+   '<div class="paso"><b>1</b><p><b>Leo la pregunta completa</b> y busco qué me piden.</p></div>'+
+   '<div class="paso"><b>2</b><p><b>Recuerdo una pista:</b> '+esc(it.p)+'</p></div>'+
+   '<div class="paso"><b>3</b><p><b>Descarto</b> lo que no es de los aztecas o no tiene sentido.</p></div>'+
+   '<div class="paso"><b>4</b><p><b>Por eso:</b> '+esc(it.x)+'</p></div>'+
+   '<button class="btn big" id="bYa">Ahora tú ➜</button></div>';
+  pon(h);$("bYa").onclick=sigue;
+}
+
+/* ================== PAUSA ACTIVA ================== */
+function pausa(){
+  quieto(false);
+  var seg=20,C=2*Math.PI*26;
+  pon('<div class="card pausa"><div class="ag">🦅</div><h2 style="font-size:28px">Pausa de guerrero águila</h2><p>Párate. Abre los brazos como alas y da <b>5 saltos</b>. Después respira hondo 2 veces.</p>'+
+   '<svg class="reloj" id="reloj" viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="26"/><circle class="fg" cx="32" cy="32" r="26" stroke-dasharray="'+C+'" stroke-dashoffset="0"/><text x="32" y="33" id="relN">'+seg+'</text></svg>'+
+   '<button class="btn big" id="bVolver">¡Listo, sigo!</button></div>');
+  var fg=document.querySelector("#reloj .fg"),t0=Date.now();
+  var iv=setInterval(function(){var r=Math.max(0,seg-(Date.now()-t0)/1000);fg.setAttribute("stroke-dashoffset",String(C*(1-r/seg)));$("relN").textContent=Math.ceil(r);if(r<=0)clearInterval(iv);},200);
+  timers.push(iv);
+  $("bVolver").onclick=function(){clearInterval(iv);sigue();};
+}
+
+/* ================== CIERRE METACOGNITIVO ================== */
+var ESTRAT={
+  fecha:["Imaginar la línea de tiempo antes de contestar","Contestar lo primero que se me ocurra","Elegir siempre el año más grande"],
+  lugar:["Preguntarme si es un lago, un volcán o una ciudad","Elegir el nombre que suena más bonito","Saltarme las preguntas de lugares"],
+  civ:["Preguntarme: ¿esto es de los aztecas o de otra cultura?","Elegir la primera alternativa","Contestar más rápido"],
+  causa:["Preguntarme: ¿por qué lo habrán hecho?","Elegir la respuesta más corta","Adivinar"],
+  rapido:["Leer la pregunta completa antes de tocar","Tocar apenas aparezca","Mirar solo la primera alternativa"],
+  parcial:["Revisar el orden completo antes de tocar el último","Tocar en el orden en que aparecen","Ir lo más rápido posible"],
+  otro:["Leer otra vez la pregunta con calma","Contestar lo primero que vea","Saltarme las difíciles"]
+};
+function meta(){
+  quieto(true);
+  var malas=S.res.filter(function(r){return !r.ok&&!r.nma;}),h,ops,mejor=0;
+  if(malas.length){
+    var r=malas[malas.length-1],it=IT.filter(function(x){return x.id===r.id;})[0];
+    var base=ESTRAT[r.tag]||ESTRAT.otro;ops=mezclar(base.map(function(t,k){return {t:t,b:k===0};}));
+    h='<div class="card stack"><div class="eyebrow">Una pregunta para terminar</div><p>Hoy te costó esta:</p><blockquote class="src">'+esc(it.q)+'</blockquote><h2 class="q">¿Qué te ayudaría la próxima vez?</h2>';
+  }else{
+    ops=["Leí con calma cada pregunta","Me acordé de las imágenes del libro","Usé la línea de tiempo en mi cabeza"].map(function(t){return {t:t,b:true};});
+    h='<div class="card stack"><div class="eyebrow">Una pregunta para terminar</div><h2 class="q">¡No tuviste errores! ¿Qué te ayudó más?</h2>';
+  }
+  h+='<div class="ops">'+ops.map(function(o,j){return '<button class="op" data-j="'+j+'"><span class="l">'+LET[j]+'</span><span>'+esc(o.t)+'</span></button>';}).join("")+'</div><div id="mfb"></div></div>';
+  pon(h);
+  [].forEach.call(V.querySelectorAll(".op"),function(b){b.onclick=function(){
+    var o=ops[+b.dataset.j];E.meta.n++;if(o.b)E.meta.ok++;guardar();quieto(false);
+    [].forEach.call(V.querySelectorAll(".op"),function(x){x.disabled=true;});
+    b.classList.add(o.b?"bien":"sel");
+    var best=ops.filter(function(x){return x.b;})[0];
+    $("mfb").innerHTML='<div class="stack" style="margin-top:12px"><p>'+(o.b?'¡Buena estrategia! Úsala en tu próxima sesión.':'Esa quizás no ayude mucho. Prueba con: <b>'+esc(best.t)+'</b>.')+'</p><button class="btn big" id="bFin">Ver mi resultado ➜</button></div>';
+    $("bFin").onclick=sigue;
+  };});
+}
+
+/* ================== FIN ================== */
+function fin(){
+  quieto(false);
+  var n=S.res.length,ok=S.res.filter(function(r){return r.ok;}).length;
+  // dominio en sesiones separadas
+  var porU={};S.res.forEach(function(r){porU[r.u]=porU[r.u]||{n:0,ok:0};porU[r.u].n++;if(r.ok)porU[r.u].ok++;});
+  Object.keys(porU).forEach(function(u){var x=porU[u];if(x.n>=3&&x.ok/x.n>.85&&E.units[u].dom.indexOf(E.sesNo)<0)E.units[u].dom.push(E.sesNo);});
+  var d=hoy(),ay=hoy(new Date(Date.now()-DIA));
+  if(E.racha.last!==d){E.racha.dias=(E.racha.last===ay)?E.racha.dias+1:1;E.racha.last=d;}
+  if(n)E.ses.push({d:d,n:n,ok:ok,u:S.uid,m:S.modo});
+  if(S.modo==="diag")E.diag=true;
+  guardar();sFin();
+  setTimeout(function(){rafaga(innerWidth/2,innerHeight/3,40);},150);
+  var h='<div class="card stack" style="text-align:center"><div style="font-size:64px">'+(ok/Math.max(1,n)>=.8?'🏆':'🌱')+'</div><h2 style="font-size:30px">'+(S.modo==="diag"?'¡Prueba terminada!':'¡Sesión completa!')+'</h2>'+
+   '<div class="kpis"><div class="kpi"><b>'+ok+' / '+n+'</b><span>respuestas correctas</span></div><div class="kpi"><b>+'+S.cacao+'</b><span>semillas de cacao</span></div><div class="kpi"><b>'+E.racha.dias+'</b><span>día'+(E.racha.dias===1?'':'s')+' seguidos</span></div></div>';
+  if(S.uid){var u=U(S.uid),st=estado(S.uid);h+='<p>'+u.ic+' <b>'+u.n+'</b>: '+(st>S.est0?'subiste a ':'estás en ')+'<b style="color:'+ESTC[st]+'">'+ESTADOS[st]+'</b></p>';}
+  if(S.modo==="diag")h+='<p class="muted">Ya sabemos por dónde empezar. Ahora mira “Descubre” y luego haz tu sesión del día.</p>';
+  h+='<button class="btn big" id="bCasa">Volver al mapa</button></div>';
+  pon(h);$("bCasa").onclick=inicio;
+  S=null;
+}
+
+/* ================== RETO DEL MENSAJERO (60 s) ================== */
+function duelo(){
+  pararTodo();
+  var pool=IT.filter(function(i){return !i.t&&i.k==="mc"&&E.items[i.id].b>=3;});
+  if(pool.length<4){
+    pon('<div class="card stack"><div style="font-size:56px">🏃</div><h2 style="font-size:26px">Reto del mensajero</h2><p>Los mensajeros aztecas corrían por los caminos llevando noticias. En este reto respondes contra el reloj, pero <b>solo con preguntas que ya dominas</b>.</p><p class="muted">Se abre cuando domines 4 preguntas. Llevas '+pool.length+'.</p><button class="btn big" id="bCasa">Volver</button></div>');
+    $("bCasa").onclick=inicio;return;
+  }
+  var D={pts:0,t0:Date.now(),seg:60,cola:mezclar(pool),k:0};
+  var C=2*Math.PI*26;
+  function q(){
+    if(D.k>=D.cola.length){D.cola=mezclar(pool);D.k=0;}
+    var it=D.cola[D.k++],ops=mezclar([{t:it.a,ok:true}].concat(it.d.map(function(d){return {t:d[0]};})));
+    quieto(true);
+    pon('<div class="fase"><span class="eyebrow">Reto del mensajero · récord '+E.best60+'</span><svg class="reloj" id="reloj" viewBox="0 0 64 64"><circle class="bg" cx="32" cy="32" r="26"/><circle class="fg" cx="32" cy="32" r="26" stroke-dasharray="'+C+'" stroke-dashoffset="0"/><text x="32" y="33" id="relN">'+D.pts+'</text></svg></div>'+
+      '<div class="card qcard" style="--uc:'+U(it.u).c+'"><h2 class="q">'+esc(it.q)+'</h2></div><div class="ops">'+ops.map(function(o,j){return '<button class="op" data-j="'+j+'"><span class="l">'+LET[j]+'</span><span>'+esc(o.t)+'</span></button>';}).join("")+'</div>');
+    tick();
+    [].forEach.call(V.querySelectorAll(".op"),function(b){b.onclick=function(){
+      var o=ops[+b.dataset.j];
+      [].forEach.call(V.querySelectorAll(".op"),function(x,k){x.disabled=true;if(ops[k].ok)x.classList.add("bien");else if(x===b)x.classList.add("mal");});
+      quieto(false);
+      if(o.ok){D.pts++;E.cacao++;sAcierto();var r=b.getBoundingClientRect();rafaga(r.left+r.width/2,r.top+r.height/2,10);}else sError();
+      pintarCab();
+      timers.push(setTimeout(q,o.ok?450:1100));
+    };});
+  }
+  function tick(){
+    var fg=document.querySelector("#reloj .fg");if(!fg)return;
+    var r=Math.max(0,D.seg-(Date.now()-D.t0)/1000);fg.setAttribute("stroke-dashoffset",String(C*(1-r/D.seg)));
+    if(r<=0){terminar();return;}
+  }
+  var iv=setInterval(tick,150);timers.push(iv);
+  function terminar(){
+    timers.forEach(clearTimeout);clearInterval(iv);timers=[];quieto(false);
+    var rec=D.pts>E.best60;if(rec)E.best60=D.pts;guardar();sFin();rafaga(innerWidth/2,innerHeight/3,rec?40:20);
+    pon('<div class="card stack" style="text-align:center"><div style="font-size:60px">'+(rec?'🏆':'🏃')+'</div><h2 style="font-size:28px">'+D.pts+' mensajes entregados</h2><p>'+(rec?'¡Nuevo récord personal!':'Tu récord es '+E.best60+'. Compites solo contigo.')+'</p><div class="row"><button class="btn" id="bOtra">Otra vez</button><button class="btn sec" id="bCasa">Volver al mapa</button></div></div>');
+    $("bOtra").onclick=duelo;$("bCasa").onclick=inicio;
+  }
+  q();
+}
+
+/* ================== DESCUBRE: entender antes de memorizar ================== */
+function st(d,cls){return 'class="'+(cls||"st")+'" style="animation-delay:'+d+'s"';}
+var LAGO="M40 60 Q90 20 170 28 Q250 34 272 80 Q292 130 242 170 Q200 206 130 196 Q60 186 44 140 Q24 100 40 60Z";
+var DESC=[
+ {k:"d1",ic:"🗺️",n:"Una ciudad en medio del lago",u:"geo",dur:4.6,
+  svg:'<rect width="320" height="220" fill="#5A4426"/>'+
+   '<path d="M0 0 L40 0 L20 40Z M60 0 L110 0 L84 22Z M250 0 L320 0 L320 30Z M0 220 L0 170 L30 220Z M270 220 L320 160 L320 220Z" fill="#3E2E1A"/>'+
+   '<g '+st(.2)+'><path d="'+LAGO+'" fill="#2F7FD1"/><text x="230" y="70" fill="#BFE3FF" font-size="11">Lago Texcoco</text><text x="70" y="185" fill="#BFE3FF" font-size="10">Xochimilco</text><text x="200" y="185" fill="#BFE3FF" font-size="10">Chalco</text></g>'+
+   '<g '+st(.9)+'><path d="M262 200 L284 162 L306 200Z" fill="#7A5B3A"/><path d="M276 175 L284 162 L292 175Z" fill="#fff"/><path d="M290 200 L304 176 L318 200Z" fill="#6B4E30"/><text x="236" y="214" fill="#F3F0FF" font-size="9">Volcanes</text></g>'+
+   '<g '+st(1.6)+'><circle cx="160" cy="108" r="15" fill="#E8C27A"/><text x="160" y="94" text-anchor="middle" fill="#FFD233" font-size="11">Tenochtitlan</text></g>'+
+   '<path '+st(2.3,"draw")+' d="M160 93 L160 30" stroke="#FFD233" stroke-width="4" fill="none"/>'+
+   '<path '+st(2.7,"draw")+' d="M160 123 L160 196" stroke="#FFD233" stroke-width="4" fill="none"/>'+
+   '<path '+st(3.1,"draw")+' d="M145 108 L34 108" stroke="#FFD233" stroke-width="4" fill="none"/>'+
+   '<path '+st(3.5,"draw")+' d="M149 98 L66 46" stroke="#FFD233" stroke-width="4" fill="none"/>',
+  caps:[[.2,"Un gran valle rodeado de montañas y volcanes: la cuenca de México."],[.9,"En el centro había lagos conectados, como Texcoco, Xochimilco y Chalco."],[1.6,"Sobre una isla del lago Texcoco, los mexicas fundaron Tenochtitlan."],[2.6,"Calzadas hechas a mano unían la isla con tierra firme. Cortés contó cuatro entradas."]],
+  q:"¿Cómo llegaban caminando a la isla?",a:"Por las calzadas",d:["Por un túnel","No se podía llegar"]},
+ {k:"d2",ic:"🦅",n:"La señal del águila",u:"ori",dur:4.4,
+  svg:'<rect width="320" height="220" fill="#1E3354"/><rect y="160" width="320" height="60" fill="#2F7FD1"/>'+
+   '<g '+st(.2)+'><path d="M20 160 L26 110 L32 160 M40 160 L44 120 L50 160 M270 160 L276 105 L282 160 M292 160 L296 120 L302 160" stroke="#7BC67B" stroke-width="4" fill="none"/><text x="20" y="100" fill="#BFE3FF" font-size="10">carrizales</text></g>'+
+   '<g '+st(.9)+'><ellipse cx="160" cy="168" rx="58" ry="16" fill="#8A8A9A"/><text x="160" y="160" text-anchor="middle" font-size="62">🌵</text></g>'+
+   '<g '+st(2.6)+'><text x="196" y="98" text-anchor="middle" font-size="32">🐍</text></g>'+
+   '<g '+st(1.7,"baja")+'><text x="160" y="96" text-anchor="middle" font-size="58">🦅</text></g>',
+  caps:[[.2,"Los mexicas caminaron mucho tiempo buscando una señal de su dios Huitzilopochtli."],[.9,"Entre los carrizales del lago encontraron un nopal sobre una roca."],[1.8,"Sobre el nopal se posó un águila…"],[2.7,"…devorando una serpiente. Ahí fundaron Tenochtitlan, en 1325. Hoy esa imagen está en la bandera de México."]],
+  q:"¿Qué hicieron los mexicas al ver la señal?",a:"Fundaron su ciudad y su templo ahí",d:["Siguieron caminando al norte","Volvieron a su tierra"]},
+ {k:"d3",ic:"⏳",n:"Viaje en el tiempo",u:"tie",dur:5.2,
+  svg:'<rect width="320" height="220" fill="#1B1350"/>'+
+   '<path '+st(.1,"draw")+' d="M20 110 L300 110" stroke="#B3A8E8" stroke-width="4" fill="none"/>'+
+   [[1100,20,"Migración",-1,.8],[1200,86,"Valle",1,1.3],[1325,170,"Fundación",-1,1.8],[1486,277,"Máximo",-1,2.3],[1521,300,"Conquista",1,2.8]].map(function(e){
+     var y=e[3]<0?86:140,yl=e[3]<0?72:156,anc=e[0]===1100?"start":e[0]===1521?"end":"middle";
+     return '<g '+st(e[4])+'><circle cx="'+e[1]+'" cy="110" r="7" fill="#FFD233"/><text x="'+e[1]+'" y="'+y+'" text-anchor="'+anc+'" fill="#F3F0FF" font-size="13">'+e[0]+'</text><text x="'+e[1]+'" y="'+yl+'" text-anchor="'+anc+'" fill="#B3A8E8" font-size="10">'+e[2]+'</text></g>';
+   }).join("")+
+   '<g '+st(3.6)+'><path d="M20 40 L20 32 L300 32 L300 40" stroke="#14E0C8" stroke-width="3" fill="none"/><text x="160" y="26" text-anchor="middle" fill="#14E0C8" font-size="12">421 años de historia</text></g>'+
+   '<g '+st(4.3)+'><path d="M170 180 L170 188 L300 188 L300 180" stroke="#FF4D9D" stroke-width="3" fill="none"/><text x="235" y="204" text-anchor="middle" fill="#FF4D9D" font-size="12">196 años de Tenochtitlan</text></g>',
+  caps:[[.8,"1100: comienzan a migrar hacia el sur."],[1.3,"1200: se asientan en el valle central de México."],[1.8,"1325: fundan Tenochtitlan."],[2.3,"1486: el imperio llega a su máxima extensión."],[2.8,"1521: los españoles conquistan Tenochtitlan."],[3.6,"Desde la migración hasta la conquista pasaron más de 400 años."]],
+  q:"¿La historia azteca fue breve o extensa?",a:"Extensa: más de 400 años",d:["Breve: unos 10 años","Breve: un solo año"]},
+ {k:"d4",ic:"🌱",n:"Cómo se hace una chinampa",u:"ciu",dur:5.4,
+  svg:'<rect width="320" height="220" fill="#1E3354"/><rect y="118" width="320" height="102" fill="#2F7FD1"/><rect y="206" width="320" height="14" fill="#3A2C1C"/>'+
+   '<g '+st(.3)+'><rect x="78" y="88" width="8" height="120" fill="#8B5A2B"/><rect x="234" y="88" width="8" height="120" fill="#8B5A2B"/><rect x="156" y="96" width="8" height="112" fill="#8B5A2B" opacity=".5"/></g>'+
+   '<g '+st(1.9)+'><rect x="86" y="160" width="148" height="46" fill="#4A3522"/></g>'+
+   '<g '+st(2.5)+'><rect x="86" y="128" width="148" height="32" fill="#6B4E30"/></g>'+
+   '<g '+st(3.1)+'><rect x="86" y="112" width="148" height="16" fill="#5C6B2E"/></g>'+
+   '<g '+st(1.1)+'><path d="M86 200 L96 190 L86 180 L96 170 L86 160 L96 150 L86 140 L96 130 L86 120 M234 200 L224 190 L234 180 L224 170 L234 160 L224 150 L234 140 L224 130 L234 120" stroke="#E0B97A" stroke-width="3" fill="none"/></g>'+
+   '<g '+st(3.7)+'><text x="112" y="110" font-size="24">🌽</text><text x="148" y="110" font-size="22">🌱</text><text x="182" y="110" font-size="24">🌽</text></g>'+
+   '<g '+st(4.3)+'><ellipse cx="82" cy="54" rx="11" ry="40" fill="#3BA55C"/><text x="40" y="20" fill="#B9F5C9" font-size="10">ahuejote</text></g>'+
+   '<g '+st(4.8)+'><text x="262" y="132" font-size="26">🛶</text></g>',
+  caps:[[.3,"1. Clavaban estacas de madera en el fondo del lago."],[1.1,"2. Tejían entre ellas una pared de ramas y cañas."],[1.9,"3. La rellenaban con capas de lodo del fondo del lago."],[3.7,"4. Encima sembraban maíz, frijol, chile, calabaza y flores."],[4.3,"5. En los bordes plantaban árboles (ahuejotes): sus raíces sujetaban la chinampa. Entre chinampas, canales para canoas."]],
+  q:"¿Con qué se construía una chinampa?",a:"Estacas, ramas y lodo del lago",d:["Ladrillos y cemento","Arena de playa"]},
+ {k:"d5",ic:"🏙️",n:"El lago que desapareció",u:"des",dur:5,
+  svg:'<rect width="320" height="220" fill="#5A4426"/>'+
+   '<defs><pattern id="cuad" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0 L0 0 0 12" fill="none" stroke="#CFC8FF" stroke-width="1"/></pattern></defs>'+
+   '<path '+st(1.2,"seca")+' d="'+LAGO+'" fill="#2F7FD1"/>'+
+   '<g '+st(2.4)+'><rect width="320" height="220" fill="#7C6FA8" opacity=".55"/><rect width="320" height="220" fill="url(#cuad)" opacity=".5"/></g>'+
+   '<g '+st(3.6)+'><ellipse cx="110" cy="182" rx="34" ry="10" fill="#2F7FD1"/><text x="110" y="208" text-anchor="middle" fill="#F3F0FF" font-size="11">Xochimilco: aún hay canales</text></g>'+
+   '<circle cx="160" cy="108" r="13" fill="#E8C27A"/>'+
+   '<text x="160" y="90" text-anchor="middle" fill="#FFD233" font-size="11">Tenochtitlan</text>'+
+   '<g '+st(3)+'><rect x="88" y="40" width="144" height="24" rx="8" fill="#120C38"/><text x="160" y="57" text-anchor="middle" fill="#F3F0FF" font-size="13">Hoy: Ciudad de México</text></g>',
+  caps:[[.1,"Hacia el año 1500: Tenochtitlan es una isla en medio del lago."],[1.2,"Después de la conquista, el lago se fue secando de a poco durante siglos."],[2.4,"Hoy, encima del antiguo lago, está la Ciudad de México, una de las ciudades más grandes del mundo."],[3.6,"Solo quedan algunos canales, como en Xochimilco, donde todavía hay chinampas."]],
+  q:"¿Qué hay hoy donde estaba el lago Texcoco?",a:"La Ciudad de México",d:["Un océano","Un desierto vacío"]}
+];
+function descubreMenu(){
+  pararTodo();
+  var h='<div class="stack"><div><div class="eyebrow">Entender antes de memorizar</div><h2 style="font-size:28px">Descubre</h2><p class="muted">Cinco animaciones cortas. Mira con atención: al final hay una pregunta.</p></div><div class="dlist">';
+  DESC.forEach(function(d,i){h+='<button class="dbtn" data-i="'+i+'"><span class="e">'+d.ic+'</span><span>'+(i+1)+'. '+d.n+'</span>'+(E.disc[d.k]?'<span class="ok">✓ Visto</span>':'')+'</button>';});
+  h+='</div><button class="btn sec" id="bCasa">Volver al mapa</button></div>';
+  pon(h);
+  [].forEach.call(V.querySelectorAll(".dbtn"),function(b){b.onclick=function(){descubre(+b.dataset.i);};});
+  $("bCasa").onclick=inicio;
+}
+function descubre(i){
+  pararTodo();
+  var d=DESC[i],u=U(d.u);
+  var red=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var h='<div class="stack"><div class="fase"><span class="eyebrow">Descubre '+(i+1)+' de '+DESC.length+'</span><button class="btn sec" style="padding:6px 12px;font-size:14px" id="bSalir">Salir</button></div>'+
+   '<div class="card" style="--uc:'+u.c+'"><h2 style="font-size:24px;margin-bottom:12px">'+d.ic+' '+d.n+'</h2>'+
+   '<svg class="esc" viewBox="0 0 320 220" role="img" aria-label="'+esc(d.n)+'">'+d.svg+'</svg>'+
+   '<div class="caps">'+d.caps.map(function(c){return '<p style="animation-delay:'+c[0]+'s">'+esc(c[1])+'</p>';}).join("")+'</div></div>'+
+   '<div id="dq"></div></div>';
+  pon(h);
+  $("bSalir").onclick=descubreMenu;
+  timers.push(setTimeout(function(){
+    quieto(true);
+    var ops=mezclar([{t:d.a,ok:true}].concat(d.d.map(function(x){return {t:x};})));
+    $("dq").innerHTML='<div class="card qcard" style="--uc:'+u.c+'"><div class="utag">¿Entendiste?</div><h2 class="q">'+esc(d.q)+'</h2><div class="ops">'+ops.map(function(o,j){return '<button class="op" data-j="'+j+'"><span class="l">'+LET[j]+'</span><span>'+esc(o.t)+'</span></button>';}).join("")+'</div><div id="dfb"></div></div>';
+    [].forEach.call($("dq").querySelectorAll(".op"),function(b){b.onclick=function(){
+      var o=ops[+b.dataset.j];quieto(false);
+      [].forEach.call($("dq").querySelectorAll(".op"),function(x,k){x.disabled=true;if(ops[k].ok)x.classList.add("bien");else if(x===b)x.classList.add("mal");});
+      if(o.ok){sAcierto();var r=b.getBoundingClientRect();rafaga(r.left+r.width/2,r.top+r.height/2,22);E.disc[d.k]=true;E.cacao+=2;guardar();pintarCab();}else sError();
+      var nx=i+1<DESC.length;
+      $("dfb").innerHTML='<div class="stack" style="margin-top:14px"><p>'+(o.ok?'¡Exacto! <span class="grano"></span> +2':'La respuesta es: <b>'+esc(d.a)+'</b>. Puedes ver la animación otra vez.')+'</p><div class="row"><button class="btn sec" id="bRep">↻ Ver otra vez</button>'+(nx?'<button class="btn" id="bNx">Siguiente ➜</button>':'<button class="btn" id="bNx">Ir a practicar ➜</button>')+'</div></div>';
+      $("bRep").onclick=function(){descubre(i);};
+      $("bNx").onclick=function(){nx?descubre(i+1):sesion(unidadDelDia());};
+      setTimeout(function(){try{$("dfb").scrollIntoView({behavior:"smooth",block:"nearest"});}catch(e){}},100);
+    };});
+    try{$("dq").scrollIntoView({behavior:"smooth",block:"nearest"});}catch(e){}
+  },red?50:d.dur*1000+700));
+}
+
+/* ================== PANEL DEL APODERADO ================== */
+function puerta(){
+  pon('<div class="card stack"><div class="eyebrow">Solo para adultos</div><h2 style="font-size:26px">Panel del apoderado</h2><p>Para entrar, resuelva: <b class="fd" style="font-size:24px">23 × 17</b></p><input class="num" id="gate" inputmode="numeric" autocomplete="off" aria-label="Resultado"><p class="muted" id="gMsg"></p><div class="row"><button class="btn" id="gOk">Entrar</button><button class="btn sec" id="bCasa">Volver</button></div></div>');
+  $("gOk").onclick=function(){if(String($("gate").value).trim()==="391")panel();else $("gMsg").textContent="Ese no es el resultado. Inténtelo de nuevo.";};
+  $("gate").onkeydown=function(e){if(e.key==="Enter")$("gOk").onclick();};
+  $("bCasa").onclick=inicio;
+}
+var ERRN={fecha:"Confunde fechas de la línea de tiempo",lugar:"Confunde lugares (lagos, volcanes, ciudades)",civ:"Mezcla a los aztecas con otras culturas",causa:"Confunde el porqué de los hechos",rapido:"Responde muy rápido y se equivoca",lento:"Acierta, pero tarda bastante",parcial:"Ordena bien el inicio y luego se pierde",otro:"Otros errores"};
+var HIPO={
+  fecha:"Es probable que recuerde los hechos, pero no en qué orden ocurrieron.",
+  lugar:"Es posible que confunda nombres de lugares en náhuatl, que suenan parecidos entre sí.",
+  civ:"Puede que esté mezclando lo azteca con otras culturas vistas en clases (incas, mayas) o con lo que trajeron los españoles.",
+  causa:"Podría estar recordando qué pasó, pero no por qué. Suele ayudar preguntarle “¿y por qué crees que lo hicieron?”.",
+  rapido:"Probablemente contesta antes de terminar de leer. Parece un tema de freno, no de conocimiento.",
+  lento:"Probablemente sabe la respuesta, pero aún necesita pensarla. Falta práctica para que salga fluida.",
+  parcial:"Parece tener claro el comienzo de la historia, pero no la secuencia completa."
+};
+var ACCION={
+  geo:"Busquen juntos la Ciudad de México en un mapa y ubiquen los volcanes Popocatépetl e Iztaccíhuatl. Pregúntele: “¿qué había aquí antes?”.",
+  ori:"Pídale que le cuente la leyenda del águila y la serpiente durante la once, y que le muestre dónde aparece hoy (la bandera de México).",
+  tie:"Peguen en el refrigerador una línea de tiempo con 1100, 1325 y 1521. Pregúntele un año al día, en el auto o en la mesa, sin cuaderno.",
+  ciu:"Pregúntele cómo se movía la gente en Tenochtitlan y qué era una chinampa. Si puede, que lo dibuje en una servilleta.",
+  vid:"Cuando tomen chocolate o coman tomate o palta, pregúntele de qué idioma viene la palabra y qué usaban los aztecas como dinero.",
+  fue:"Lean juntos un párrafo corto de cualquier diario y pregúntele: “¿quién lo escribió y cuándo?”. Es la misma pregunta que se hace a una fuente histórica.",
+  des:"Pregúntele: “si vivieras en una isla en un lago salado, ¿qué problemas tendrías y cómo los resolverías?”. Compare su respuesta con lo que hicieron los aztecas."
+};
+function panel(){
+  pararTodo();
+  var nS=E.ses.length,acc=E.total?Math.round(E.okTot/E.total*100):0;
+  var base=IT.filter(function(i){return !i.t;}),dom=base.filter(function(i){return E.items[i.id].b>=3;}).length;
+  var trans=UN.filter(function(u){return estado(u.id)===5;}).length;
+  var h='<div class="stack pan"><div class="fase"><div><div class="eyebrow">Panel del apoderado</div><h2 style="font-size:28px">Aventura Azteca</h2></div><button class="btn sec" id="bCasa">Volver</button></div>';
+  // 1 Resumen
+  h+='<section class="card"><h2>Resumen</h2><div class="kpis">'+
+   '<div class="kpi"><b>'+nS+'</b><span>sesiones</span></div><div class="kpi"><b>'+E.total+'</b><span>preguntas respondidas</span></div>'+
+   '<div class="kpi"><b>'+acc+'%</b><span>acierto acumulado</span></div><div class="kpi"><b>'+dom+' de '+base.length+'</b><span>preguntas dominadas</span></div>'+
+   '<div class="kpi"><b>'+trans+' de '+UN.length+'</b><span>temas que aplica a casos nuevos</span></div><div class="kpi"><b>'+E.racha.dias+'</b><span>días seguidos</span></div></div>'+
+   '<p class="muted">Solo “Lo aplica” cuenta como aprendizaje comprobado: significa que resolvió bien una pregunta en un formato que nunca practicó (leer una fuente, ordenar hechos o pensar una situación nueva).</p></section>';
+  if(!E.total){
+    h+='<section class="card"><p>Aún no hay sesiones registradas. Cuando su hijo o hija complete la prueba de inicio y una sesión, aquí verá el detalle.</p></section>';
+  }else{
+    // 2 Fortalezas
+    var fu=UN.filter(function(u){return estado(u.id)>=3;});
+    h+='<section class="card"><h2>Fortalezas</h2>'+(fu.length?'<ul class="lst">'+fu.map(function(u){return '<li><span>'+u.ic+'</span><span><b>'+u.n+'</b> · '+ESTADOS[estado(u.id)]+'</span></li>';}).join("")+'</ul><p class="muted">El sistema seguirá preguntando estos temas de vez en cuando, para que no se olviden.</p>':'<p class="muted">Todavía ningún tema está consolidado. Es normal en las primeras sesiones: se necesita acertar más del 85% en dos sesiones distintas.</p>')+'</section>';
+    // 3 Debilidades
+    var du=UN.filter(function(u,i){var s=estado(u.id);return desbloq(i)&&s>=1&&s<=2;});
+    var fallos=IT.filter(function(i){return E.items[i.id].mal>=2;}).sort(function(a,b){return E.items[b.id].mal-E.items[a.id].mal;}).slice(0,6);
+    h+='<section class="card"><h2>Lo que necesita reforzar</h2>'+(du.length?'<ul class="lst">'+du.map(function(u){return '<li><span>'+u.ic+'</span><span><b>'+u.n+'</b> · '+ESTADOS[estado(u.id)]+'</span></li>';}).join("")+'</ul>':'<p class="muted">No hay temas abiertos con bajo acierto.</p>')+
+     (fallos.length?'<p><b>Las preguntas que más falla:</b></p><ul class="lst">'+fallos.map(function(i){return '<li><span>✗ '+E.items[i.id].mal+'</span><span>'+esc(i.q)+' <span class="muted">→ '+esc(i.k==="or"?i.ev.join(" → "):i.a)+'</span></span></li>';}).join("")+'</ul><p>No son '+base.length+' cosas: son <b>'+fallos.length+'</b>.</p>':'<p class="muted">Ninguna pregunta se ha fallado dos veces o más.</p>')+'</section>';
+    // 4 Tipo de error
+    var tipos=Object.keys(E.err).filter(function(k){return E.err[k]>0;}).sort(function(a,b){return E.err[b]-E.err[a];});
+    h+='<section class="card"><h2>Tipo de error</h2>'+(tipos.length?'<ul class="lst">'+tipos.map(function(k){var c=E.err[k];return '<li><span class="fd" style="font-size:20px;min-width:28px">'+c+'</span><span><b>'+ERRN[k]+'</b><br><span class="muted">'+(c>=3&&HIPO[k]?HIPO[k]:'Se observó '+c+' '+(c===1?'vez':'veces')+'. Aún no hay datos suficientes para interpretarlo.')+'</span></span></li>';}).join("")+'</ul>':'<p class="muted">Sin errores registrados.</p>')+
+     '<p class="muted">Solo se sugiere una explicación cuando el mismo tipo de error aparece 3 veces o más.</p></section>';
+    // 5 Evolución
+    var ss=E.ses.slice(-10),W=320,H=150,bw=(W-30)/Math.max(ss.length,1);
+    var svg='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Acierto por sesión">';
+    [0,50,100].forEach(function(v){var y=120-v;svg+='<line x1="26" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="#453399" stroke-width="1"/><text x="0" y="'+(y+3)+'">'+v+'%</text>';});
+    ss.forEach(function(s,k){var p=Math.round(s.ok/s.n*100),x=30+k*bw,hh=p;svg+='<rect x="'+(x+3)+'" y="'+(120-hh)+'" width="'+Math.max(4,bw-8)+'" height="'+Math.max(1,hh)+'" rx="4" fill="'+(k===ss.length-1?'#FFD233':'#14E0C8')+'"/><text x="'+(x+bw/2)+'" y="136" text-anchor="middle">'+(E.ses.length-ss.length+k+1)+'</text>';});
+    svg+='<text x="'+(W/2)+'" y="149" text-anchor="middle">sesión</text></svg>';
+    h+='<section class="card"><h2>Evolución</h2>'+svg+'<p class="aviso">Una baja no es un retroceso: el sistema vuelve a preguntar contenido antiguo a propósito, y eso baja el porcentaje del día pero mejora lo que se recuerda semanas después.</p></section>';
+    // 6 Qué hacer
+    var foco=du.length?du:UN.filter(function(u,i){return desbloq(i)&&estado(u.id)<3;});
+    if(!foco.length)foco=UN;
+    h+='<section class="card"><h2>Qué hacer esta semana</h2><ul class="lst">'+foco.slice(0,3).map(function(u){return '<li><span>'+u.ic+'</span><span>'+ACCION[u.id]+'</span></li>';}).join("")+'</ul><p class="muted">Pocos minutos al día valen más que una tarde completa antes de la prueba.</p></section>';
+  }
+  // 7 Qué viene
+  var listos=UN.filter(function(u){return estado(u.id)>=3;}).length;
+  h+='<section class="card"><h2>Qué viene después</h2><p>En el colegio, después de los aztecas viene la civilización <b>inca</b> y luego la comparación entre mayas, aztecas e incas (ubicación, organización, alimentación, construcciones y vida diaria). Para comparar, necesitará tener claros los temas de esta app.</p><p><b>'+(listos>=5?'Está preparado/a: domina '+listos+' de 7 temas.':'Aún no: domina '+listos+' de 7 temas. Conviene llegar al menos a 5.')+'</b></p></section>';
+  // 8 Cómo leer
+  h+='<section class="card"><h2>Cómo leer estos números</h2><p>Estos datos miden cuánto recuerda y comprende el contenido de esta unidad, y qué tan fluido lo responde. <b>No miden inteligencia ni esfuerzo.</b> No los use como nota ni como motivo de reto: el objetivo es saber dónde ayudar.</p>'+
+   '<div id="reset"><button class="btn sec" id="bReset">Borrar todo el progreso</button></div></section>';
+  h+='</div>';
+  pon(h);
+  $("bCasa").onclick=inicio;
+  $("bReset").onclick=function(){$("reset").innerHTML='<p>¿Seguro? Se borrará todo el avance de este dispositivo.</p><div class="row"><button class="btn mg" id="rSi">Sí, borrar</button><button class="btn sec" id="rNo">No</button></div>';
+    $("rSi").onclick=function(){var s=E.sonido;E=nuevo();E.sonido=s;migrar();guardar();inicio();};
+    $("rNo").onclick=panel;};
+}
+
+pintarCab();inicio();
+</script>
+
+
+<script>
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
