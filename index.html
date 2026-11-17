@@ -1007,7 +1007,7 @@ const CONFIG = {
   numHerramientas: 6,
   // Base de datos compartida en Base44 (gratis). Con appId vacío, cada PC guarda solo lo suyo.
   // appId: se copia de la dirección del editor de Base44, entre /apps/ y /editor/.
-  base44: { appId: "", serverUrl: "https://base44.app", entidad: "BitacoraDoc" }
+  base44: { appId: "6afc7e13904e37b90b1dfb69", serverUrl: "https://base44.app", entidad: "BitacoraDoc" }
 };
 
 const CATS = {
@@ -1441,7 +1441,22 @@ function base44Store(cfg){
 }
 
 const usaBase44 = () => !!(CONFIG.base44 && String(CONFIG.base44.appId || "").trim());
-async function initStore(){ return usaBase44() ? base44Store(CONFIG.base44) : persistentStore(); }
+let base44Pendiente = null;   // motivo por el que Base44 aún no se usa (p. ej. falta la entidad)
+async function initStore(){
+  if (!usaBase44()) return persistentStore();
+  const b = base44Store(CONFIG.base44);
+  try { await b.version(); base44Pendiente = null; return b; }
+  catch (e){
+    // Base44 no respondió o dijo que no: se sigue guardando en este equipo y se reintenta cada 5 minutos.
+    base44Pendiente = e.status ? mensajeError(e) : "no responde; revisa internet";
+    return persistentStore();
+  }
+}
+// Mientras Base44 no esté lista, se reintenta cada 5 minutos; cuando responde, la página se recarga sola.
+async function reintentarBase44(){
+  if (!base44Pendiente || !usaBase44()) return;
+  try { await base44Store(CONFIG.base44).version(); location.reload(); } catch (e) {}
+}
 
 /* =========================================================
    GUARDAR, EXPORTAR Y CARGAR ARCHIVOS
@@ -1535,8 +1550,8 @@ async function aplicarRestauracion(){
   const agregar = $("#igAgregar") && $("#igAgregar").checked;
   const { nombre, datos } = respaldoPendiente;
   if (!agregar){
-    const ok = await confirmar(usaBase44() ? "¿Reemplazar la información de todas las pantallas?" : "¿Reemplazar la información de este PC?",
-      (usaBase44() ? "La bitácora compartida (todas las pantallas)" : "La bitácora de este PC") + " quedará igual al respaldo " + nombre + ". Lo que hay ahora se borra; antes se descarga una copia por seguridad.", "Reemplazar");
+    const ok = await confirmar(store.mode === "base44" ? "¿Reemplazar la información de todas las pantallas?" : "¿Reemplazar la información de este PC?",
+      (store.mode === "base44" ? "La bitácora compartida (todas las pantallas)" : "La bitácora de este PC") + " quedará igual al respaldo " + nombre + ". Lo que hay ahora se borra; antes se descarga una copia por seguridad.", "Reemplazar");
     if (!ok) return;
     try {
       descargar("copia-antes-de-igualar_" + sello() + ".json",
@@ -2137,7 +2152,8 @@ function renderStatus(){
   renderRespaldo();
   $("#foot").textContent = !store ? "" : store.mode === "base44"
     ? "La información se guarda en Base44 y la ven todas las pantallas. Se revisa si hay cambios cada " + CONFIG.syncSeg + " segundos."
-    : "La información se guarda solo en este equipo y permanece hasta que se limpie desde la consola de mando. Descarga un respaldo con Guardar información.";
+    : (base44Pendiente ? "Base44 aún no está lista (" + base44Pendiente + ") Mientras tanto, " : "") +
+      (base44Pendiente ? "la" : "La") + " información se guarda solo en este equipo y permanece hasta que se limpie desde la consola de mando. Descarga un respaldo con Guardar información.";
 }
 
 function tagHTML(texto, color, solid){
@@ -3160,6 +3176,7 @@ function tick(){
   // Recarga automática de datos cada 15 segundos
   S.proxima = Date.now() + CONFIG.syncSeg * 1000;
   setInterval(() => { S.proxima = Date.now() + CONFIG.syncSeg * 1000; sync(); }, CONFIG.syncSeg * 1000);
+  if (base44Pendiente) setInterval(reintentarBase44, 5 * 60000);
 })();
 </script>
 </body>
