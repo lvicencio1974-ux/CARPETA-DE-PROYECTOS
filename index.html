@@ -1020,8 +1020,9 @@ const CONFIG = {
     { nombre: "Procedimiento de purga", desc: "", url: "https://claude.ai/public/artifacts/06761ac5-29bf-4484-9b42-03e50644fec6" }
   ],
   numHerramientas: 6,
-  // Sin base de datos: la información se guarda en el navegador de cada equipo.
-  sinBaseDeDatos: true
+  // Base de datos compartida en Base44 (gratis). Con appId vacío, cada PC guarda solo lo suyo.
+  // appId: se copia de la dirección del editor de Base44, entre /apps/ y /editor/.
+  base44: { appId: "", serverUrl: "https://base44.app", entidad: "BitacoraDoc" }
 };
 
 const CATS = {
@@ -1301,7 +1302,161 @@ function persistentStore(){
   };
 }
 
-async function initStore(){ return persistentStore(); }
+/* ---------------------------------------------------------
+   Base44: todas las pantallas leen y escriben en la misma base.
+   Una sola entidad (BitacoraDoc) con campos: coleccion, ref, datos.
+   --------------------------------------------------------- */
+function base44Store(cfg){
+  const base = String(cfg.serverUrl || "https://base44.app").replace(/\/$/, "") + "/api/apps/" + encodeURIComponent(cfg.appId) + "/entities/" + encodeURIComponent(cfg.entidad || "BitacoraDoc");
+  const docs = new Map();        // ref -> { id (Base44), coleccion, datos }
+  const fotosMem = new Map();
+  const nid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  const copia = x => JSON.parse(JSON.stringify(x));
+  async function api(metodo, ruta, cuerpo, params){
+    let url = base + (ruta || "");
+    if (params){ const q = new URLSearchParams(); Object.entries(params).forEach(([k, v]) => { if (v !== undefined && v !== null) q.set(k, typeof v === "string" ? v : JSON.stringify(v)); }); url += "?" + q; }
+    let res;
+    try {
+      res = await fetch(url, { method: metodo, headers: { "Content-Type": "application/json", Accept: "application/json", "X-App-Id": String(cfg.appId) },
+        body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo) });
+    } catch (e) { const err = new Error("Sin conexión con Base44. Revisa internet."); err.red = true; throw err; }
+    const txt = await res.text();
+    let data = null; try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = txt; }
+    if (!res.ok){
+      const msg = (data && (data.message || data.detail || (data.error && data.error.message))) || ("HTTP " + res.status);
+      const err = new Error("Base44 " + res.status + ": " + msg); err.status = res.status; throw err;
+    }
+    return data;
+  }
+  const filtrar = (q, sort, limit) => api("GET", "", undefined, { q, sort, limit: limit ? String(limit) : undefined });
+  const guardarLocal = d => { docs.set(d.ref, { id: d.id, coleccion: d.coleccion, datos: d.datos || {} }); return d; };
+  async function crear(coleccion, id, datos){ const d = await api("POST", "", { coleccion, ref: coleccion + ":" + id, datos }); guardarLocal(d && d.ref ? d : { id: d && d.id, coleccion, ref: coleccion + ":" + id, datos }); return d; }
+  async function poner(coleccion, id, datos){
+    const ref = coleccion + ":" + id, ya = docs.get(ref);
+    if (ya && ya.id){ await api("PUT", "/" + encodeURIComponent(ya.id), { coleccion, ref, datos }); docs.set(ref, { id: ya.id, coleccion, datos }); return; }
+    const l = await filtrar({ ref }, undefined, 1);
+    if (Array.isArray(l) && l[0]){ await api("PUT", "/" + encodeURIComponent(l[0].id), { coleccion, ref, datos }); docs.set(ref, { id: l[0].id, coleccion, datos }); return; }
+    await crear(coleccion, id, datos);
+  }
+  async function borrar(coleccion, id){
+    const ref = coleccion + ":" + id; let ya = docs.get(ref);
+    if (!ya){ const l = await filtrar({ ref }, undefined, 1); if (Array.isArray(l) && l[0]) ya = l[0]; }
+    if (ya && ya.id) await api("DELETE", "/" + encodeURIComponent(ya.id));
+    docs.delete(ref);
+  }
+  async function enLotes(coleccion, lista){
+    for (let i = 0; i < lista.length; i += 50){
+      const lote = lista.slice(i, i + 50).map(x => ({ coleccion, ref: coleccion + ":" + x.id, datos: x }));
+      const r = await api("POST", "/bulk", lote);
+      (Array.isArray(r) ? r : lote).forEach(guardarLocal);
+    }
+  }
+  const avisar = () => poner("cambios", "v", { v: Date.now() + "-" + nid() }).catch(() => {});
+  const datosDe = (coleccion, id) => { const d = docs.get(coleccion + ":" + id); return d ? copia(d.datos) : null; };
+  const lista = coleccion => [...docs.values()].filter(d => d.coleccion === coleccion).map(d => copia(d.datos));
+  function instantanea(){
+    const p = datosDe("panel", "principal") || {};
+    const comandos = lista("comando").sort((a, b) => b.creadoEn - a.creadoEn);
+    return { registros: lista("registro"), comandos, acuses: lista("acuse"), panel: p, capacitaciones: lista("capacitacion") };
+  }
+  return {
+    mode: "base44",
+    etiqueta: "Base44 (compartida por todas las pantallas)",
+    persistente: () => true,
+    canCommand: () => true,
+    async version(){
+      const l = await filtrar({ ref: "cambios:v" }, undefined, 1);
+      return Array.isArray(l) && l[0] ? String((l[0].datos && l[0].datos.v) || l[0].updated_date || "") : "";
+    },
+    async load(){
+      const [reg, cmd, ack, cap, pan] = await Promise.all([
+        filtrar({ coleccion: "registro" }, "-created_date", 1500),
+        filtrar({ coleccion: "comando" }, "-created_date", 200),
+        filtrar({ coleccion: "acuse" }, "-created_date", 2000),
+        filtrar({ coleccion: "capacitacion" }, "-created_date", 1000),
+        filtrar({ coleccion: "panel" }, undefined, 5)
+      ]);
+      [...docs.keys()].forEach(k => { if (!k.startsWith("adjunto:") && !k.startsWith("cambios:")) docs.delete(k); });
+      [reg, cmd, ack, cap, pan].forEach(l => (Array.isArray(l) ? l : []).forEach(d => { if (d && d.ref) guardarLocal(d); }));
+      return instantanea();
+    },
+    addRegistro: async o => { const id = o.id || nid(); await crear("registro", id, Object.assign({}, o, { id })); await avisar(); },
+    editRegistro: async (id, o) => { const r = datosDe("registro", id); if (!r) throw new Error("La novedad ya no existe."); await poner("registro", id, Object.assign(r, o, { editadoEn: Date.now() })); await avisar(); },
+    async addComando(o){
+      const id = nid(); let fotoId = null;
+      if (o.foto){ fotoId = nid(); await crear("adjunto", fotoId, { id: fotoId, data: o.foto }); fotosMem.set(fotoId, o.foto); }
+      const c = Object.assign({ id }, o, { fotoId }); delete c.foto;
+      await crear("comando", id, c); await avisar();
+    },
+    async editComando(id, o){
+      const c = datosDe("comando", id); if (!c) throw new Error("La instrucción ya no existe.");
+      Object.assign(c, { tipo: o.tipo, prioridad: o.prioridad, alcance: o.alcance, contenido: o.contenido, editadoEn: Date.now() });
+      if (o.cambiarVigencia) c.expiraEn = o.expiraEn;
+      if (o.foto){ if (c.fotoId) await borrar("adjunto", c.fotoId).catch(() => {}); c.fotoId = nid(); await crear("adjunto", c.fotoId, { id: c.fotoId, data: o.foto }); fotosMem.set(c.fotoId, o.foto); }
+      else if (o.quitarFoto){ if (c.fotoId) await borrar("adjunto", c.fotoId).catch(() => {}); c.fotoId = null; }
+      await poner("comando", id, c); await avisar();
+    },
+    retirar: async id => { const c = datosDe("comando", id); if (!c) return; c.retirado = true; await poner("comando", id, c); await avisar(); },
+    async addAcuse(o){
+      if (lista("acuse").some(a => a.comandoId === o.comandoId && norm(a.autor) === norm(o.autor))) return;
+      const id = o.comandoId + "__" + slug(o.autor); await crear("acuse", id, Object.assign({ id }, o)); await avisar();
+    },
+    savePanel: async p => { await poner("panel", "principal", copia(p)); await avisar(); },
+    async getFoto(id){
+      if (fotosMem.has(id)) return fotosMem.get(id);
+      const l = await filtrar({ ref: "adjunto:" + id }, undefined, 1);
+      const data = Array.isArray(l) && l[0] && l[0].datos ? l[0].datos.data : null;
+      if (data) fotosMem.set(id, data);
+      return data;
+    },
+    addCapacitacion: async o => { const id = nid(); await crear("capacitacion", id, Object.assign({ id }, o)); await avisar(); },
+    editCapacitacion: async (id, o) => { const k = datosDe("capacitacion", id); if (!k) throw new Error("La capacitación ya no existe."); await poner("capacitacion", id, Object.assign(k, o, { editadoEn: Date.now() })); await avisar(); },
+    delCapacitacion: async id => { await borrar("capacitacion", id); await avisar(); },
+    exportar: () => Object.assign(instantanea(), { adjuntos: Object.fromEntries(fotosMem) }),
+    async exportarCompleto(){
+      const ins = instantanea(), adjuntos = {};
+      for (const c of ins.comandos){ if (c.fotoId){ const f = await this.getFoto(c.fotoId).catch(() => null); if (f) adjuntos[c.fotoId] = f; } }
+      return Object.assign(ins, { adjuntos });
+    },
+    async importar(x){
+      const n = { registros: 0, comandos: 0, acuses: 0, capacitaciones: 0 };
+      const ya = new Set(docs.keys());
+      const regs = (x.registros || []).filter(r => r && r.id && typeof r.contenido === "string" && isFinite(r.eventoEn) && !ya.has("registro:" + r.id));
+      const cmds = (x.comandos || []).filter(c => c && c.id && typeof c.contenido === "string" && isFinite(c.creadoEn) && !ya.has("comando:" + c.id));
+      const acks = (x.acuses || []).filter(a => a && a.comandoId && a.autor && !lista("acuse").some(y => y.comandoId === a.comandoId && norm(y.autor) === norm(a.autor)))
+        .map(a => Object.assign({}, a, { id: a.comandoId + "__" + slug(a.autor) })).filter(a => !ya.has("acuse:" + a.id));
+      const caps = (x.capacitaciones || []).filter(k => k && k.id && k.lider && k.tema && !ya.has("capacitacion:" + k.id));
+      const fotos = cmds.filter(c => c.fotoId && x.adjuntos && x.adjuntos[c.fotoId]).map(c => ({ id: c.fotoId, data: x.adjuntos[c.fotoId] }));
+      for (const f of fotos){ await crear("adjunto", f.id, f); fotosMem.set(f.id, f.data); }
+      if (regs.length) await enLotes("registro", regs);
+      if (cmds.length) await enLotes("comando", cmds);
+      if (acks.length) await enLotes("acuse", acks);
+      if (caps.length) await enLotes("capacitacion", caps);
+      if (x.panel && typeof x.panel === "object" && !Object.keys(datosDe("panel", "principal") || {}).length) await poner("panel", "principal", copia(x.panel));
+      Object.assign(n, { registros: regs.length, comandos: cmds.length, acuses: acks.length, capacitaciones: caps.length });
+      await avisar();
+      return n;
+    },
+    async reemplazar(x){
+      await api("DELETE", "", { coleccion: { $in: ["registro", "comando", "acuse", "capacitacion", "adjunto", "panel"] } });
+      [...docs.keys()].forEach(k => { if (!k.startsWith("cambios:")) docs.delete(k); });
+      fotosMem.clear();
+      await this.importar(Object.assign({}, x, { panel: null }));
+      await poner("panel", "principal", copia(x.panel || {}));
+      await avisar();
+    },
+    async limpiar(todo){
+      const col = todo ? ["registro", "comando", "acuse", "capacitacion", "adjunto", "panel"] : ["registro", "comando", "acuse", "adjunto"];
+      await api("DELETE", "", { coleccion: { $in: col } });
+      [...docs.keys()].forEach(k => { if (col.includes(k.split(":")[0])) docs.delete(k); });
+      fotosMem.clear();
+      await avisar();
+    }
+  };
+}
+
+const usaBase44 = () => !!(CONFIG.base44 && String(CONFIG.base44.appId || "").trim());
+async function initStore(){ return usaBase44() ? base44Store(CONFIG.base44) : persistentStore(); }
 
 /* =========================================================
    GUARDAR, EXPORTAR Y CARGAR ARCHIVOS
@@ -1335,8 +1490,8 @@ function resumenDatos(x){
   return partes.join(", ") + (extra.length ? "; además " + extra.join(", ") : "");
 }
 let ultimoRespaldo = null;
-function generarRespaldoCompleto(){
-  const datos = store.exportar();
+async function generarRespaldoCompleto(){
+  const datos = store.exportarCompleto ? await store.exportarCompleto() : store.exportar();
   const archivo = Object.assign({ app: "bitacora-winpack-p1", formato: 2, tipo: "respaldo-completo", guardadoEn: new Date().toISOString() }, datos);
   const nombre = "respaldo-bitacora-completa_" + sello() + ".json";
   const texto = JSON.stringify(archivo);
@@ -1357,7 +1512,7 @@ function actualizarMailto(nombre){
   $("#rcMail").href = "mailto:?subject=" + encodeURIComponent(asunto) + "&body=" + encodeURIComponent(cuerpo);
 }
 async function enviarRespaldo(){
-  const r = ultimoRespaldo || generarRespaldoCompleto();
+  const r = ultimoRespaldo || await generarRespaldoCompleto();
   try {
     const file = new File([r.texto], r.nombre, { type: "application/json" });
     if (navigator.canShare && navigator.canShare({ files: [file] })){
@@ -1395,8 +1550,8 @@ async function aplicarRestauracion(){
   const agregar = $("#igAgregar") && $("#igAgregar").checked;
   const { nombre, datos } = respaldoPendiente;
   if (!agregar){
-    const ok = await confirmar("¿Reemplazar la información de este PC?",
-      "La bitácora de este PC quedará igual al respaldo " + nombre + ". Lo que hay ahora se borra; antes se descarga una copia por seguridad.", "Reemplazar");
+    const ok = await confirmar(usaBase44() ? "¿Reemplazar la información de todas las pantallas?" : "¿Reemplazar la información de este PC?",
+      (usaBase44() ? "La bitácora compartida (todas las pantallas)" : "La bitácora de este PC") + " quedará igual al respaldo " + nombre + ". Lo que hay ahora se borra; antes se descarga una copia por seguridad.", "Reemplazar");
     if (!ok) return;
     try {
       descargar("copia-antes-de-igualar_" + sello() + ".json",
@@ -1676,7 +1831,7 @@ function confirmar(titulo, detalle, textoOk){
 function renderRespaldo(){
   const ult = +(lsGet(RESPALDO_KEY) || 0);
   const nR = S.registros.length, nC = S.comandos.length;
-  const txt = nR + (nR === 1 ? " novedad" : " novedades") + " y " + nC + (nC === 1 ? " instrucción" : " instrucciones") + " guardadas en este equipo. " +
+  const txt = nR + (nR === 1 ? " novedad" : " novedades") + " y " + nC + (nC === 1 ? " instrucción" : " instrucciones") + (store && store.mode === "base44" ? " en la base compartida. " : " guardadas en este equipo. ") +
     (ult ? "Último respaldo descargado " + hace(ult) + "." : "Aún no se ha descargado ningún respaldo.");
   $$("[data-resumen]").forEach(el => { el.textContent = txt; });
 }
@@ -1818,7 +1973,17 @@ async function sync(){
   S.syncing = true;
   renderStatus();
   try {
+    if (store.version){
+      const v = await store.version();
+      if (S.loaded && v === S.version && Date.now() - S.lastFull < 5 * 60000){
+        Object.assign(S, { error: null, lastSync: Date.now() });
+        S.chequeos++;
+        return;
+      }
+      S.version = v;
+    }
     const data = await store.load();
+    S.lastFull = Date.now(); S.descargas++;
     const primera = !S.loaded;
     const nuevosReg = new Set();
     let entrante = null;
@@ -1843,6 +2008,11 @@ function mensajeError(e){
   const code = e && e.code;
   const txt = (e && e.message) || "";
   if (code === "invalid_argument") return "No tienes permiso para esta acción o el dato no es válido.";
+  if (e && e.status && /^Base44/.test(txt)){
+    if (e.status === 401 || e.status === 403) return "Base44 no permite el acceso. La app debe ser pública y la entidad BitacoraDoc debe permitir leer, crear, editar y borrar a cualquiera.";
+    if (e.status === 404) return "Base44 no encuentra la app o la entidad BitacoraDoc. Revisa el App ID y el nombre de la entidad.";
+    if (e.status === 429) return "Base44 está limitando las consultas. Espera un momento.";
+  }
   if (code === "quota_exceeded") return "La base de datos llegó a su capacidad. Hay que archivar registros antiguos.";
   if (code === "resource_exhausted") return "Demasiadas solicitudes seguidas. Espera unos segundos.";
   if (code === "revoked" || code === "not_granted") return "Esta vista perdió el acceso a la base de datos.";
@@ -1925,7 +2095,8 @@ function renderStatus(){
   let net = "connecting", label = "Cargando", sub = "";
   if (store){
     if (!store.persistente()){ net = "error"; label = "Sin guardado"; sub = "Este navegador no guarda datos"; }
-    else if (S.error){ net = "error"; label = "Error al guardar"; sub = S.error; }
+    else if (S.error){ net = "error"; label = store.mode === "base44" ? "Sin conexión" : "Error al guardar"; sub = S.error; }
+    else if (store.mode === "base44"){ net = S.syncing ? "syncing" : "online"; label = "En línea"; sub = S.lastSync ? "Sincronizado " + fmtHMS(S.lastSync) : "Base44"; }
     else { net = "online"; label = "Guardado"; sub = "En este equipo"; }
   }
   el.dataset.net = net;
@@ -1934,7 +2105,7 @@ function renderStatus(){
   $("#syncSub").title = sub;
   const banner = $("#banner");
   const pegadoEnSites = /googleusercontent\.com$/i.test(location.hostname) || location.origin === "null" || location.protocol === "about:";
-  if (store && (!store.persistente() || pegadoEnSites)){
+  if (store && store.mode !== "base44" && (!store.persistente() || pegadoEnSites)){
     banner.hidden = false;
     banner.classList.add("grave");
     banner.textContent = pegadoEnSites
@@ -1943,7 +2114,9 @@ function renderStatus(){
   } else { banner.hidden = true; banner.classList.remove("grave"); }
   renderAlertas();
   renderRespaldo();
-  $("#foot").textContent = !store ? "" : "La información se guarda solo en este equipo y permanece hasta que se limpie desde la consola de mando. Descarga un respaldo con Guardar información.";
+  $("#foot").textContent = !store ? "" : store.mode === "base44"
+    ? "La información se guarda en Base44 y la ven todas las pantallas. Se revisa si hay cambios cada " + CONFIG.syncSeg + " segundos."
+    : "La información se guarda solo en este equipo y permanece hasta que se limpie desde la consola de mando. Descarga un respaldo con Guardar información.";
 }
 
 function tagHTML(texto, color, solid){
@@ -2911,7 +3084,7 @@ function bind(){
   $("#fmArchivo").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f && mandoAbierto()) prepararFormulario(f); });
 
   // Respaldo completo e igualar PC (solo consola de mando)
-  $("#rcGenerar").addEventListener("click", () => { if (!mandoAbierto()) return; try { generarRespaldoCompleto(); } catch (err) { toast(err.message, true); } });
+  $("#rcGenerar").addEventListener("click", async () => { if (!mandoAbierto()) return; try { await generarRespaldoCompleto(); } catch (err) { toast(err.message, true); } });
   $("#rcCorreo").addEventListener("click", () => { if (mandoAbierto()) enviarRespaldo(); });
   $("#igArchivo").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f && mandoAbierto()) prepararRestauracion(f); });
 
