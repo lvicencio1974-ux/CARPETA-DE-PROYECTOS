@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Video Chips de Verduras</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--mint:#BDEACD;--green:#1F5B2E;--green2:#3E8A2A;--orange:#F07A1A;--purple:#6B1E5A;--magenta:#D6336C;--yellow:#F6C21C;--cream:#FFF8EC}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1920px;overflow:hidden;background:var(--mint);font-family:Nunito,sans-serif;color:var(--green)}
+  .stage{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--mint)}
+  .blob{position:absolute;border-radius:50%;background:rgba(255,255,255,.35)}
+  .scene{position:absolute;inset:0;opacity:0;animation:scene var(--len) var(--at) linear both}
+  @keyframes scene{0%{opacity:0}4%{opacity:1}96%{opacity:1}100%{opacity:0}}
+  .last{animation-name:sceneLast}
+  @keyframes sceneLast{0%{opacity:0}5%{opacity:1}100%{opacity:1}}
+  .a{animation:var(--k,pop) var(--dur,.6s) var(--d,0s) cubic-bezier(.2,1.4,.4,1) both}
+  @keyframes pop{0%{opacity:0;transform:scale(.4) rotate(var(--r,0deg))}100%{opacity:1;transform:scale(1) rotate(var(--r,0deg))}}
+  @keyframes up{0%{opacity:0;transform:translateY(120px)}100%{opacity:1;transform:none}}
+  @keyframes left{0%{opacity:0;transform:translateX(-500px)}100%{opacity:1;transform:none}}
+  @keyframes drop{0%{opacity:0;transform:translateY(-1400px) rotate(-20deg)}100%{opacity:1;transform:rotate(4deg)}}
+  @keyframes spin{from{transform:rotate(0)}to{transform:rotate(40deg)}}
+  @keyframes zoom{from{transform:scale(1)}to{transform:scale(1.12)}}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-30px)}}
+  h1,h2,.f{font-family:Fredoka,sans-serif;font-weight:700;line-height:1.02}
+  .center{position:absolute;left:0;right:0;text-align:center}
+  .brush{display:inline-block;padding:14px 44px;color:#fff;font-family:Fredoka;font-weight:600;border-radius:22px 50px 26px 54px}
+  .card{background:var(--cream);border-radius:40px;box-shadow:0 14px 0 rgba(31,91,46,.18)}
+
+  /* 1 hook */
+  .bowlbig{position:absolute;left:90px;top:900px;width:900px;height:900px;border-radius:50%;background:url(assets/bowl.png) center/cover;border:20px solid #fff;box-shadow:0 30px 60px rgba(0,0,0,.2)}
+  .bowlbig.s{animation:spin 4s 0s linear both}
+  /* 2 */
+  .bolsa2{position:absolute;left:230px;top:620px;width:620px;filter:drop-shadow(0 40px 40px rgba(0,0,0,.3))}
+  .bolsa2wrap{position:absolute;inset:0;animation:zoom 3.5s 3.5s linear both}
+  /* 3 */
+  .grid{position:absolute;left:60px;right:60px;top:600px;display:grid;grid-template-columns:1fr 1fr;gap:70px 50px}
+  .ing{display:flex;align-items:center;gap:26px}
+  .ing .ph{flex:none;width:200px;height:200px;border-radius:50%;background-size:cover;background-position:center;border:10px solid #fff;box-shadow:0 10px 0 rgba(31,91,46,.15)}
+  .ing .lb{font-family:Fredoka;font-weight:600;font-size:54px;line-height:1.05}
+  /* 4 */
+  .ben{position:absolute;left:70px;right:70px;top:580px;display:flex;flex-direction:column;gap:56px}
+  .b{display:flex;align-items:center;gap:34px;padding:50px 44px}
+  .b i{flex:none;width:100px;height:100px;border-radius:30px;font-style:normal;font-size:60px;text-align:center;line-height:100px}
+  .b h3{font-family:Fredoka;font-weight:600;font-size:62px;line-height:1}
+  .b p{font-size:36px;font-weight:700;opacity:.8;margin-top:6px;color:#17321f}
+  /* 5 */
+  .s5bg{position:absolute;inset:0;background:var(--green)}
+  .bolsa5{position:absolute;left:300px;top:430px;width:480px;transform:rotate(-4deg);filter:drop-shadow(0 30px 40px rgba(0,0,0,.4))}
+  .price{position:absolute;left:150px;right:150px;top:1180px;text-align:center;background:var(--cream);border-radius:50px;padding:30px;box-shadow:0 18px 0 var(--yellow)}
+  .price small{display:block;font-family:Fredoka;font-weight:600;font-size:46px}
+  .price b{display:block;font-family:Fredoka;font-weight:700;font-size:190px;color:var(--orange);line-height:1}
+  .cta{position:absolute;left:80px;right:80px;top:1560px;background:var(--yellow);border-radius:100px;text-align:center;padding:44px 20px;font-family:Fredoka;font-weight:700;font-size:60px;color:var(--green)}
+  .cta.p{animation:pulse 1s 18.5s ease-in-out 3 both}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="blob" style="width:520px;height:520px;right:-160px;top:-120px"></div>
+  <div class="blob" style="width:600px;height:600px;left:-260px;bottom:-200px"></div>
+
+  <!-- 1 · HOOK 0–3.5s -->
+  <div class="scene" style="--at:0s;--len:3.5s">
+    <h1 class="center a" style="top:200px;font-size:120px;--k:up;--d:.1s">¿Te comes las<br>papas fritas…</h1>
+    <h1 class="center a" style="top:500px;font-size:120px;color:var(--magenta);--d:1.3s;--r:-3deg">…y después<br>la culpa? 😩</h1>
+    <div class="bowlbig s a" style="--d:.0s;--k:up;--dur:.8s;animation:up .8s 0s cubic-bezier(.2,1.4,.4,1) both, spin 3.5s 0s linear both"></div>
+  </div>
+
+  <!-- 2 · REVEAL 3.5–7s -->
+  <div class="scene" style="--at:3.5s;--len:3.5s">
+    <div class="center a" style="top:180px;--d:3.6s"><span class="brush f" style="background:var(--orange);font-size:64px">Haz el cambio 👇</span></div>
+    <h1 class="center a" style="top:340px;font-size:110px;--k:up;--d:3.8s">Chips de<br><span style="color:var(--orange)">verduras</span> reales</h1>
+    <div class="bolsa2wrap"><img class="bolsa2 a" src="assets/bolsa.png" style="--k:drop;--d:4.1s;--dur:.9s;top:720px" alt=""></div>
+  </div>
+
+  <!-- 3 · INGREDIENTES 7–12s -->
+  <div class="scene" style="--at:7s;--len:5s">
+    <h1 class="center a" style="top:170px;font-size:130px;--d:7.1s"><span style="color:var(--orange)">8</span> verduras</h1>
+    <p class="center a f" style="top:330px;font-size:54px;font-weight:600;--k:up;--d:7.3s">en una sola bolsa crujiente</p>
+    <div class="grid">
+      <div class="ing a" style="--d:7.6s"><div class="ph" style="background-image:url(assets/camote.png)"></div><div class="lb" style="color:var(--orange)">Camote</div></div>
+      <div class="ing a" style="--d:7.9s"><div class="ph" style="background-image:url(assets/morado.png)"></div><div class="lb" style="color:var(--purple)">Camote<br>morado</div></div>
+      <div class="ing a" style="--d:8.2s"><div class="ph" style="background-image:url(assets/rabano_verde.png)"></div><div class="lb" style="color:var(--green2)">Rábano<br>verde</div></div>
+      <div class="ing a" style="--d:8.5s"><div class="ph" style="background-image:url(assets/rabano_rojo.png)"></div><div class="lb" style="color:var(--magenta)">Rábano<br>rojo</div></div>
+      <div class="ing a" style="--d:8.8s"><div class="ph" style="background-image:url(assets/zanahoria.png)"></div><div class="lb" style="color:var(--orange)">Zanahoria</div></div>
+      <div class="ing a" style="--d:9.1s"><div class="ph" style="background-image:url(assets/porotos.png)"></div><div class="lb" style="color:var(--green2)">Porotos<br>verdes</div></div>
+      <div class="ing a" style="--d:9.4s"><div class="ph" style="background-image:url(assets/calabaza.png)"></div><div class="lb" style="color:#C98A0E">Calabaza</div></div>
+      <div class="ing a" style="--d:9.7s"><div class="ph" style="background-image:url(assets/shitake.png)"></div><div class="lb" style="color:#6b4423">Hongo<br>shiitake</div></div>
+    </div>
+  </div>
+
+  <!-- 4 · BENEFICIOS 12–16s -->
+  <div class="scene" style="--at:12s;--len:4s">
+    <h1 class="center a" style="top:190px;font-size:116px;--d:12.1s">Por qué te van<br>a encantar</h1>
+    <div class="ben">
+      <div class="b card a" style="--k:left;--d:12.5s"><i style="background:var(--orange)">💥</i><div><h3>Súper crujientes</h3><p>El crunch que buscas</p></div></div>
+      <div class="b card a" style="--k:left;--d:12.9s"><i style="background:var(--purple)">❄️</i><div><h3>Liofilizadas</h3><p>Conservan color y sabor</p></div></div>
+      <div class="b card a" style="--k:left;--d:13.3s"><i style="background:var(--magenta)">🌈</i><div><h3>Color natural</h3><p>Viene de la verdura</p></div></div>
+      <div class="b card a" style="--k:left;--d:13.7s"><i style="background:var(--green2)">👨‍👩‍👧</i><div><h3>Para toda la familia</h3><p>Colación, oficina, series</p></div></div>
+    </div>
+  </div>
+
+  <!-- 5 · OFERTA + CTA 16–21s -->
+  <div class="scene last" style="--at:16s;--len:5s">
+    <div class="s5bg"></div>
+    <div class="center a" style="top:150px;--d:16.2s"><span class="brush f" style="background:var(--orange);font-size:60px">⚡ Precio de lanzamiento</span></div>
+    <h1 class="center a" style="top:290px;font-size:110px;color:#fff;--k:up;--d:16.4s">Pruébalos hoy</h1>
+    <img class="bolsa5 a" src="assets/bolsa.png" style="--d:16.6s;--r:-4deg" alt="">
+    <div class="price a" style="--d:17.2s;--r:-2deg"><small>Bolsa 100 g</small><b>$3.500</b></div>
+    <div class="cta a" style="--k:up;--d:17.8s">📩 Escríbenos y pide el tuyo</div>
+    <p class="center a f" style="top:1790px;font-size:40px;color:#d8f3e2;font-weight:600;--k:up;--d:18.2s">Stock limitado · formato lanzamiento</p>
+  </div>
+</div>
+<script>
+  // Used by the renderer: freeze every animation at time t (ms)
+  window.seek = t => document.getAnimations().forEach(a => { a.pause(); a.currentTime = t; });
+</script>
+</body>
+</html>

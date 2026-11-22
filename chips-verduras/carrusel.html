@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Carrusel Chips de Verduras</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --mint:#BDEACD; --mint2:#a9e0bd; --green:#1F5B2E; --green2:#3E8A2A;
+    --orange:#F07A1A; --purple:#6B1E5A; --magenta:#D6336C; --yellow:#F6C21C;
+    --cream:#FFF8EC; --ink:#17321f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#333;font-family:Nunito,sans-serif;color:var(--ink);display:flex;flex-direction:column;gap:40px;padding:40px;align-items:center}
+  .slide{width:1080px;height:1350px;position:relative;overflow:hidden;background:var(--mint)}
+  .slide::before{content:"";position:absolute;inset:0;background:
+     radial-gradient(circle at 85% 10%, rgba(255,255,255,.45) 0 180px, transparent 181px),
+     radial-gradient(circle at 8% 92%, rgba(255,255,255,.35) 0 220px, transparent 221px);}
+  h1,h2,.big{font-family:Fredoka,sans-serif;font-weight:700;line-height:1.02;letter-spacing:-.5px}
+  .brush{display:inline-block;padding:10px 34px;color:#fff;font-family:Fredoka;font-weight:600;border-radius:18px 40px 22px 44px;transform:rotate(-2deg)}
+  .num{position:absolute;top:44px;right:56px;font-family:Fredoka;font-weight:600;font-size:30px;color:var(--green);background:rgba(255,255,255,.7);padding:6px 20px;border-radius:40px}
+  .swipe{position:absolute;bottom:56px;right:60px;font-family:Fredoka;font-weight:600;font-size:38px;color:var(--green);display:flex;align-items:center;gap:14px}
+  .swipe span{display:inline-block;background:var(--green);color:#fff;width:64px;height:64px;border-radius:50%;text-align:center;line-height:62px;font-size:40px}
+  .handle{position:absolute;bottom:62px;left:60px;font-weight:800;font-size:28px;color:var(--green);opacity:.75}
+  .leaf{position:absolute;width:60px;height:34px;background:var(--green2);border-radius:0 100% 0 100%;opacity:.85}
+  .img{position:absolute;border-radius:36px}
+  .card{background:var(--cream);border-radius:36px;box-shadow:0 14px 0 rgba(31,91,46,.18)}
+
+  /* S1 */
+  .s1 h1{position:absolute;left:70px;top:110px;font-size:104px;color:var(--green);width:540px}
+  .s1 h1 em{font-style:normal;color:var(--magenta)}
+  .s1 .sub{position:absolute;left:74px;top:560px;font-size:40px;font-weight:700;width:470px;line-height:1.25}
+  .s1 .bolsa{right:20px;top:300px;width:450px;transform:rotate(6deg);filter:drop-shadow(0 30px 30px rgba(0,0,0,.25))}
+  .s1 .tag{position:absolute;left:70px;top:870px;font-size:46px;background:var(--orange)}
+
+  /* S2 */
+  .s2 h2{position:absolute;left:80px;top:150px;font-size:96px;color:var(--green);width:920px}
+  .s2 .list{position:absolute;left:80px;top:470px;width:920px;display:flex;flex-direction:column;gap:30px}
+  .s2 .row{display:flex;align-items:center;gap:30px;font-size:46px;font-weight:800;padding:30px 40px}
+  .s2 .x{width:70px;height:70px;border-radius:50%;background:var(--magenta);color:#fff;font-family:Fredoka;font-size:48px;text-align:center;line-height:68px;flex:none}
+  .s2 .turn{position:absolute;left:80px;top:1000px;font-size:72px;width:900px;color:var(--green)}
+  .s2 .turn b{color:var(--orange)}
+
+  /* S3 */
+  .s3 h2{position:absolute;left:0;right:0;top:110px;text-align:center;font-size:100px;color:var(--green)}
+  .s3 h2 span{color:var(--orange)}
+  .s3 .p{position:absolute;left:0;right:0;top:240px;text-align:center;font-size:40px;font-weight:700}
+  .s3 .grid{row-gap:50px;position:absolute;left:60px;right:60px;top:360px;display:grid;grid-template-columns:repeat(4,1fr);gap:26px}
+  .s3 .ing{text-align:center}
+  .s3 .ing .ph{height:330px;border-radius:30px;background-size:cover;background-position:center;border:6px solid #fff;box-shadow:0 10px 0 rgba(31,91,46,.15)}
+  .s3 .ing .lb{margin-top:-30px;position:relative;font-family:Fredoka;font-weight:600;font-size:30px;color:#fff;padding:8px 10px;border-radius:14px 26px 16px 28px;display:inline-block;min-width:180px;line-height:1.05}
+
+  /* S4 */
+  .s4 h2{position:absolute;left:80px;top:110px;font-size:96px;color:var(--green);width:900px}
+  .s4 .bowl{position:absolute;right:-80px;top:330px;width:560px;height:560px;border-radius:50%;background:url(assets/bowl.png) center/cover;border:14px solid #fff;box-shadow:0 20px 40px rgba(0,0,0,.2)}
+  .s4 .ben{position:absolute;left:70px;top:340px;width:560px;display:flex;flex-direction:column;gap:26px}
+  .s4 .b{padding:28px 34px;display:flex;gap:24px;align-items:flex-start}
+  .s4 .b i{flex:none;width:66px;height:66px;border-radius:20px;display:block}
+  .s4 .b h3{font-family:Fredoka;font-weight:600;font-size:42px;line-height:1.05;color:var(--green)}
+  .s4 .b p{font-size:28px;font-weight:700;margin-top:6px;opacity:.85}
+
+  /* S5 */
+  .s5 h2{position:absolute;left:0;right:0;top:120px;text-align:center;font-size:96px;color:var(--green)}
+  .s5 .moments{position:absolute;left:70px;right:70px;top:330px;display:grid;grid-template-columns:1fr 1fr;gap:30px}
+  .s5 .m{padding:44px 40px;min-height:330px}
+  .s5 .m .e{font-family:Fredoka;font-weight:700;font-size:96px;line-height:1}
+  .s5 .m h3{font-family:Fredoka;font-weight:600;font-size:50px;margin-top:14px;color:var(--green)}
+  .s5 .m p{font-size:30px;font-weight:700;margin-top:8px;opacity:.85}
+
+  /* S6 */
+  .s6{background:var(--green)}
+  .s6::before{background:radial-gradient(circle at 80% 20%, rgba(189,234,205,.18) 0 260px, transparent 261px),radial-gradient(circle at 10% 95%, rgba(189,234,205,.14) 0 240px, transparent 241px)}
+  .s6 .kick{position:absolute;left:70px;top:110px;font-size:44px;background:var(--orange)}
+  .s6 h2{position:absolute;left:70px;top:210px;font-size:104px;color:#fff;width:600px}
+  .s6 .bolsa{position:absolute;right:40px;top:180px;width:440px;transform:rotate(-5deg);border-radius:30px;filter:drop-shadow(0 30px 30px rgba(0,0,0,.35))}
+  .s6 .price{position:absolute;left:70px;top:620px;background:var(--cream);border-radius:40px;padding:34px 50px;transform:rotate(-2deg);box-shadow:0 16px 0 var(--yellow)}
+  .s6 .price small{display:block;font-family:Fredoka;font-weight:600;font-size:36px;color:var(--green)}
+  .s6 .price b{display:block;font-family:Fredoka;font-weight:700;font-size:150px;color:var(--orange);line-height:1}
+  .s6 .cta{position:absolute;left:70px;right:70px;top:1010px;background:var(--yellow);color:var(--green);border-radius:80px;text-align:center;padding:40px 20px;font-family:Fredoka;font-weight:700;font-size:62px}
+  .s6 .fine{position:absolute;left:0;right:0;top:1190px;text-align:center;color:#d8f3e2;font-size:32px;font-weight:700}
+</style>
+</head>
+<body>
+
+<!-- 1 · HOOK -->
+<section class="slide s1" id="s1">
+  <div class="num">1/6</div>
+  <h1>¿Snack <em>crujiente</em> y sin culpa?</h1>
+  <p class="sub">Sí existe. Y viene con 8 verduras de verdad adentro.</p>
+  <img class="img bolsa" src="assets/bolsa.png" alt="">
+  <div class="brush tag">🥕 Nuevo · Formato 100 g</div>
+  <div class="handle">Chips de Verduras Liofilizadas</div>
+  <div class="swipe">Desliza <span>→</span></div>
+</section>
+
+<!-- 2 · PROBLEMA -->
+<section class="slide s2" id="s2">
+  <div class="num">2/6</div>
+  <h2>Si a las 5 de la tarde te pasa esto…</h2>
+  <div class="list">
+    <div class="row card"><div class="x">✕</div>Te mueres por algo crujiente</div>
+    <div class="row card"><div class="x">✕</div>Lo único a mano son papas fritas</div>
+    <div class="row card"><div class="x">✕</div>Y después… la culpa 😩</div>
+  </div>
+  <div class="big turn">Tenemos un <b>cambio fácil</b> para ti.</div>
+  <div class="swipe">Desliza <span>→</span></div>
+</section>
+
+<!-- 3 · PRODUCTO -->
+<section class="slide s3" id="s3">
+  <div class="num">3/6</div>
+  <h2><span>8</span> verduras reales</h2>
+  <p class="p">en una sola bolsa crujiente y llena de color</p>
+  <div class="grid">
+    <div class="ing"><div class="ph" style="background-image:url(assets/camote.png)"></div><div class="lb" style="background:var(--orange)">Camote</div></div>
+    <div class="ing"><div class="ph" style="background-image:url(assets/morado.png)"></div><div class="lb" style="background:var(--purple)">Camote morado</div></div>
+    <div class="ing"><div class="ph" style="background-image:url(assets/rabano_verde.png)"></div><div class="lb" style="background:var(--green2)">Rábano verde</div></div>
+    <div class="ing"><div class="ph" style="background-image:url(assets/rabano_rojo.png)"></div><div class="lb" style="background:var(--magenta)">Rábano rojo</div></div>
+    <div class="ing"><div class="ph" style="background-image:url(assets/zanahoria.png)"></div><div class="lb" style="background:var(--orange)">Zanahoria</div></div>
+    <div class="ing"><div class="ph" style="background-image:url(assets/porotos.png)"></div><div class="lb" style="background:var(--green2)">Porotos verdes</div></div>
+    <div class="ing"><div class="ph" style="background-image:url(assets/calabaza.png)"></div><div class="lb" style="background:#E0A21A">Calabaza</div></div>
+    <div class="ing"><div class="ph" style="background-image:url(assets/shitake.png)"></div><div class="lb" style="background:#6b4423">Hongo shiitake</div></div>
+  </div>
+  <div class="swipe">Desliza <span>→</span></div>
+</section>
+
+<!-- 4 · BENEFICIOS -->
+<section class="slide s4" id="s4">
+  <div class="num">4/6</div>
+  <h2>¿Por qué te van a encantar?</h2>
+  <div class="bowl"></div>
+  <div class="ben">
+    <div class="b card"><i style="background:var(--orange)"></i><div><h3>Súper crujientes</h3><p>Ese “crunch” que buscas, hecho con verduras.</p></div></div>
+    <div class="b card"><i style="background:var(--purple)"></i><div><h3>Liofilizadas</h3><p>Un proceso que ayuda a conservar color y sabor.</p></div></div>
+    <div class="b card"><i style="background:var(--magenta)"></i><div><h3>Color natural</h3><p>Cada tono viene de la verdura, no de un colorante.</p></div></div>
+    <div class="b card"><i style="background:var(--green2)"></i><div><h3>Para toda la familia</h3><p>Grandes y chicos, a cualquier hora.</p></div></div>
+  </div>
+  <div class="swipe">Desliza <span>→</span></div>
+</section>
+
+<!-- 5 · MOMENTOS -->
+<section class="slide s5" id="s5">
+  <div class="num">5/6</div>
+  <h2>Cómo disfrutarlos</h2>
+  <div class="moments">
+    <div class="m card"><div class="e">🎒</div><h3>Colación</h3><p>Directo a la lonchera de los niños.</p></div>
+    <div class="m card"><div class="e">💻</div><h3>En la oficina</h3><p>Para el bajón de la tarde frente al compu.</p></div>
+    <div class="m card"><div class="e">🥗</div><h3>Sobre ensaladas</h3><p>Dale crunch y color a tu plato.</p></div>
+    <div class="m card"><div class="e">🍿</div><h3>Noche de series</h3><p>Con hummus o tu dip favorito.</p></div>
+  </div>
+  <div class="swipe">Desliza <span>→</span></div>
+</section>
+
+<!-- 6 · OFERTA + CTA -->
+<section class="slide s6" id="s6">
+  <div class="brush kick">⚡ Precio de lanzamiento</div>
+  <h2>Pruébalos hoy</h2>
+  <img class="bolsa" src="assets/bolsa.png" alt="">
+  <div class="price"><small>Bolsa 100 g</small><b>$3.500</b></div>
+  <div class="cta">📩 Escríbenos y pide el tuyo</div>
+  <div class="fine">Stock limitado del formato lanzamiento</div>
+</section>
+
+</body>
+</html>
