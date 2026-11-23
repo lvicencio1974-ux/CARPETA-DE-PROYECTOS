@@ -133,6 +133,7 @@ const camera=new T.PerspectiveCamera(40,1,0.05,200);
 scene.add(new T.HemisphereLight(0xdfeeff,0x1a2230,0.75));
 const key=new T.DirectionalLight(0xffffff,0.95);key.position.set(4,7,5);scene.add(key);
 const rim=new T.DirectionalLight(0x6fd8ff,0.45);rim.position.set(-6,3,-5);scene.add(rim);
+const under=new T.DirectionalLight(0xcfe3ff,0.55);under.position.set(0,-6,2);scene.add(under);
 const floor=new T.Mesh(new T.CircleGeometry(14,64),new T.MeshStandardMaterial({color:0x03060a,roughness:1}));
 floor.rotation.x=-Math.PI/2;floor.position.y=-0.002;scene.add(floor);
 const grid=new T.GridHelper(28,28,0x15293a,0x0b151f);grid.position.y=0;scene.add(grid);
@@ -302,21 +303,38 @@ builders.pallet=(kind)=>{
   return S};
 /* MICRO: GOFRADO */
 function microGof(){
-  const g=new T.Group();const N=150,size=4;const geo=new T.PlaneGeometry(size,size,N,N);geo.rotateX(-Math.PI/2);
+  const g=new T.Group();const N=150,size=4,TH=.08;
+  const geo=new T.PlaneGeometry(size,size,N,N);geo.rotateX(-Math.PI/2);
   const pos=geo.attributes.position;const base=pos.array.slice();
   const mat=new T.MeshStandardMaterial({color:0xa9bfd3,roughness:.5,metalness:.1,flatShading:true});
   const m=new T.Mesh(geo,mat);m.position.y=.25;g.add(m);
-  const slab=new T.Mesh(new T.BoxGeometry(size,.25,size),new T.MeshStandardMaterial({color:0x8fa6ba,roughness:.8}));slab.position.y=.125;g.add(slab);
+  /* cara inferior: misma malla y misma fórmula de relieve (sin invertir el signo) que la cara
+     superior — al moverse ambas caras juntas, el espesor del film queda constante y el mismo
+     pico que se ve arriba aparece, en la misma posición X-Z, como un valle/hueco visto por abajo */
+  const geoB=new T.PlaneGeometry(size,size,N,N);geoB.rotateX(-Math.PI/2);
+  const posB=geoB.attributes.position;const baseB=posB.array.slice();
+  const matB=new T.MeshStandardMaterial({color:0x8196aa,roughness:.75,metalness:.05,flatShading:true,side:T.DoubleSide});
+  const mb=new T.Mesh(geoB,matB);mb.position.y=.25-TH;g.add(mb);
+  /* marco perimetral delgado (solo el borde, no el centro): une visualmente ambas caras sin
+     taparlas — un bloque sólido completo escondería el relieve inverso que se ve por abajo */
+  const rimT=.05,rimMat=new T.MeshStandardMaterial({color:0x7c92a5,roughness:.85});
+  const mkRim=(w,d)=>new T.Mesh(new T.BoxGeometry(w,TH,d),rimMat);
+  const rN=mkRim(size,rimT);rN.position.set(0,.25-TH/2,size/2-rimT/2);g.add(rN);
+  const rS=mkRim(size,rimT);rS.position.set(0,.25-TH/2,-size/2+rimT/2);g.add(rS);
+  const rE=mkRim(rimT,size);rE.position.set(size/2-rimT/2,.25-TH/2,0);g.add(rE);
+  const rW=mkRim(rimT,size);rW.position.set(-size/2+rimT/2,.25-TH/2,0);g.add(rW);
   let depth=.6;
-  function apply(d){const p=.42;for(let i=0;i<pos.count;i++){const x=base[i*3],z=base[i*3+2];const u=(x+z)/Math.SQRT2/p,v=(x-z)/Math.SQRT2/p;
-      const fu=u-Math.floor(u)-.5,fv=v-Math.floor(v)-.5;pos.array[i*3+1]=d*.32*(.5-Math.max(Math.abs(fu),Math.abs(fv)))*2}
-    pos.needsUpdate=true;geo.computeVertexNormals()}
+  function relief(arr,b,count,d){const p=.42;for(let i=0;i<count;i++){const x=b[i*3],z=b[i*3+2];const u=(x+z)/Math.SQRT2/p,v=(x-z)/Math.SQRT2/p;
+      const fu=u-Math.floor(u)-.5,fv=v-Math.floor(v)-.5;arr[i*3+1]=d*.32*(.5-Math.max(Math.abs(fu),Math.abs(fv)))*2}}
+  function apply(d){relief(pos.array,base,pos.count,d);pos.needsUpdate=true;geo.computeVertexNormals();
+    relief(posB.array,baseB,posB.count,d);posB.needsUpdate=true;geoB.computeVertexNormals()}
   apply(depth);
   return {group:g,cam:{r:5.2,phi:.95,theta:.6,target:[0,.3,0]},
    slider:{label:"Presión del nip (profundidad)",min:0,max:1,step:.01,value:.6,fmt:v=>v<.15?"Sin gofrar":v<.45?"Leve":v<.8?"Estándar":"Profundo"},
    hot:[{p:[0,.58,0],t:"Pirámide",d:"<b>Pirámide del grabado.</b> Copia exacta del rodillo de acero: su altura depende de la presión y la temperatura."},
         {p:[1.0,.3,-1.3],t:"Valle",d:"<b>Valle.</b> Zona más delgada del film; si el nip aprieta de más pueden aparecer perforaciones."},
-        {p:[-2,.12,1.6],t:"Base del film",d:"<b>Base del film.</b> El gofrado no cambia el gramaje: redistribuye el material en relieve."}],
+        {p:[-2,.12,1.6],t:"Base del film",d:"<b>Base del film.</b> El gofrado no cambia el gramaje: redistribuye el material en relieve."},
+        {p:[0,.16,0],t:"Cara interna (relieve inverso)",d:"<b>Cara interna — relieve inverso.</b> El espesor del film se mantiene constante: justo debajo de cada pico de la cara superior aparece un valle (un hueco) en esa misma posición X-Z, y debajo de cada valle superior aparece un relieve que sobresale. Gira el modelo y mira por abajo para comprobarlo."}],
    set(v){depth=v;apply(v);this.hot[0].p=[0,.26+v*.32,0];
      return {t:v<.15?"Film liso":"Relieve "+(v<.45?"leve":v<.8?"estándar":"profundo"),p:v<.15?"Sin presión en el nip el film queda liso y brillante.":v>.85?"Demasiada presión: el relieve se marca pero el valle se adelgaza y aumenta el riesgo de perforación.":"El film copia el grabado: tacto textil, aspecto mate y menos brillo."}},tick(){}}}
 /* MICRO: RESPIRABLE — film gofrado estirado en la MDO, con CaCO3 incrustado y microporos */
@@ -614,7 +632,7 @@ const ptrs=new Map();let pinch0=0,r0=0,down=null;
 cv.addEventListener("pointerdown",e=>{if(zooming)return;cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);down={x:e.clientX,y:e.clientY,t:performance.now()};setAuto(false);
   if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1]);r0=orbit.r}});
 cv.addEventListener("pointermove",e=>{if(zooming||!ptrs.has(e.pointerId))return;const prev=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
-  if(ptrs.size===1){orbit.theta-=(e.clientX-prev[0])*.008;orbit.phi=Math.max(.15,Math.min(1.52,orbit.phi-(e.clientY-prev[1])*.008))}
+  if(ptrs.size===1){orbit.theta-=(e.clientX-prev[0])*.008;const maxPhi=(view==="micro"&&kind==="gofrado")?2.95:1.52;orbit.phi=Math.max(.15,Math.min(maxPhi,orbit.phi-(e.clientY-prev[1])*.008))}
   else if(ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch0)orbit.r=Math.max(1.4,Math.min(20,r0*pinch0/d))}});
 const up=e=>{const was=ptrs.size;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=0;if(was===1&&down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<7&&performance.now()-down.t<450)tryZoom(e)};
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);

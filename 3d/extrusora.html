@@ -38,6 +38,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline
 .tool{font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;background:rgba(4,8,14,.78);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px;cursor:pointer}
 @media (max-width:1180px){.badge{display:none!important}}
 .tool[aria-pressed="true"]{border-color:var(--c);color:var(--c)}
+.tool:disabled{opacity:.35;pointer-events:none;cursor:default}
 .badge{position:absolute;left:12px;top:12px;font-family:var(--mono);font-size:11px;letter-spacing:.12em;color:#3ddc84;background:rgba(4,8,14,.78);border:1px solid var(--line);border-radius:6px;padding:7px 10px;display:flex;gap:8px;align-items:center}
 .badge i{width:8px;height:8px;border-radius:50%;background:#3ddc84;box-shadow:0 0 6px #3ddc84;animation:blink 1.6s infinite}
 @keyframes blink{50%{opacity:.3}}
@@ -93,7 +94,7 @@ footer{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:#5d6b79
       <div class="loading" id="loading">Cargando modelo 3D…</div>
       <div class="badge"><i></i>COEXTRUSIÓN CAST · EN MARCHA</div>
       <div class="credit">Programador <b>Luis Vicencio</b><br>Jefe de Planta 1</div>
-      <div class="tools"><button class="tool" id="exp" aria-pressed="false">Despiece</button><button class="tool" id="lbl" aria-pressed="false">Solo maquinaria</button><button class="tool" id="sep" aria-pressed="false">Ver proceso</button><button class="tool" id="auto" aria-pressed="true">Girar solo</button><button class="tool" id="cut" aria-pressed="false">Ver husillos</button><button class="tool" id="reset">Centrar</button></div>
+      <div class="tools"><button class="tool" id="exp" aria-pressed="false">Despiece</button><button class="tool" id="assemble" aria-pressed="false">Armar paso a paso</button><button class="tool" id="lbl" aria-pressed="false">Solo maquinaria</button><button class="tool" id="sep" aria-pressed="false">Ver proceso</button><button class="tool" id="auto" aria-pressed="true">Girar solo</button><button class="tool" id="cut" aria-pressed="false">Ver husillos</button><button class="tool" id="reset">Centrar</button></div>
       <svg class="lines" id="lines" aria-hidden="true"></svg>
       <div id="hsl"></div>
       <div class="sliderbox"><label for="sl">Velocidad de línea</label><output id="slo">1,0×</output><input type="range" id="sl" min="0.2" max="2" step="0.1" value="1">
@@ -320,9 +321,9 @@ const EXW={extA:[-1.5,0,0],extB:[-.8,0,1.4],extC:[-.8,0,-1.4],fb:[-.35,1.1,0],di
 MD.forEach((o,i)=>EXW["mdo"+i]=[(i-2.5)*.18,o.top?1.55:1.05,0]);
 const EXL={e_screw:[0,.95,0],e_hop:[0,1.5,0],e_gear:[-.75,0,0],e_motor:[-1.5,0,0]};
 const EXP=[],HIDE=[];
-G.children.forEach(o=>{const p=o.userData.part;if(EXW[p])EXP.push({o,b:o.position.clone(),e:new T.Vector3(...EXW[p])});
+G.children.forEach(o=>{const p=o.userData.part;if(EXW[p])EXP.push({o,b:o.position.clone(),e:new T.Vector3(...EXW[p]),k:p});
   if(p==="melt"||p==="glow")HIDE.push(o);
-  if(p&&p.startsWith("ext"))o.children.forEach(c=>{const q=c.userData.part;if(EXL[q])EXP.push({o:c,b:c.position.clone(),e:new T.Vector3(...EXL[q])})})});
+  if(p&&p.startsWith("ext"))o.children.forEach(c=>{const q=c.userData.part;if(EXL[q])EXP.push({o:c,b:c.position.clone(),e:new T.Vector3(...EXL[q]),k:p})})});
 HIDE.push(curt,film);
 let expF=0,expT=0;const tmpV=new T.Vector3();
 const expB=document.getElementById("exp");expB.onclick=()=>{expT=expT?0:1;expB.setAttribute("aria-pressed",!!expT);expB.textContent=expT?"Armar máquina":"Despiece";
@@ -354,6 +355,62 @@ document.getElementById("reset").onclick=()=>{fly=null;orbit.r=HOME.r;orbit.phi=
 const cutB=document.getElementById("cut");let cut=false;
 cutB.onclick=()=>{cut=!cut;cutB.setAttribute("aria-pressed",cut);barrelMats.forEach(m=>{m.opacity=cut?.18:1;m.depthWrite=!cut});screws.forEach(s=>s.visible=cut);
   document.getElementById("lvT").textContent=cut?"Vista de husillos":"Produciendo";};
+
+/* ---------- Armar paso a paso ---------- */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let assembling=false,assembleAbort=false;const partProg={},partTarget={};
+EXP.forEach(x=>{if(x.k){partProg[x.k]=1;partTarget[x.k]=1}});
+const ASSEMBLY=[
+ {keys:["extA","extB","extC"],hots:[0,1],title:"Extrusoras A, B y C"},
+ {keys:["fb"],hots:[2],title:"Feedblock"},
+ {keys:["die"],hots:[3],title:"Cabezal plano"},
+ {keys:["emboss"],hots:[5],title:"Rodillo emboss"},
+ {keys:["chill"],hots:[6],title:"Chill roll"},
+ {keys:["second"],hots:[7],title:"Rodillo secundario"},
+ {keys:[...MD.map((o,i)=>"mdo"+i),"mdocover"],hots:[8],title:"MDO"},
+ {keys:["enc","electrode","gen"],hots:[9],title:"Tratador corona"},
+ {keys:["knives","duct"],hots:[10],title:"Refilado"},
+ {keys:["wroll"],hots:[11],title:"Winder"},
+ {keys:["hmi"],hots:[22],title:"Tablero HMI"}
+];
+const tools=[...document.querySelectorAll(".tool")];
+const assembleB=document.getElementById("assemble");
+assembleB.onclick=async()=>{
+  if(assembling){assembleAbort=true;return}
+  assembling=true;assembleAbort=false;
+  tools.forEach(b=>{if(b!==assembleB)b.disabled=true});
+  assembleB.textContent="Detener";assembleB.setAttribute("aria-pressed","true");
+  setAuto(false);lblOff=false;TAGS.forEach(o=>o.visible=false);
+  expT=0;expF=1;EXP.forEach(x=>{if(x.k){partProg[x.k]=1;partTarget[x.k]=1}});
+  orbit.r=Math.max(orbit.r,innerWidth<700?32:23);orbit.target.set(.6,2.0,0);
+  document.getElementById("lvT").textContent="Preparando piezas";
+  document.getElementById("lvP").textContent="Cada pieza llega por separado a su lugar. Toca «Detener» para interrumpir el armado.";
+  det.innerHTML="Preparando el armado pieza por pieza…";
+  await sleep(900);
+  for(const step of ASSEMBLY){
+    if(assembleAbort)break;
+    const text=step.hots.map(i=>HOT[i].d).join(" ");
+    document.getElementById("lvT").textContent="Armando: "+step.title;
+    document.getElementById("lvP").textContent=text;
+    det.innerHTML=text;
+    focusOn(HOT[step.hots[0]].p);
+    step.keys.forEach(k=>{partTarget[k]=0});
+    await sleep(1500);
+  }
+  if(!assembleAbort){
+    document.getElementById("lvT").textContent="Máquina completa";
+    document.getElementById("lvP").textContent="Línea armada por completo: extrusoras, feedblock, cabezal, gofrado, MDO, corona, refilado y winder en su lugar.";
+    det.innerHTML="Máquina armada por completo. Toca cualquier cartel para revisar cada parte.";
+    fly={t0:performance.now(),from:orbit.target.clone(),to:new T.Vector3(...HOME.target),r0:orbit.r,r1:HOME.r};
+    await sleep(1200);
+  }
+  EXP.forEach(x=>{if(x.k){partProg[x.k]=0;partTarget[x.k]=0}});
+  expT=0;expF=0;assembling=false;
+  tools.forEach(b=>b.disabled=false);
+  assembleB.textContent="Armar paso a paso";assembleB.setAttribute("aria-pressed","false");
+  document.getElementById("lvT").textContent=cut?"Vista de husillos":"Produciendo";
+  document.getElementById("lvP").textContent="Línea armada y produciendo.";
+};
 const sl=document.getElementById("sl"),slo=document.getElementById("slo");let speed=1;
 function liveText(){document.getElementById("lvP").textContent=speed<.6?"Línea a baja velocidad: arranque o ajuste de parámetros.":speed>1.5?"Alta velocidad: el air gap y el chill roll son críticos para evitar draw resonance.":"Velocidad normal de producción: cortina estable, film enfriado y bobinado parejo."}
 sl.addEventListener("input",()=>{speed=+sl.value;slo.textContent=speed.toFixed(1).replace(".",",")+"×";liveText()});liveText();
@@ -374,14 +431,15 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1
   else{fill+=dt*.012*sp;if(fill>=1){fill=1;changing=1.2;document.getElementById("lvT").textContent="Cambio de rollo";setTimeout(()=>{document.getElementById("lvT").textContent=cut?"Vista de husillos":"Produciendo"},1800)}}
   const rw=.12+fill*.5;wroll.scale.set(rw,1,rw);winder.rotation.z-=dt*1.4*sp/rw*.3;updFilm(rw);
   wbar.style.width=Math.round(fill*100)+"%";wpct.textContent=Math.round(fill*100)+"%";
-  expF+=(expT-expF)*Math.min(1,dt*3.5);
-  EXP.forEach(x=>x.o.position.copy(x.b).addScaledVector(x.e,expF));HIDE.forEach(o=>o.visible=expF<.05);
+  expF+=(expT-expF)*Math.min(1,dt*3.5);if(assembling)expF=1;
+  if(assembling)Object.keys(partTarget).forEach(k=>{partProg[k]+=(partTarget[k]-partProg[k])*Math.min(1,dt*2.2)});
+  EXP.forEach(x=>{const f=(assembling&&x.k)?partProg[x.k]:expF;x.o.position.copy(x.b).addScaledVector(x.e,f)});HIDE.forEach(o=>o.visible=expF<.05);
   if(expF>.02)screws.forEach(s=>s.visible=true);else screws.forEach(s=>s.visible=cut);
   TAGS.forEach(o=>o.visible=!lblOff&&expF<.05);
   HOT.forEach((x,i)=>{if(!x.b)x.b=x.p.slice();
     if(x.obj){x.obj.getWorldPosition(tmpV);const oo=x.oo||[0,0,0];x.p=[tmpV.x+oo[0],tmpV.y+oo[1],tmpV.z+oo[2]]}
-    else{const e=EXW[x.part]||[0,0,0];x.p=[x.b[0]+e[0]*expF,x.b[1]+e[1]*expF,x.b[2]+e[2]*expF]}
-    x.hide=x.ex===1?expF<.5:x.ex===-1?expF>.5:false;
+    else{const e=EXW[x.part]||[0,0,0];const f=(assembling&&partProg[x.part]!==undefined)?partProg[x.part]:expF;x.p=[x.b[0]+e[0]*f,x.b[1]+e[1]*f,x.b[2]+e[2]*f]}
+    x.hide=assembling?(x.ex===1||x.ex===-1):(x.ex===1?expF<.5:x.ex===-1?expF>.5:false);
     const want=expF>.5&&x.pn?x.pn:x.t;if(x.shownT!==want){x.el.innerHTML=`<b>${i+1}</b>${want}`;x.shownT=want}});
   placeCam();renderer.render(scene,camera);
   const w=stage.clientWidth,h=stage.clientHeight;
