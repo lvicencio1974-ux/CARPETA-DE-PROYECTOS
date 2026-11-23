@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exploración 3D — Academia Industrial de Extrusión 4.0</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@0.460.0"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div id="bg-grid-glow"></div><div id="bg-particles"></div><div id="bg-scanline"></div>
+
+<nav id="site-nav">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+    <a href="index.html" class="flex items-center gap-2">
+      <i data-lucide="atom" class="w-6 h-6 text-cyan-300" style="filter:drop-shadow(0 0 6px #00f3ff)"></i>
+      <span class="nav-logo text-white text-sm sm:text-base">ACADEMIA <span class="text-cyan-300">4.0</span></span>
+    </a>
+    <div class="hidden lg:flex items-center gap-6">
+      <a href="index.html" class="nav-link">Inicio</a>
+      <a href="modulos.html" class="nav-link">Módulos</a>
+      <a href="simuladores.html" class="nav-link">Simuladores</a>
+      <a href="diagnostico.html" class="nav-link">Diagnóstico</a>
+      <a href="evaluaciones.html" class="nav-link">Evaluaciones</a>
+      <a href="biblioteca.html" class="nav-link">Biblioteca</a>
+      <a href="dashboard.html" class="nav-link">Panel del Alumno</a>
+      <a href="certificado.html" class="nav-link">Certificación</a>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="dashboard.html" class="hidden sm:flex items-center gap-2 chip"><i data-lucide="zap" class="w-3.5 h-3.5 text-cyan-300"></i><span data-xp-value>0</span> XP</a>
+      <button id="nav-toggle" class="lg:hidden text-cyan-200" aria-label="Abrir menú"><i data-lucide="menu" class="w-6 h-6"></i></button>
+    </div>
+  </div>
+  <div id="mobile-menu" class="lg:hidden px-4 pb-3 flex flex-col gap-3 border-t border-cyan-500/10">
+    <a href="index.html" class="nav-link">Inicio</a>
+    <a href="modulos.html" class="nav-link">Módulos</a>
+    <a href="simuladores.html" class="nav-link">Simuladores</a>
+    <a href="diagnostico.html" class="nav-link">Diagnóstico de Problemas</a>
+    <a href="evaluaciones.html" class="nav-link">Evaluaciones</a>
+    <a href="biblioteca.html" class="nav-link">Biblioteca Técnica</a>
+    <a href="dashboard.html" class="nav-link">Panel del Alumno</a>
+    <a href="certificado.html" class="nav-link">Certificación</a>
+  </div>
+</nav>
+
+<header class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-6">
+  <div class="section-kicker mb-2">Modelos 3D Interactivos</div>
+  <h1 class="section-title text-3xl sm:text-4xl text-white mb-3 holo-text">Exploración 3D</h1>
+  <p class="text-slate-400 max-w-2xl text-sm">Tres modelos tridimensionales construidos en planta: gira, acerca y toca cada componente para conocer su función. Créditos: Luis Vicencio, Jefe de Planta 1.</p>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 pb-20">
+  <div class="grid md:grid-cols-3 gap-5">
+    <a href="3d/extrusora.html" class="glass glass-hover p-6 fade-up in">
+      <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style="background:rgba(255,154,60,.12); border:1px solid rgba(255,154,60,.4)">
+        <i data-lucide="factory" class="w-6 h-6 text-orange-300"></i>
+      </div>
+      <h3 class="text-white font-bold text-base mb-1">Extrusora de Polietileno</h3>
+      <p class="text-slate-400 text-sm leading-relaxed">Línea cast completa: 3 extrusoras, feedblock, cabezal plano, gofrado, chill roll, MDO, corona, refilado y winder — con vista de husillos y despiece interactivo.</p>
+    </a>
+    <a href="3d/laboratorio.html" class="glass glass-hover p-6 fade-up in">
+      <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style="background:rgba(90,165,255,.12); border:1px solid rgba(90,165,255,.4)">
+        <i data-lucide="flask-conical" class="w-6 h-6 text-blue-300"></i>
+      </div>
+      <h3 class="text-white font-bold text-base mb-1">Laboratorio 3D de Materiales</h3>
+      <p class="text-slate-400 text-sm leading-relaxed">Explora el rollo, el microscopio y el pañal desarmado por capas de 4 materiales: micro gofrado, respirable, stretch y reciclado Erema.</p>
+    </a>
+    <a href="3d/ruta-del-film.html" class="glass glass-hover p-6 fade-up in">
+      <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4" style="background:rgba(34,227,255,.12); border:1px solid rgba(34,227,255,.4)">
+        <i data-lucide="map" class="w-6 h-6 text-cyan-300"></i>
+      </div>
+      <h3 class="text-white font-bold text-base mb-1">Ruta del Film</h3>
+      <p class="text-slate-400 text-sm leading-relaxed">Mapa animado de las 7 etapas del proceso cast, con variables controladas, riesgos y seguridad por etapa.</p>
+    </a>
+  </div>
+
+  <div class="glass p-5 mt-8 text-xs text-slate-500">
+    <i data-lucide="info" class="w-4 h-4 inline mr-1 text-cyan-400"></i>
+    Modelos esquemáticos con fines educativos — proporciones y distancias son ilustrativas, no planos de ingeniería.
+  </div>
+</main>
+
+<footer class="border-t border-cyan-500/10 py-8 text-center text-xs text-slate-500">
+  © 2026 Academia Industrial de Extrusión 4.0 — Modelos 3D desarrollados por Luis Vicencio, Jefe de Planta 1.
+</footer>
+
+<script src="assets/course-data.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

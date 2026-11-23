@@ -1,571 +1,740 @@
 /* =========================================================================
-   CURSO PROFESIONAL DE EXTRUSIÓN CAST — Base de conocimiento del curso
-   Fuente: Manual "Curso Extrusión Cast v2 Ilustrado — marzo 2026"
-   Instructor: Luis Vicencio — Especialista en Extrusión de Polímeros (+30 años)
+   ACADEMIA INDUSTRIAL DE EXTRUSIÓN 4.0 — Base de conocimiento (v2, 16 módulos)
+   Fuentes:
+     [M] Manual "Curso Extrusión Cast v2 Ilustrado — marzo 2026" (Luis Vicencio)
+     [D] "Problemas y soluciones" — guía de troubleshooting de planta
+         (Black Clawson Línea 1/2, líneas SML) — WINPACK Planta Higiénicos
+   Todo parámetro numérico citado proviene de [M] o [D]. El contenido marcado
+   needsValidation es un marco general de la industria y debe ser validado
+   por Ingeniería, Calidad, Prevención de Riesgos o Jefatura de Planta antes
+   de usarse como procedimiento oficial — tal como pide el brief del proyecto.
    ========================================================================= */
 window.COURSE = (function(){
 "use strict";
 
 const INSTRUCTOR = {
   name: "Luis Vicencio",
-  title: "Especialista en Extrusión de Polímeros — +30 años de experiencia",
-  tags: "Polietileno · Stretch Film · Polipropileno · Film Gofrado · Materiales Reciclados PCR/PIR",
-  version: "Versión 2.0 — 2026"
+  title: "Jefe de Planta 1 — Especialista en Extrusión de Polímeros — +30 años de experiencia",
+  tags: "Polietileno · Stretch Film · Polipropileno · Film Gofrado · Film Respirable · Reciclado PCR/PIR",
+  version: "Academia Industrial de Extrusión 4.0 — v1"
 };
 
+const DIFFICULTY = { basico:"Básico", intermedio:"Intermedio", avanzado:"Avanzado" };
+
 /* ---------------------------------------------------------------------
-   MÓDULOS (0–10) — contenido íntegro extraído y estructurado del manual
+   MÓDULOS 01–16
    --------------------------------------------------------------------- */
 const MODULES = [
 {
-  id: 0, code: "M0", icon: "flag", color: "0 243 255", duration: "1 hora",
-  title: "Presentación del Curso",
-  subtitle: "Objetivos, malla curricular y sistema de certificación",
-  summary: "Visión general del curso: qué aprenderás, cómo se evalúa y cómo te certificas como operador de extrusión cast.",
-  sections: [
-    { h: "Objetivo General", p: "Proporcionar conocimiento integral y especializado al personal de planta productiva sobre el proceso de extrusión cast de cabezal plano para la fabricación de materiales plásticos gofrados y respirables de uso higiénico. El curso está diseñado para equipos que operan líneas Black Clawson y SML, abarcando desde los fundamentos de polímeros hasta la resolución avanzada de problemas." },
-    { h: "Objetivos Específicos", list: [
-      "Comprender la química y física de los polímeros utilizados en el proceso.",
-      "Operar correctamente las líneas Black Clawson y SML bajo parámetros óptimos.",
-      "Identificar, diagnosticar y resolver los problemas más frecuentes en extrusión cast.",
-      "Controlar las variables críticas del proceso: gramaje, ancho, opacidad y nivel de corona.",
-      "Aplicar buenas prácticas de organización, seguridad y calidad en el puesto de trabajo."
-    ]},
-    { h: "Malla Curricular", table: {
-      head: ["Módulo","Contenido","Duración"],
-      rows: [
-        ["0","Presentación del Curso","1 hora"],
-        ["1","Química e Introducción a los Polímeros","8 horas"],
-        ["2","Materias Primas y Aditivos","6 horas"],
-        ["3","Equipos del Proceso","12 horas"],
-        ["4","Operación Línea Black Clawson","10 horas"],
-        ["5","Operación Línea SML","10 horas"],
-        ["6","Sistema de Gofrado y Respirabilidad","6 horas"],
-        ["7","Control de Calidad y Autocontrol","6 horas"],
-        ["8","Solución de Problemas","8 horas"],
-        ["9","Sistemas de Control y Automatización","4 horas"],
-        ["10","Organización, Seguridad y Disciplina","3 horas"],
-        ["—","Evaluación Final y Certificación","2 horas"]
-      ]
-    }},
-    { h: "Sistema de Certificación", p: "Cada participante será evaluado al finalizar el curso. Aquellos que aprueben (nota ≥ 70%) obtendrán un certificado acreditado por la empresa. En caso de no aprobar, se ofrece una recapacitación dirigida a los contenidos con mayor debilidad. Cada 6 meses se realizará una recertificación que incorpora los nuevos protocolos implementados en planta." }
-  ],
-  tips: [], warnings: []
-},
-{
-  id: 1, code: "M1", icon: "atom", color: "0 200 255", duration: "8 horas",
-  title: "Química e Introducción a los Polímeros",
-  subtitle: "Estructura molecular, MFI y reología del fundido",
-  summary: "Fundamentos de polímeros: qué es un polímero, familias de polietileno, índice de fluidez y comportamiento del fundido en la extrusora.",
-  sections: [
-    { h: "1.1 ¿Qué es un Polímero?", p: "Un polímero es una macromolécula formada por la repetición de unidades más pequeñas llamadas monómeros, unidas mediante enlaces covalentes. El término proviene del griego: poly (muchos) + meros (partes). La longitud de la cadena polimérica, medida como peso molecular (MW), determina directamente las propiedades mecánicas, ópticas y reológicas del material." },
-    { h: "1.2 Polietileno — El Polímero Base", p: "El polietileno (PE) es el polímero más producido del mundo. Se obtiene mediante la polimerización del etileno (CH₂=CH₂). Su estructura molecular varía según el proceso de síntesis, dando origen a distintas familias con propiedades muy diferentes para la industria higiénica.", table: {
-      head: ["Tipo de PE","Densidad (g/cm³)","Cristalinidad (%)","Aplicación Típica en Proceso"],
-      rows: [
+  id:1, code:"M01", icon:"atom", color:"0 200 255", duration:"8 horas", difficulty:DIFFICULTY.basico,
+  title:"Fundamentos de Polímeros y Materias Primas",
+  subtitle:"Química del polietileno, aditivos y lectura de fichas técnicas",
+  summary:"La base de todo lo demás: qué es un polímero, las familias de PE usadas en film higiénico, el índice de fluidez, y los aditivos/cargas que definen el producto final.",
+  competencies:["Interpretar una ficha técnica de resina o aditivo","Reconocer las familias de PE y su aplicación típica","Explicar el rol del CaCO₃ y los aditivos funcionales en la fórmula"],
+  sections:[
+    { h:"1.1 ¿Qué es un Polímero?", p:"Un polímero es una macromolécula formada por la repetición de unidades más pequeñas llamadas monómeros, unidas mediante enlaces covalentes. La longitud de la cadena (peso molecular) determina directamente las propiedades mecánicas, ópticas y reológicas del material. [M]" },
+    { h:"1.2 Familias de Polietileno", p:"El polietileno (PE) se obtiene mediante la polimerización del etileno. Su estructura molecular varía según el proceso de síntesis, dando origen a distintas familias con propiedades muy diferentes para la industria higiénica. [M]", table:{
+      head:["Tipo de PE","Densidad (g/cm³)","Cristalinidad (%)","Aplicación Típica"],
+      rows:[
         ["LDPE (baja densidad)","0.910 – 0.940","40–50%","Film base, capa de sellado, backsheet"],
         ["LLDPE (lineal baja densidad)","0.915 – 0.940","40–55%","Film gofrado, mejora resistencia al desgarro"],
         ["MDPE (media densidad)","0.926 – 0.940","55–65%","Rigidez intermedia, empaque higiénico"],
         ["HDPE (alta densidad)","0.941 – 0.965","65–80%","Capa de rigidez, barrera en coextrusión"],
         ["mPE / mLLDPE (metaloceno)","0.900 – 0.930","Variable","Sellado, suavidad y transparencia premium"]
-      ]
+      ]}},
+    { h:"1.3 Índice de Fluidez (MFI/MFR)", p:"Mide la facilidad de flujo del polímero fundido a 190°C / 2.16 kg para PE, en g/10 min. Es uno de los parámetros más críticos para definir la procesabilidad. [M]", table:{
+      head:["MFI (g/10 min)","Procesabilidad","Aplicación"],
+      rows:[["< 1","Difícil, alta presión","Film de alta resistencia mecánica"],["1 – 3","Estándar para film","Film cast y gofrado estándar"],["3 – 8","Fácil, buena productividad","Film delgado, coextrusión"],["> 8","Muy fluido, menor resistencia","Recubrimiento, capas finas"]]
     }},
-    { h: "1.3 Índice de Fluidez (MFI/MFR)", p: "El Índice de Fluidez (Melt Flow Index, MFI) mide la facilidad de flujo del polímero fundido bajo condiciones estándar (190°C / 2.16 kg para PE). Se expresa en g/10 min. Es uno de los parámetros más críticos para definir la procesabilidad en extrusión.", table: {
-      head: ["MFI (g/10 min)","Flujo","Procesabilidad","Aplicación"],
-      rows: [
-        ["< 1","Muy bajo","Difícil, alta presión","Film de alta resistencia mecánica"],
-        ["1 – 3","Bajo","Estándar para film","Film cast y gofrado estándar"],
-        ["3 – 8","Medio","Fácil, buena productividad","Film delgado, coextrusión"],
-        ["> 8","Alto","Muy fluido, menor resistencia","Recubrimiento, capas finas"]
-      ]
+    { h:"1.4 Resinas base identificadas en planta", p:"En las líneas de la planta se identifican distintos grados de baja densidad con comportamientos propios: LDPE 722, LDPE 818 y LDPE 853. Según la experiencia operativa documentada, el grado 722 presenta mejor comportamiento frente a formación de geles y hoyos que el 818, tanto en film respirable como no respirable; si solo hay 818 disponible, se debe consultar con Jefatura o Desarrollo la posibilidad de bajar su aporte en la fórmula. [D] También se ha identificado que el alto densidad Braskem 3000 puede generar rayas en el film (óptimo documentado: HDPE05962), y que un cambio de resina alternativa no autorizado (p. ej. usar 6047 en vez de 4518) puede aumentar hoyos y alterar el neck-in del film. [D]" },
+    { h:"1.5 Estructura típica de film gofrado/respirable", p:"Los materiales higiénicos usan una combinación de resinas y aditivos en capas: exterior (LLDPE/mLLDPE, resistencia y tacto), core (LDPE + CaCO₃, opacidad y costo) e interior (mPE/EVA, sellado térmico). [M]" },
+    { h:"1.6 Carbonato de Calcio (CaCO₃) y Aditivos Funcionales", p:"El CaCO₃ aporta opacidad y es la base de la respirabilidad (microporos al estirar). Debe estar tratado superficialmente y almacenarse seco. Aditivos funcionales clave: antioxidantes primario/secundario, deslizante (erucamida — migra a superficie y puede inhibir el tratado corona), antiblocking (SiO₂) y masterbatch de TiO₂. [M]" },
+    { h:"1.7 Material reciclado (PCR/PIR)", p:"El reciclado interno (refiles, scrap reprocesado, típicamente vía Erema — ver Módulo 11) se reincorpora a la fórmula. Existen variantes de reciclado gofrado y reciclado respirable, que no son intercambiables: usar reciclado respirable en una receta que no lo requiere es una causa documentada de STM (resistencia) bajo. [D]" }
+  ],
+  tips:[{ title:"Lectura rápida de ficha técnica", body:"Antes de cargar una resina nueva, compara siempre MFI, densidad y % recomendado contra la receta de materiales del sistema — no contra la memoria del turno anterior. [M]" }],
+  warnings:[],
+  activity:{ title:"Actividad práctica", description:"Toma dos fichas técnicas de resinas distintas usadas en tu línea (p. ej. un LDPE 722 y un LDPE 818) y compara MFI, densidad y las notas de comportamiento en proceso. Identifica en qué receta se usa cada una y por qué." },
+  carousel:[
+    {t:"LDPE", d:"Baja densidad, 40–50% cristalinidad: flexible y transparente."},
+    {t:"LLDPE", d:"Lineal, mejora resistencia al desgarro — base del film gofrado."},
+    {t:"HDPE", d:"Alta densidad, 65–80% cristalinidad: rigidez y barrera."},
+    {t:"CaCO₃", d:"Opacidad + base de la respirabilidad vía microporos."},
+    {t:"Erucamida", d:"Deslizante que migra a superficie — cuidado con el tratado corona."},
+    {t:"LDPE 722 vs 818", d:"722 documentado con mejor comportamiento frente a geles/hoyos. [D]"}
+  ],
+  explore3d:{ label:"Laboratorio 3D de Materiales", url:"3d/laboratorio.html" },
+  simulatorId:"sim-caco3"
+},
+{
+  id:2, code:"M02", icon:"cog", color:"0 102 255", duration:"10 horas", difficulty:DIFFICULTY.basico,
+  title:"Fundamentos del Proceso de Extrusión",
+  subtitle:"La extrusora: tornillo, zonas térmicas, presión y caudal",
+  summary:"Cómo una extrusora funde, homogeniza y presuriza el polímero — la base física de todo lo que ocurre aguas abajo en el cabezal y la línea.",
+  competencies:["Describir las 3 zonas del tornillo y su función","Interpretar un perfil de temperaturas de extrusora","Relacionar velocidad de tornillo, espesor y productividad"],
+  sections:[
+    { h:"2.1 La Extrusora de Tornillo Simple", p:"Funde, homogeniza y presuriza el polímero para alimentar el cabezal de manera constante. Relación L/D típica 28:1 a 32:1 en las líneas de la planta. [M]", list:[
+      "Zona de alimentación (L/D 4–8): el sólido se compacta y comienza a fundir por fricción y calor externo. Temperatura 150–170°C para PE.",
+      "Zona de compresión (L/D 8–16): fusión progresiva y homogenización. Temperatura media 180–220°C.",
+      "Zona de dosificación/metering (L/D 16–28): fundido homogéneo a presión constante hacia el cabezal, 210–240°C."
+    ]},
+    { h:"2.2 Reología del Fundido", p:"Los polímeros fundidos son fluidos pseudoplásticos: su viscosidad disminuye al aumentar la velocidad de corte (shear thinning). Esto es clave para entender el comportamiento dentro del tornillo y en la boca del cabezal. [M]" },
+    { h:"2.3 Presión y Temperatura — Señales de Alerta", p:"Un aumento súbito de presión en cabezal (>50 bar en 5 min) indica típicamente obstrucción de filtro o cabezal. Temperatura de fundido óptima en PE para cast: 200–240°C; no superar 260°C salvo casos excepcionales documentados de máquinas con desgaste mayor de tornillo/camisa. Nunca girar el tornillo con alguna zona bajo 160°C. [M]" },
+    { h:"2.4 Relación Velocidad – Espesor – Productividad", p:"A caudal de extrusora constante, aumentar la velocidad de línea reduce el espesor (gramaje) del film, y viceversa. Esta relación es la base del control de gramaje en línea (ver Módulo 12) y de la causa raíz de muchas desviaciones de gramaje documentadas en planta. [M][D]" }
+  ],
+  tips:[{ title:"Inercia térmica", body:"El sistema de control tiene inercia térmica — ajusta set-points de temperatura con anticipación al cambiar de receta, no esperes a ver el efecto para corregir de nuevo. [M]" }],
+  warnings:[{ title:"Degradación por sobre-temperatura", body:"Olor quemado, partes negras/amarillas en el film o aumento inexplicable de presión son señales de degradación activa. Acción inmediata: reducir temperatura 10°C, aumentar velocidad de tornillo para desalojar material, purgar con LDPE limpio. [M]" }],
+  activity:{ title:"Actividad práctica", description:"Dibuja o describe las 3 zonas de tu extrusora con sus rangos de temperatura reales (según receta vigente). Identifica qué pasaría si la zona de alimentación estuviera por sobre 170°C." },
+  carousel:[
+    {t:"Zona de alimentación", d:"Transporte y compactación del sólido, 150–170°C."},
+    {t:"Zona de compresión", d:"Fusión progresiva, 180–220°C."},
+    {t:"Zona de dosificación", d:"Fundido homogéneo a presión constante, 210–240°C."},
+    {t:"Shear thinning", d:"La viscosidad del fundido baja al aumentar la velocidad de corte."},
+    {t:"Regla de oro", d:"Nunca girar el tornillo con una zona bajo 160°C."}
+  ],
+  explore3d:{ label:"Modelo 3D de la Extrusora", url:"3d/extrusora.html" },
+  simulatorId:"sim-temperaturas"
+},
+{
+  id:3, code:"M03", icon:"layout-panel-top", color:"0 102 255", duration:"10 horas", difficulty:DIFFICULTY.intermedio,
+  title:"Extrusión Cast y Cabezal Plano",
+  subtitle:"Air gap, die gap, distribución de capas y control de perfil",
+  summary:"Cómo el cabezal plano transforma el fundido en una cortina de espesor uniforme, y cómo se ajusta el perfil transversal del film.",
+  competencies:["Explicar el rol del coat-hanger y los labios del cabezal","Realizar conceptualmente un ajuste de GAP","Reconocer neck-in y draw resonance"],
+  sections:[
+    { h:"3.1 Cabezal Plano (Die/Matrix)", p:"Distribuye el fundido uniformemente a lo ancho, creando una cortina de espesor homogéneo. El manifold tipo coat-hanger es estándar por su superior distribución. Temperatura típica de cabezal: 220–240°C, perfil plano ±2°C en toda la longitud. Limpieza únicamente con herramientas de cobre/bronce, nunca acero. [M]" },
+    { h:"3.2 Labios, Air Gap y Feedblock (multicapa)", p:"Los labios del cabezal definen la abertura (air gap). En coextrusión, el feedblock ordena las capas antes de entrar al cabezal (p. ej. estructura B·A·C·B·A). La cortina cae por el air gap hacia el chill roll; ahí aparece el neck-in (angostamiento de la cortina) y, si se descontrola, el draw resonance (inestabilidad de espesor)." },
+    { h:"3.3 Ajuste de GAP del Labio del Cabezal", p:"Procedimiento documentado: se deben dejar los pernos con la misma carga todos iguales (50%), esperar 20 minutos para que alcancen la misma carga, y luego comenzar a realizar el GAP. Para material gofrado se regula con laina de 6 mm, y para material respirable con laina de 0.7 mm. [D] En líneas Black Clawson el ajuste es manual (tornillos de labio, incrementos de 1/4 de vuelta, esperando 10 min entre ajustes); en SML con thermal bolts el sistema auto-profile ajusta automáticamente. Nunca ajustar varias zonas a la vez. [M]" },
+    { h:"3.4 Sistema de Filtrado (Screen Changer)", p:"Retiene impurezas y geles antes del cabezal. Indicador de cambio: ΔP entre entrada y salida. Malla típica 80–150 mesh. SML: cambia-mallas continuo de doble pistón (sin detener producción); Black Clawson: algunos modelos requieren parada breve con procedimiento de despresurización. [M]" }
+  ],
+  tips:[],
+  warnings:[{ title:"Seguridad en cambio de filtro", body:"Material fundido a 200–240°C: quemaduras extremadamente severas. EPP obligatorio: careta facial completa + guantes térmicos + delantal ignífugo. Nunca abrir el screen changer con presión activa sin despresurizar. [M]" }],
+  activity:{ title:"Actividad práctica", description:"Describe paso a paso el procedimiento de GAP de tu cabezal, incluyendo el tiempo de espera de 20 minutos para igualar la carga de los pernos. ¿Qué pasaría si te saltas ese tiempo de espera?" },
+  carousel:[
+    {t:"Coat-hanger", d:"Manifold que distribuye el fundido uniformemente a lo ancho del die."},
+    {t:"GAP gofrado", d:"Laina de 6 mm según procedimiento documentado. [D]"},
+    {t:"GAP respirable", d:"Laina de 0.7 mm según procedimiento documentado. [D]"},
+    {t:"Neck-in", d:"Angostamiento de la cortina entre el labio y el chill roll."},
+    {t:"Regla de ajuste", d:"Una zona a la vez — nunca ajustar varias simultáneamente."}
+  ],
+  explore3d:{ label:"Modelo 3D de la Extrusora", url:"3d/extrusora.html" },
+  simulatorId:"sim-espesor"
+},
+{
+  id:4, code:"M04", icon:"snowflake", color:"34 211 238", duration:"6 horas", difficulty:DIFFICULTY.intermedio,
+  title:"Sistemas de Enfriamiento y Rodillos",
+  subtitle:"Chill Roll, Vacuum Box y circuito de agua",
+  summary:"El enfriamiento define cristalinidad, transparencia y propiedades mecánicas del film — y es una de las causas raíz más frecuentes de defectos.",
+  competencies:["Explicar el rol del chill roll en la calidad del film","Diagnosticar una falla de presión de agua de enfriamiento","Reconocer el rol del vacuum box en film delgado"],
+  sections:[
+    { h:"4.1 Unidad Cast (Chill Roll)", p:"Enfría rápidamente el fundido sobre un rodillo de acero pulido a temperatura controlada. Temperatura típica 15–35°C para PE en film higiénico: a menor temperatura, mayor cristalinidad y rigidez. El air knife 'pega' el fundido al rodillo eliminando air entrapment; el vacuum box (líneas SML) complementa o reemplaza el air knife en film delgado (<20 μm) — verificar siempre el estado del sello, ya que un sello deteriorado genera burbujas. [M]" },
+    { h:"4.2 Circuito de Agua Refrigerante — Alarma de Baja Presión (SML)", p:"Ante la alarma P6 de extrusora por presión de agua demasiado baja: revisar la presión del ablandador de agua; si es muy baja, abrir la llave naranja de bypass para pasar agua directa (dura) y salir de la emergencia, manteniendo esto hasta completar el ciclo de renovación de agua (se puede acelerar presionando el botón señalado, que muestra un símbolo de llave). [D]" },
+    { h:"4.3 Temperatura del Agua en Baño de Emboss", p:"Si el agua del baño de emboss está a temperatura alta, sube la temperatura de superficie del rodillo emboss y el film plástico se puede pegar en él, cortando el film. Verificar también que el cuchillo de agua entregue suficiente flujo — si está obstruido, revisar filtros y el intercambiador de calor. [D]" }
+  ],
+  tips:[{ title:"Diagnóstico del intercambiador de calor", body:"Para comprobar si el intercambiador de calor del baño de emboss está tapado: desconectar la manguera de la bomba del baño hacia el intercambiador y apuntarla directo a la tina, hacer funcionar la bomba y comparar el flujo. Si el flujo es mayor sin el intercambiador conectado, está tapado y debe cambiarse. [D]" }],
+  warnings:[],
+  activity:{ title:"Actividad práctica", description:"Explica con tus palabras por qué una baja temperatura de chill roll aumenta la cristalinidad, y qué efecto tiene eso en la rigidez del film." },
+  carousel:[
+    {t:"Chill Roll", d:"15–35°C — más frío, más cristalinidad y rigidez."},
+    {t:"Air Knife", d:"Chorro de aire que pega el fundido al rodillo."},
+    {t:"Vacuum Box", d:"Crítico para film <20 μm — revisar el sello."},
+    {t:"Alarma P6 SML", d:"Presión de agua baja: bypass con llave naranja. [D]"},
+    {t:"Intercambiador tapado", d:"Comparar flujo con y sin intercambiador conectado. [D]"}
+  ],
+  explore3d:{ label:"Modelo 3D de la Extrusora (sección Casting)", url:"3d/extrusora.html" },
+  simulatorId:"sim-enfriamiento"
+},
+{
+  id:5, code:"M05", icon:"grid-3x3", color:"249 115 22", duration:"6 horas", difficulty:DIFFICULTY.intermedio,
+  title:"Extrusión Gofrada",
+  subtitle:"Nip de gofrado, presión, temperatura y defectos de superficie",
+  summary:"El gofrado da al film su tacto, aspecto mate y manejo en la máquina del cliente. Es también la fuente de varios de los defectos más reportados en planta.",
+  competencies:["Explicar cómo se forma el relieve del gofrado","Diagnosticar COF bajo, brillo alto y enredos en el emboss","Aplicar el rango de presión de emboss documentado"],
+  sections:[
+    { h:"5.1 ¿Qué es el Gofrado?", p:"Imprime un patrón tridimensional entre el chill roll y el winder mediante un rodillo grabado (emboss). Mejora el tacto, aumenta la suavidad percibida y colabora con la distribución de fluidos. Temperatura del rodillo 40–70°C; muy frío da gofrado superficial con microfracturas, muy caliente relaja el patrón (spring-back). [M]" },
+    { h:"5.2 Rango de Presión Documentado", p:"Presión de emboss: rango entre 80 N/cm y 120 N/cm. La rugosidad del rodillo emboss no puede estar bajo 1 (en ningún sector) — si lo está, se debe avisar para gestionar el cambio de rodillo. El espesor mínimo de goma del rodillo es 5 mm; con desgaste, marcas superficiales o baja rugosidad mayores, corresponde solicitar el cambio del rodillo. [D]" },
+    { h:"5.3 COF (Coeficiente de Fricción) Bajo", p:"Acciones documentadas: aumentar presión del rodillo emboss; aumentar temperatura del rodillo emboss (+7 grados); limpiar rodillo emboss; limpiar chill roll; disminuir % de reciclado dejándolo solo en capa central; si persiste, pasar a receta virgen sin reciclado. [D]" },
+    { h:"5.4 Brillo Alto en el Film (no deseado)", p:"Acciones documentadas en orden: aumentar velocidad de línea; aumentar presión en emboss (con precaución); subir temperatura del rodillo emboss (ablanda la goma, gofrado más profundo); limpiar rodillo emboss; si no resuelve, cambio de emboss. [D]" },
+    { h:"5.5 Enredos en el Emboss (film se pega y corta)", p:"Causas y verificaciones documentadas: temperatura de agua del baño de emboss alta (sube temperatura de superficie y el film se pega); cuchillo de agua obstruido generando zonas calientes; poco flujo de agua por filtros sucios o intercambiador de calor tapado. [D]" }
+  ],
+  tips:[],
+  warnings:[],
+  activity:{ title:"Actividad práctica", description:"Ordena de mayor a menor prioridad las 5 acciones documentadas para COF bajo y justifica el orden que elegiste." },
+  carousel:[
+    {t:"Rango de presión emboss", d:"80–120 N/cm según procedimiento documentado. [D]"},
+    {t:"Rugosidad mínima", d:"No puede estar bajo 1 en ningún sector del rodillo. [D]"},
+    {t:"Espesor mínimo de goma", d:"5 mm — bajo eso, gestionar cambio de rodillo. [D]"},
+    {t:"COF bajo", d:"Presión/temperatura emboss, limpieza, bajar reciclado."},
+    {t:"Spring-back", d:"Film muy caliente al gofrar pierde definición del patrón."}
+  ],
+  explore3d:{ label:"Ruta del Film — Etapa Gofrado", url:"3d/ruta-del-film.html#gofrado" },
+  simulatorId:"sim-gofrado"
+},
+{
+  id:6, code:"M06", icon:"wind", color:"20 184 166", duration:"6 horas", difficulty:DIFFICULTY.intermedio,
+  title:"Películas Respirables",
+  subtitle:"Microporos, CaCO₃ y control de WVTR/MVTR",
+  summary:"Cómo un film impermeable al agua líquida deja pasar el vapor — y cómo se controla esa propiedad en proceso.",
+  competencies:["Explicar la formación de microporos en la MDO","Relacionar % de CaCO₃ y estiraje con el MVTR/WVTR","Verificar correctamente el NIP de MDO en producto respirable"],
+  sections:[
+    { h:"6.1 Formación de Microporos", p:"El film se extruye sólido con alta carga de CaCO₃ (40–65% en peso). Al estirarse en la MDO, el polímero se despega de cada partícula de CaCO₃ y se abren microporos conectados que dejan pasar el vapor de agua pero bloquean el agua líquida. [M]" },
+    { h:"6.2 Clasificación por MVTR/WVTR", table:{
+      head:["MVTR (g/m²/24h)","Clasificación","Aplicación Típica"],
+      rows:[["< 1000","Baja respirabilidad","Backsheet básico pañal"],["1000–3000","Media respirabilidad","Backsheet premium pañal"],["3000–5000","Alta respirabilidad","Ropa interior desechable"],["> 5000","Ultra respirabilidad","Absorbentes de alto rendimiento"]]
     }},
-    { h: "1.4 Reología del Fundido — Comportamiento en la Extrusora", p: "Los polímeros fundidos son fluidos no-newtonianos del tipo pseudoplástico: su viscosidad disminuye al aumentar la velocidad de corte (shear rate). Este fenómeno se llama adelgazamiento por cizalla (shear thinning) y es fundamental para entender el comportamiento dentro del tornillo y en la boca del cabezal.", list: [
-      "Zona de alimentación: el sólido se compacta y comienza a fundir por fricción y calor externo.",
-      "Zona de compresión: el sólido se funde completamente, homogenizando temperatura y composición.",
-      "Zona de dosificación (metering): el fundido homogéneo se empuja hacia el cabezal a presión constante."
-    ]},
-    { h: "1.5 Degradación Térmica del Polietileno", p: "El polietileno es susceptible a degradación cuando se expone a temperaturas excesivas o tiempos de residencia prolongados. Los mecanismos principales son: oxidación (amarillamiento, pérdida de propiedades), escisión de cadenas (mayor fluidez, pérdida de resistencia) y entrecruzamiento (aumento de viscosidad, formación de geles en el film)." }
+    { h:"6.3 Control de MVTR en Proceso", p:"El MVTR depende principalmente de: % de CaCO₃, tamaño de partícula del CaCO₃, relación de estiraje (MDO/TDO) y temperatura de proceso. Si no alcanza el objetivo, revisar en ese orden: % real vs. receta, relación de estiraje, temperatura en zona de estiraje. Se mide con ASTM E96 o DIN 53122. [M]" },
+    { h:"6.4 Verificación del NIP de MDO (recurrente en planta)", p:"En todo producto respirable, es una verificación documentada en múltiples procedimientos de la planta: confirmar que los rodillos NIP de la MDO estén presionando correctamente para lograr un estiramiento homogéneo — esto se verifica observando si pasa luz entre el rodillo NIP y los rodillos metálicos de la MDO. Si pasa luz, el contacto/presión no es uniforme. [D]" },
+    { h:"6.5 Reciclado en Producto Respirable", p:"El reciclado respirable y el reciclado gofrado no son intercambiables. Usar reciclado respirable en una receta que no lo requiere es causa documentada de STM bajo; la corrección es retirarlo de la receta y reemplazarlo por reciclado gofrado. [D]" }
   ],
-  tips: [
-    { title: "MFI y Ajuste de Proceso", body: "Al mezclar resinas de distintos MFI, el comportamiento del fundido cambia. Una mezcla 30% HDPE (MFI 0.5) + 70% LDPE (MFI 2.0) tendrá un MFI efectivo más bajo de lo esperado. Un MFI más alto permite procesar a menor temperatura, pero reduce la resistencia mecánica del film final. Líneas SML: el sistema de dosificación gravimétrico permite ajustar mezclas con precisión ±0.1%. Líneas Black Clawson: verifique la calibración del dosificador volumétrico con cada cambio de lote de resina." },
-    { title: "Curva de Presión y Temperatura", body: "Un aumento súbito de presión en el cabezal (>50 bar en 5 min) indica obstrucción en el filtro o cabezal plano. Reduzca velocidad, verifique temperatura de zona y revise filtro. La temperatura óptima de fundido en PE para cast suele estar entre 200–240°C dependiendo del tipo. Nunca supere 260°C para evitar degradación oxidativa, salvo casos excepcionales de máquinas antiguas o con desgaste mayor de tornillo/camisa, donde se han documentado operaciones sobre 280°C sin defectos críticos." }
+  tips:[],
+  warnings:[],
+  activity:{ title:"Actividad práctica", description:"Explica por qué 'pasa luz entre el NIP y los rodillos metálicos' es una señal de alerta, y qué defecto esperarías ver en el film si esto ocurre sin corregirse." },
+  carousel:[
+    {t:"Microporo", d:"Se abre junto a cada partícula de CaCO₃ al estirar en la MDO."},
+    {t:"MVTR >5000", d:"Ultra respirabilidad — absorbentes de alto rendimiento."},
+    {t:"Orden de revisión MVTR", d:"% CaCO₃ real → relación de estiraje → temperatura."},
+    {t:"Verificación de luz en NIP", d:"Si pasa luz, el estiramiento no es homogéneo. [D]"},
+    {t:"Reciclado respirable ≠ gofrado", d:"No son intercambiables entre recetas. [D]"}
   ],
-  warnings: [
-    { title: "Señales de Degradación en Proceso", body: "Olor quemado o acre en la boca del cabezal: degradación activa. Purgar inmediatamente con LDPE limpio. Partes negras o amarillas en el film: material degradado alojado en zonas muertas del cabezal. Aumento inexplicable de presión: posible degradación con gelificación parcial. Acción inmediata: reducir temperatura 10°C, aumentar velocidad de tornillo para desalojar material, purgar con LDPE limpio si es necesario." }
-  ]
+  explore3d:{ label:"Laboratorio 3D — Film Respirable", url:"3d/laboratorio.html#respirable" },
+  simulatorId:"sim-mdo"
 },
 {
-  id: 2, code: "M2", icon: "flask-conical", color: "34 197 94", duration: "6 horas",
-  title: "Materias Primas y Aditivos",
-  subtitle: "Estructura de capas, CaCO₃ y aditivos funcionales",
-  summary: "Composición de un film gofrado/respirable higiénico: resinas por capa, carbonato de calcio y aditivos funcionales críticos.",
-  sections: [
-    { h: "2.1 Resinas Base para Film Gofrado y Respirable", p: "Los materiales higiénicos gofrados y respirables utilizan una combinación cuidadosamente diseñada de resinas y aditivos para lograr las propiedades finales requeridas: suavidad, resistencia, transpirabilidad y compatibilidad con la piel.", table: {
-      head: ["Capa","Material Principal","Función","% típico en peso"],
-      rows: [
-        ["Capa A (exterior)","LLDPE / mLLDPE","Resistencia al desgarro, tacto suave","30–40%"],
-        ["Capa B (core)","LDPE + CaCO₃","Opacidad, cuerpo, control de costo","30–50%"],
-        ["Capa C (interior)","mPE / EVA","Sellado térmico, suavidad premium","20–30%"]
-      ]
-    }},
-    { h: "2.2 Carbonato de Calcio (CaCO₃)", p: "El CaCO₃ es el aditivo mineral más utilizado en film higiénico. Aporta opacidad, actúa como carga de relleno y es la base del sistema de respirabilidad: las partículas generan microporos al estirar el film post-extrusión.", list: [
-      "Tamaño de partícula típico: 0.7 – 3.0 μm. Partículas más finas dan mejor distribución y films más uniformes.",
-      "Debe estar correctamente tratado superficialmente (ácido esteárico) para mejorar la dispersión en PE.",
-      "Almacenar en condiciones secas (<0.1% humedad) para evitar burbujas en el film."
+  id:7, code:"M07", icon:"move-horizontal", color:"168 85 247", duration:"6 horas", difficulty:DIFFICULTY.avanzado,
+  title:"Sistemas de Estiramiento MDO",
+  subtitle:"Precalentamiento, estirado y recocido en sentido máquina",
+  summary:"La unidad MDO (Machine Direction Orientation) estira el film entre rodillos de distinta velocidad: adelgaza, orienta y — en respirables — abre los microporos.",
+  competencies:["Describir las 3 etapas de rodillos de la MDO","Verificar correctamente la presión de los NIP de MDO","Relacionar velocidad diferencial con orientación molecular"],
+  sections:[
+    { h:"7.1 Etapas de la MDO", p:"La MDO típica tiene tres grupos de rodillos: de precalentamiento, de estirado (a mayor velocidad relativa) y de recocido/enfriamiento. Cada par gira más rápido que el anterior: el film se estira en sentido máquina, se adelgaza y se angosta levemente. [Síntesis a partir de 3D de la línea construido en planta — ver Explorar en 3D]", list:[
+      "Rodillos de precalentamiento: preparan el film para estirarse sin romperse.",
+      "Rodillos de estirado: la diferencia de velocidad entre pares genera el estiramiento.",
+      "Rodillos de recocido y enfriamiento: estabilizan la estructura estirada antes de salir de la MDO."
     ]},
-    { h: "2.3 Aditivos Funcionales", table: {
-      head: ["Aditivo","Función","Concentración Típica","Precaución"],
-      rows: [
-        ["Antioxidante primario (Irganox 1010)","Protege de oxidación térmica durante proceso","0.05–0.2%","Superar dosis puede migrar a superficie"],
-        ["Antioxidante secundario (Irgafos 168)","Descompone peróxidos formados","0.05–0.15%","Sinérgico con primario, usar en combinación"],
-        ["Deslizante (Erucamida)","Reduce coeficiente de fricción superficial","0.05–0.15%","Migra a superficie; puede inhibir corona"],
-        ["Antiblocking (SiO₂)","Evita adhesión entre capas de film","0.1–0.3%","Exceso reduce claridad óptica"],
-        ["Masterbatch TiO₂","Opacidad blanca adicional al CaCO₃","3–8%","Verificar dispersión en film"]
-      ]
-    }}
+    { h:"7.2 Verificación de NIP — Procedimiento recurrente en planta", p:"En fabricación de respirable, verificar que los NIP de MDO presionen correctamente para un estiramiento homogéneo: se observa si pasa luz entre el rodillo NIP y los rodillos metálicos — si pasa luz, hay zonas sin contacto adecuado. Esta verificación aparece documentada como causa raíz en al menos ocho procedimientos distintos de la planta (gramaje, respirabilidad, cototos, efecto estrella, arrugas, entre otros). [D]" },
+    { h:"7.3 Temperatura y Tiros en Producto Respirable", p:"En fabricación de respirable se debe verificar que la MDO esté con temperatura y tiros correctos, y que el estiramiento forme arrugas visibles características del estiramiento correcto (señal esperada, no un defecto). [D]" }
   ],
-  tips: [
-    { title: "CaCO₃ y Desgaste de Equipo", body: "El CaCO₃ es abrasivo. Revise el desgaste del tornillo y la camisa cada 6 meses en líneas con formulaciones >40% CaCO₃. Un CaCO₃ mal tratado superficialmente genera aglomerados visibles como puntos blancos en el film. La humedad en CaCO₃ es la principal causa de burbujas en film con alta carga mineral: verificar siempre." }
+  tips:[],
+  warnings:[{ title:"Orientación molecular — contenido general", body:"La relación entre velocidad diferencial, temperatura y orientación molecular depende del material y del set-up de cada línea. Los rangos específicos de relación de estiraje de tu planta deben validarse con Ingeniería de Procesos antes de usarse como referencia operativa — needsValidation." }],
+  activity:{ title:"Actividad práctica", description:"Observa (o recuerda) el patrón de arrugas en un film respirable recién salido de la MDO. ¿Es un defecto o una señal de estiramiento correcto? Justifica con el contenido del módulo." },
+  carousel:[
+    {t:"Precalentamiento", d:"Prepara el film para estirarse sin romperse."},
+    {t:"Estirado", d:"La diferencia de velocidad entre rodillos genera el estiramiento."},
+    {t:"Recocido/enfriamiento", d:"Estabiliza la estructura antes de salir de la MDO."},
+    {t:"Prueba de la luz", d:"Luz entre NIP y rodillo metálico = falta de contacto. [D]"},
+    {t:"Arrugas esperadas", d:"En respirable, cierto patrón de arrugas es señal de estiramiento correcto. [D]"}
   ],
-  warnings: [
-    { title: "Compatibilidad de Aditivos", body: "La erucamida (deslizante) MIGRA a la superficie del film en horas/días. Si la línea aplica tratado corona, el deslizante puede reducir la dyne value rápidamente: verificar nivel de tratado antes de despacho. Nunca mezcle masterbatches de distintos proveedores sin validar compatibilidad térmica. Los pigmentos orgánicos (azul, verde) pueden degradar >220°C generando colores no deseados." }
-  ]
+  explore3d:{ label:"Modelo 3D de la Extrusora (sección MDO)", url:"3d/extrusora.html" },
+  simulatorId:"sim-mdo"
 },
 {
-  id: 3, code: "M3", icon: "cog", color: "0 102 255", duration: "12 horas",
-  title: "Equipos del Proceso de Extrusión Cast",
-  subtitle: "Extrusora, filtrado, cabezal plano, chill roll, corona, scanner y winder",
-  summary: "Recorrido completo por cada equipo de la línea cast, desde la tolva hasta el bobinador, con sus parámetros críticos.",
-  sections: [
-    { h: "3.1 La Extrusora de Tornillo Simple", p: "La extrusora es el corazón del proceso. Su función es fundir, homogenizar y presurizar el polímero para alimentar el cabezal plano de manera constante y uniforme. Las líneas Black Clawson y SML utilizan extrusoras de tornillo simple de alta performance con relación L/D de 28:1 a 32:1.", list: [
-      "Tolva de alimentación: recepción del pellet/gránulo. Con secador integrado en algunas líneas SML para materiales higroscópicos.",
-      "Zona 1 — Alimentación (L/D: 4–8): transporte del sólido. Temperatura controlada (150–170°C PE).",
-      "Zonas 2–3 — Compresión (L/D: 8–16): fusión progresiva del polímero. Temperatura media (180–220°C).",
-      "Zonas 4–5 — Dosificación/Homogenización (L/D: 16–28): fundido homogéneo a presión constante hacia el cabezal (210–240°C)."
-    ]},
-    { h: "3.2 Sistema de Dosificación", p: "El sistema de dosificación controla las proporciones exactas de cada componente de la formulación. Es el responsable directo de la consistencia del gramaje y la composición del producto.", list: [
-      "Dosificación gravimétrica (loss-in-weight): altamente precisa (±0.1–0.5%). Estándar en líneas SML modernas.",
-      "Dosificación volumétrica: menor precisión (±1–3%). Presente en módulos de líneas Black Clawson más antiguas."
-    ]},
-    { h: "3.3 Sistema de Filtrado (Screen Changer)", p: "El filtro o cambia-mallas retiene impurezas, geles y contaminantes del fundido antes de que lleguen al cabezal. El indicador de cambio es el diferencial de presión (ΔP) entre entrada y salida del filtro.", list: [
-      "Malla típica: 80–150 mesh para film higiénico.",
-      "Líneas SML: cambia-mallas continuo de doble pistón — permite cambiar el filtro sin detener la producción.",
-      "Líneas Black Clawson: algunos modelos requieren parada breve, siguiendo procedimiento de despresurización."
-    ]},
-    { h: "3.4 Cabezal Plano (Die/Matrix)", p: "El cabezal plano distribuye el fundido de manera uniforme a lo ancho de toda la línea, creando una cortina de polímero de espesor homogéneo. El diseño del manifold tipo coathanger es estándar en líneas modernas SML por su superior distribución.", list: [
-      "Labios del cabezal (lips): definen la abertura (air gap). En SML, thermal bolts ajustan el perfil localmente.",
-      "Temperatura del cabezal: típicamente 220–240°C, perfil plano ±2°C a lo largo de toda la longitud.",
-      "Limpieza: usar únicamente herramientas de cobre (no acero) para no rayar las superficies pulidas del die."
-    ]},
-    { h: "3.5 Unidad Cast (Chill Roll)", p: "La unidad cast enfría rápidamente el fundido sobre un rodillo de acero pulido (chill roll) a temperatura controlada, determinando cristalinidad, transparencia, brillo y propiedades mecánicas.", list: [
-      "Temperatura del chill roll: típicamente 15–35°C. Temperatura más baja → mayor cristalinidad → mayor rigidez.",
-      "Air knife: chorro de aire que 'pega' el fundido al rodillo, eliminando air entrapment.",
-      "Vacuum box (líneas SML): complementa o reemplaza el air knife para film delgado."
-    ]},
-    { h: "3.6 Sistema de Tratamiento de Corona", p: "El tratamiento de corona modifica la superficie del film mediante descarga eléctrica de alta frecuencia, aumentando la energía superficial (dyne value). Esencial para adhesión de tintas, adhesivos y laminados.", list: [
-      "Dyne value típico requerido post-corona en materiales higiénicos: 38–42 dyn/cm.",
-      "El tratado decae con el tiempo (especialmente con erucamida). Verificar siempre antes del despacho.",
-      "Parámetros de control: potencia (W/m²/min), velocidad de línea y gap electrodo-rodillo."
-    ]},
-    { h: "3.7 Sistema Scanner (Control de Perfil)", p: "El scanner mide en tiempo real y en continuo las propiedades del film a lo ancho: gramaje (g/m²), humedad (si aplica) y en algunos equipos SML también espesor óptico y opacidad.", list: [
-      "Principio de medición: absorción de radiación beta (gramaje), infrarrojo NIR (composición), capacitivo (espesor).",
-      "El scanner retroalimenta el perfil de thermal bolts en SML (control en lazo cerrado automático).",
-      "Calibración: calibrar con muestras de gramaje conocido al inicio de cada turno y al cambiar de material."
-    ]},
-    { h: "3.8 Equipo Winder (Bobinador)", p: "El winder bobina el film terminado en bobinas de dimensiones y dureza controladas. La calidad del bobinado impacta directamente en el proceso de conversión posterior.", list: [
-      "Tensión de bobinado: debe decrecer progresivamente con el diámetro (tensión en rampa) para evitar telescopío.",
-      "Dureza de bobina: controlada con Shore A o Rhometer. Típico 30–60 Shore A en film higiénico.",
-      "Tipos de winder: contacto y centro. El center winder — estándar en SML — da mayor control de tensión."
-    ]}
+  id:8, code:"M08", icon:"zap", color:"168 85 247", duration:"5 horas", difficulty:DIFFICULTY.intermedio,
+  title:"Tratamiento Corona",
+  subtitle:"Energía superficial, dyne value y defectos de tratado",
+  summary:"El tratamiento corona activa la superficie del film para que adhesivos y tintas anclen correctamente en el proceso del cliente.",
+  competencies:["Explicar el principio del tratamiento corona","Diagnosticar un corte de tratado o contra-tratado","Aplicar el límite documentado de intensidad de tratado"],
+  sections:[
+    { h:"8.1 Fundamentos", p:"El tratamiento corona modifica la superficie del film mediante descarga eléctrica de alta frecuencia, aumentando la energía superficial (dyne value). Dyne típico requerido en materiales higiénicos: 38–42 dyn/cm. El tratado decae con el tiempo, especialmente con erucamida en la formulación — verificar siempre antes del despacho. [M]" },
+    { h:"8.2 Corte de Tratado y Contra-tratado", p:"Diagnóstico documentado: verificar que el material ingrese sin arrugas al rodillo tratador (arrugas generan pliegues y cortes en el tratado); verificar que el NIP (rodillo de goma que 'plancha' la tela antes del tratador) tenga presión pareja en ambos lados — si la presión es muy baja, no cumple su función; si subir la presión del NIP no resuelve el contra-tratado, probar bajándola. [D]" },
+    { h:"8.3 Límite de Intensidad y Otras Causas", p:"Se puede aumentar la intensidad de tratado, con cuidado: no subir más de 42 dinas porque puede generar bloqueo en los rollos. Otras causas a verificar: estado del rodillo tratador o del NIP, el GAP entre electrodos y rodillo tratador (correcto y parejo, verificar con mantenimiento), y electrodos sucios (generan arco de tratado inconsistente). [D]" }
   ],
-  tips: [
-    { title: "Perfiles de Temperatura Black Clawson vs SML", body: "Black Clawson: perfiles térmicos más planos para proteger formulaciones con alto CaCO₃; arranque siempre de zona fría hacia caliente. SML: permite perfiles más agresivos gracias al control PID de alta resolución; el DCS guarda recetas completas por producto. REGLA DE ORO: nunca gire el tornillo si alguna zona está bajo 160°C para PE." },
-    { title: "Calibración del Dosificador", body: "Calibrar el dosificador volumétrico al inicio de cada turno con la receta activa. El factor varía con el tamaño de pellet y densidad aparente del material. Si el gramaje real es sistemáticamente mayor o menor al set-point, la primera causa a revisar es la calibración del dosificador principal. En sistemas gravimétricos SML: revisar celdas de carga cada trimestre." },
-    { title: "Ajuste de Perfil de Gramaje", body: "Black Clawson: ajuste manual con tornillos de labio en incrementos de 1/4 de vuelta, esperando 10 minutos entre ajustes. SML con thermal bolts: el sistema auto-profile ajusta automáticamente (mayor temperatura del bolt → labio más abierto → menor gramaje local). NUNCA ajuste múltiples zonas simultáneamente." }
+  tips:[{ title:"Mismo fix para dos síntomas", body:"Las mismas indicaciones de este módulo son efectivas para eliminar tanto el corte de tratado como el contra-tratado del film — ambos deben eliminarse por riesgo de bloqueo o problemas en el proceso del cliente. [D]" }],
+  warnings:[{ title:"Seguridad en tratamiento corona", body:"El sistema genera ozono (O₃); ventilación debe estar operativa, concentraciones >0.1 ppm son peligrosas. Opera a 10–30 kV: nunca operar con el encapsulado abierto. Peligro de muerte. [M]" }],
+  activity:{ title:"Actividad práctica", description:"Si subes la intensidad de tratado por sobre 42 dinas para resolver un dyne bajo, ¿qué nuevo problema podrías generar? Explica la relación." },
+  carousel:[
+    {t:"Dyne objetivo", d:"38–42 dyn/cm en materiales higiénicos. [M]"},
+    {t:"Límite de intensidad", d:"No subir de 42 dinas — riesgo de bloqueo en rollos. [D]"},
+    {t:"NIP del tratador", d:"Presión pareja en ambos lados — primera causa a revisar. [D]"},
+    {t:"Electrodos sucios", d:"Generan arco de tratado inconsistente. [D]"},
+    {t:"Erucamida", d:"Migra a superficie y reduce la dyne value con el tiempo. [M]"}
   ],
-  warnings: [
-    { title: "Seguridad en Cambio de Filtro", body: "Material fundido a 200–240°C: quemaduras extremadamente severas. EPP obligatorio: careta facial completa + guantes criogénicos/térmicos + delantal ignífugo. NUNCA abra el screen changer con presión de fundido activa sin el procedimiento de despresurización." },
-    { title: "Seguridad Tratamiento de Corona", body: "El sistema corona genera ozono (O₃). La ventilación debe estar operativa; concentraciones >0.1 ppm son peligrosas. Voltajes de 10–30 kV: NO opere el sistema con el encapsulado abierto. PELIGRO DE MUERTE." }
-  ]
+  explore3d:{ label:"Modelo 3D de la Extrusora (sección Corona)", url:"3d/extrusora.html" },
+  simulatorId:null
 },
 {
-  id: 4, code: "M4", icon: "factory", color: "249 115 22", duration: "10 horas",
-  title: "Operación Línea Black Clawson",
-  subtitle: "Secuencia de arranque, tips operacionales y parada",
-  summary: "Procedimiento completo de operación de una línea Black Clawson: arranque, parámetros de verificación y parada segura.",
-  sections: [
-    { h: "4.1 Descripción General", p: "Las líneas Black Clawson son extrusoras cast de alto rendimiento ampliamente utilizadas en la industria de film plástico para materiales higiénicos. Su robustez mecánica y disponibilidad de repuestos las hacen una elección frecuente en plantas con producción continua de alta demanda." },
-    { h: "4.2 Secuencia de Arranque", table: {
-      head: ["Paso","Acción","Parámetro de Verificación"],
-      rows: [
-        ["1","Verificar sistemas auxiliares (agua, aire, eléctrico)","Agua >3 bar; Aire >6 bar"],
-        ["2","Activar calentamiento de zonas extrusora y cabezal","Temperatura mínima Z1: 150°C"],
-        ["3","Esperar 45–60 min para estabilización térmica","Todas zonas dentro de ±5°C del set-point"],
-        ["4","Verificar filtro — reemplazar si ΔP es alto","ΔP < umbral configurado"],
-        ["5","Iniciar giro de tornillo a velocidad mínima (5–10 RPM)","Sin vibración ni ruido inusual"],
-        ["6","Aumentar velocidad gradualmente en pasos de 5 RPM/min","Presión cabezal < límite de alarma"],
-        ["7","Abrir labios y dirigir el cordón inicial al suelo (purga)","Inspección visual del fundido"],
-        ["8","Enhebrar el film en el chill roll y pasar por oscilador al winder","Temperatura chill roll estable"],
-        ["9","Ajustar velocidades para lograr gramaje objetivo","Verificar con balanza: ±2% del target"],
-        ["10","Activar tratado corona y verificar dyne value","Dyne: según especificación del producto"]
-      ]
-    }},
-    { h: "4.3 Procedimiento de Parada", list: [
-      "Parada programada: reducir velocidad gradualmente, purgar con LDPE limpio, vaciar el cabezal, enfriar en orden inverso al arranque.",
-      "Parada de emergencia: activar E-stop. El tornillo para inmediatamente. Esperar enfriamiento antes de abrir cualquier componente.",
-      "Parada por corte de luz: verificar estado del fundido antes de reiniciar. Si solidificó en el cabezal, seguir procedimiento de desbloqueo (heating lento + extracción con herramientas de cobre)."
-    ]}
+  id:9, code:"M09", icon:"disc", color:"34 197 94", duration:"10 horas", difficulty:DIFFICULTY.avanzado,
+  title:"Sistemas de Bobinado",
+  subtitle:"Winder, tensión, taper y defectos de rollo — el módulo con más casos documentados",
+  summary:"La calidad del bobinado impacta directamente la conversión del cliente. Es, por lejos, la etapa con más procedimientos de troubleshooting documentados en planta.",
+  competencies:["Explicar tensión en rampa (taper) y su efecto en el rollo","Diagnosticar telescopío, cototos, efecto estrella y bloqueo","Ejecutar un mapeo de scanner en líneas SML"],
+  sections:[
+    { h:"9.1 Fundamentos del Winder", p:"Bobina el film con tensión decreciente a medida que crece el diámetro (tensión en rampa) para evitar telescopío. Dureza típica de bobina: 30–60 Shore A. El center winder (estándar SML) da mayor control de tensión en film delgado. [M]" },
+    { h:"9.2 Tensión Máxima 'Pegada' (Línea 1 Black Clawson)", p:"Verificaciones documentadas en orden: speed match correcto (1,5 a 3); cut boost correcto — bajo (15–20) para cambio de bobina pequeña (p. ej. partida de máquina), alto (50–60) con bobinas completas; Core Size (diámetro de caño) correcto; W. GAIN (ganancia) — más baja (50–60) para gramajes más gruesos, más alta (60–70) para gramajes más delgados; realizar un index del winder; resetear el index con reset de equipo drive; apagar y encender drives de máquina; si persiste, mantenimiento revisa calibración de celdas de carga con peso patrón. [D]" },
+    { h:"9.3 Desviación de Gramaje — Vínculo con Bobinado", p:"Entre las causas documentadas de desviación de gramaje: receta de materiales incorrecta en dosificadores, % de baja densidad fuera de rango (pierde estabilidad de estructura), receta de temperaturas incorrecta, posición del carro casting, receta de scanner incorrecta, contaminación de MMPP, GAP de labio mal ajustado, NIP de MDO en respirable, y el booster de scanner quedando encendido en detenciones (acelera demasiado el ajuste de pernos al partir). [D]" },
+    { h:"9.4 Exceso de Aire en el Bobinado", p:"Chequear la presión del Lay-on Roll (loading) sin excederla, ya que puede provocar vibraciones; subir la tensión levemente; verificar las celdas de carga. [D]" },
+    { h:"9.5 Deformaciones (Cototos) en Rollos", p:"Checklist documentado (18 puntos, resumen): pernos de scanner y su control automático encendidos; mapeo correcto; altura/desplazamiento del carro casting; recorrido de lectura del scanner (no debe llegar al borde del refil, de mayor espesor); funcionamiento del oscilador; carga del Lay-on Roll; dosificador cargando bien; buen estado de la goma del emboss (una deformación en la goma genera deformaciones en el rollo); presión de emboss 80–120 N/cm; GAP con laina 6 mm (gofrado) o 0.7 mm (respirable); materia prima no contaminada/húmeda; labio de cabezal limpio; NIP de MDO en respirable. [D]" },
+    { h:"9.6 Efecto Tarro / Efecto Estrella", p:"Efecto tarro: verificar bordes de bobina (no deben estar levantados), mapeo, GAP de labio, retirar deltas de perfil de gramaje al partir una modulación nueva (insertar solo si es necesario), presión/tensión de contacto (center line), alineación del winder, probar bajar tensión y presión del Lay-on Roll (más aire entre capas oculta distorsiones), NIP de MDO en respirable, y si nada resuelve, evaluar el estado del rodillo emboss (desgaste, espesor de goma mínimo 5 mm, marcas, rugosidad). Efecto estrella: mapeo de scanner en todo el ancho, carga del Lay-on Roll, tensión de bobinado (probar subir y bajar), medir espesor aparente en bordes (limpiar bordes del chill roll si están obstruidos), agregar deltas en bordes solo si el mapeo confirma que el scanner mide bien, bajar el taper, revisar desgaste de bordes del emboss, temperatura de cristalización. Siempre eliminar deltas al cambiar de medida/gramaje/producto y partir desde cero. [D]" },
+    { h:"9.7 Mapeo del Film en Líneas SML", p:"Procedimiento documentado: ir a la opción Producción → corrección de alineación en el scanner; marcar el film comenzando con el primer perno del mapa (ej. perno 3); una persona posiciona la mitad del scanner en la marca hecha en el cabezal; en la tabla se relaciona la medida registrada por el scanner con cada perno sucesivamente. Se realiza una sola vez, salvo cambio de materias primas, medidas de la unidad de cast, o cambio de respirable a gofrado. [D]" },
+    { h:"9.8 Bloqueo del Film en Rollos de PT", p:"Para materiales que van directo a cliente en medidas angostas (p. ej. 158 mm de ancho): picar al menos 1 rollo por turno llegando a pocos metros del cono y evaluar bloqueo. Si hay bloqueo: detener máquina, limpieza completa de rodillos tratadores, agregar antiblock a la fórmula, bajar tensión y presión del Lay-on Roll, bajar el tratado al mínimo posible sin salir de especificación. [D]" },
+    { h:"9.9 Bobinado Deficiente — Caras de Rollo", p:"Checklist: validar ancho del refil (uno excesivamente ancho dificulta su estabilidad) y ajustarlo antes de la MDO; reducir el taper de tensión 10–20%; evaluar el rodillo de apoyo de refil en distintas posiciones; el scanner debe cubrir el 100% del ancho del film, idealmente algunos cm más del refil; revisar espesor del refil; revisar posición de deltas (retirarlos ante cambio de formato); presión del Lay-on Roll uniforme en todo el ancho; como última alternativa, ajustar la curvatura de los rodillos banana en sentido longitudinal — con precaución, una apertura excesiva puede desalinear la entrada al winder. [D]" },
+    { h:"9.10 Arrugas en Rollos", p:"Primero descartar rayas en el film (una raya puede generar arrugas, sobre todo en gramajes bajos — requiere limpieza completa del cabezal, trabajo físico mayor que conviene turnar entre varias personas). Luego: posición y estiramiento de rodillos banana, verificación de tiros aplicador vs. reales, tendencia de gramaje del scanner, que el scanner llegue a los extremos del material, presiones parejas del Lay-on Roll con línea detenida, modo de tensión en modo 1 (Black Clawson), NIP de MDO en respirable, y limpieza completa de los rodillos banana hasta su textura natural. [D]" }
   ],
-  tips: [
-    { title: "Tips Operación Black Clawson", body: "En cambios de color, purgar con LDPE limpio: mínimo 2–3 veces el volumen interno del sistema. Presión máxima de operación del cabezal: 250–350 bar según modelo, no operar sostenidamente cerca del límite. Revise los termopares mensualmente — uno descalibrado puede generar degradación localizada sin que el operador lo detecte. El sistema de control tiene inercia térmica: ajuste set-points con anticipación al cambiar de receta." }
+  tips:[],
+  warnings:[],
+  problemsTable:{
+    head:["Síntoma","Primera verificación documentada"],
+    rows:[
+      ["Tensión máxima pegada (BC Línea 1)","Speed match (1,5–3) y cut boost (15–20 / 50–60 según bobina)"],
+      ["Exceso de aire en bobinado","Presión del Lay-on Roll sin exceder"],
+      ["Cototos","Pernos y control automático de scanner encendidos"],
+      ["Efecto estrella","Mapeo de scanner en todo el ancho"],
+      ["Bloqueo de rollos PT","Limpieza de rodillos tratadores + antiblock"],
+      ["Bobinado deficiente","Ancho del refil y taper de tensión"],
+      ["Arrugas en rollos","Descartar rayas en el film primero"]
+    ]
+  },
+  activity:{ title:"Actividad práctica", description:"Elige un defecto de este módulo (ej. efecto estrella) y arma tu propio diagrama de flujo de diagnóstico con el orden de verificación documentado." },
+  carousel:[
+    {t:"Tensión en rampa (taper)", d:"Decrece con el diámetro para evitar telescopío."},
+    {t:"Cut boost", d:"15–20 en bobina pequeña, 50–60 en bobina completa. [D]"},
+    {t:"Deltas", d:"Partir sin deltas en modulación nueva; agregar solo si es necesario. [D]"},
+    {t:"Dureza de bobina", d:"30–60 Shore A típico en film higiénico. [M]"},
+    {t:"Mapeo SML", d:"Se repite solo ante cambio de MMPP, medidas o producto. [D]"}
   ],
-  warnings: []
+  explore3d:{ label:"Modelo 3D de la Extrusora (sección Winder)", url:"3d/extrusora.html" },
+  simulatorId:"sim-bobinado"
 },
 {
-  id: 5, code: "M5", icon: "cpu", color: "168 85 247", duration: "10 horas",
-  title: "Operación Línea SML",
-  subtitle: "DCS, control distribuido y ventajas tecnológicas",
-  summary: "Cómo operar una línea SML de alta automatización: gestión de recetas, trending y control en lazo cerrado.",
-  sections: [
-    { h: "5.1 Descripción General", p: "SML Maschinengesellschaft es un fabricante austriaco líder en líneas cast de alta tecnología. Sus líneas se caracterizan por alto nivel de automatización, control de proceso integrado (DCS) y capacidad para producir films de alta calidad en amplios rangos de velocidad y materiales." },
-    { h: "5.2 Ventajas Tecnológicas", list: [
-      "Control de perfil automático mediante thermal bolts con feedback del scanner en tiempo real.",
-      "Sistema de dosificación gravimétrico de alta precisión con hasta 999 recetas guardadas en DCS.",
-      "Vacuum box integrado para films ultra-delgados con excelente adhesión al chill roll.",
-      "Winder de centro (center winder) con control de tensión en rampa automático.",
-      "Cambio de filtro continuo sin detener la producción (cambia-mallas de doble pistón)."
-    ]},
-    { h: "5.3 Sistema DCS — Control Distribuido", p: "El sistema DCS centraliza la gestión de todos los parámetros desde una pantalla táctil.", list: [
-      "Gestión de recetas: hasta 999 recetas con todos los parámetros (temperaturas, velocidades, dosificación, corona, winder).",
-      "Trending de variables: historial de todos los parámetros para diagnóstico y análisis de tendencias.",
-      "Alarmas con registro: cada alarma queda registrada con timestamp y operador activo para trazabilidad.",
-      "Control en lazo cerrado de gramaje: el DCS corrige la velocidad del tornillo en base al feedback del scanner."
-    ]}
+  id:10, code:"M10", icon:"scale", color:"234 179 8", duration:"6 horas", difficulty:DIFFICULTY.intermedio,
+  title:"Sistemas de Dosificación y Alimentación",
+  subtitle:"Dosificadores, mezcla, vacío y trazabilidad de materiales",
+  summary:"El sistema de dosificación controla la consistencia del gramaje y la composición del producto — un error aquí se propaga a toda la línea.",
+  competencies:["Diferenciar dosificación gravimétrica y volumétrica","Diagnosticar una falla de bomba de vacío en la alimentación","Verificar el tiempo de mezcla correcto en dosificador"],
+  sections:[
+    { h:"10.1 Dosificación Gravimétrica y Volumétrica", p:"Gravimétrica (loss-in-weight): ±0.1–0.5%, estándar en SML modernas, pesa continuamente y ajusta el caudal en tiempo real. Volumétrica: ±1–3%, presente en módulos Black Clawson más antiguos, requiere calibración frecuente con el material en uso. Calibrar al inicio de cada turno con la receta activa. [M]" },
+    { h:"10.2 Tiempo de Mezcla y Verificaciones de Carga", p:"El tiempo de mezcla en dosificador debe estar al menos en 20 segundos; un tiempo muy breve genera mezclas poco homogéneas que pueden causar irregularidades (incluyendo hoyos). Verificar que los dosificadores funcionen correctamente y que el sensor de nivel esté limpio y operativo. Verificar siempre que las mangueras de succión de resina estén en los contenedores de materiales correctos. [D]" },
+    { h:"10.3 Falla de Bomba de Vacío (carga de resina a dosificadores)", p:"Verificaciones documentadas: filtro de la bomba de vacío (son 2: el principal en la bomba y uno menor sobre el motor); el automático de la bomba (puede caerse por temperatura); posible pérdida de vacío por tolvas de dosificador mal cerradas o rejillas de las tolvas; mangueras rotas; la tolva de baja densidad suele traer trazas de material (hilachas) que obstruyen filtros (LDPE 722, 818, 853). [D]" }
   ],
-  tips: [
-    { title: "Tips Operación SML", body: "Siempre use la función 'guardar receta' después de optimizar una corrida, nombrando con código de producto, fecha y operador. El sistema auto-profile (thermal bolts) necesita 15–20 minutos para estabilizar: no lo active y apague repetidamente. El vacuum box es crítico para films <20 μm — verificar que el sello esté en buen estado, ya que un sello deteriorado genera burbujas. Use el 'trend viewer' del DCS para revisar la historia de un problema antes de llamar a soporte técnico." }
+  tips:[{ title:"Celda de carga con derive", body:"En sistemas gravimétricos, una celda de carga con derive genera desvíos de gramaje del 2–5%: revisar cada trimestre. [M]" }],
+  warnings:[],
+  activity:{ title:"Actividad práctica", description:"Si el gramaje real es sistemáticamente distinto al set-point, ¿cuál es la primera causa que deberías revisar según este módulo? Justifica." },
+  carousel:[
+    {t:"Gravimétrica", d:"±0.1–0.5% de precisión, estándar en SML."},
+    {t:"Volumétrica", d:"±1–3%, requiere calibración frecuente."},
+    {t:"Tiempo de mezcla", d:"Mínimo 20 segundos documentado. [D]"},
+    {t:"Filtros de bomba de vacío", d:"Son 2 — principal y uno sobre el motor. [D]"},
+    {t:"Hilachas en baja densidad", d:"Obstruyen filtros de tolva (722/818/853). [D]"}
   ],
-  warnings: []
+  explore3d:null,
+  simulatorId:"sim-dosificacion"
 },
 {
-  id: 6, code: "M6", icon: "waves", color: "20 184 166", duration: "6 horas",
-  title: "Sistema de Gofrado y Respirabilidad",
-  subtitle: "Embossing y fabricación de film transpirable (MVTR)",
-  summary: "Cómo se genera el patrón de gofrado y cómo se logra la respirabilidad controlando CaCO₃, estiraje y temperatura.",
-  sections: [
-    { h: "6.1 ¿Qué es el Gofrado?", p: "El gofrado (embossing) imprime un patrón tridimensional en el film. En la industria higiénica mejora el tacto, aumenta la suavidad percibida, incrementa el área superficial y colabora con la distribución de fluidos. Se realiza entre el chill roll y el winder mediante un rodillo de gofrado grabado con el patrón deseado.", list: [
-      "Patrones más comunes en higiénico: 'diamante', 'lino', 'micro-puntos'.",
-      "Temperatura del rodillo de gofrado: 40–70°C para PE. Demasiado frío = gofrado superficial y microfracturas.",
-      "Presión de gofrado: mayor presión = mayor profundidad = mayor espesor efectivo."
-    ]},
-    { h: "6.2 Film Respirable — Proceso de Fabricación", p: "Un film respirable permite el paso de vapor de agua (MVTR — Moisture Vapor Transmission Rate) mientras actúa como barrera a líquidos. Esencial en pañales y absorbentes donde el confort térmico depende de la transpiración del material. Los microporos se forman al estirar (MDO) el film cargado con 40–65% de CaCO₃; las partículas se separan del PE generando microporos que dejan pasar vapor pero bloquean el agua líquida.", table: {
-      head: ["MVTR (g/m²/24h)","Clasificación","Aplicación Típica"],
-      rows: [
-        ["< 1000","Baja respirabilidad","Backsheet básico pañal"],
-        ["1000–3000","Media respirabilidad","Backsheet premium pañal, absorbentes"],
-        ["3000–5000","Alta respirabilidad","Ropa interior desechable, absorbentes premium"],
-        ["> 5000","Ultra respirabilidad","Material deportivo, absorbentes de alto rendimiento"]
-      ]
-    }}
+  id:11, code:"M11", icon:"recycle", color:"132 204 22", duration:"6 horas", difficulty:DIFFICULTY.intermedio,
+  title:"Reciclaje y Recuperación de Polímeros",
+  subtitle:"Sistema Erema: aglomeración, extrusión, filtrado y peletizado",
+  summary:"Los refiles y el scrap no se pierden: vuelven a ser pellet y se reincorporan como materia prima, cerrando el ciclo del material.",
+  competencies:["Describir las etapas del proceso Erema","Diagnosticar pellet pegado en la peletizadora","Diferenciar reciclado gofrado y reciclado respirable"],
+  sections:[
+    { h:"11.1 Etapas del Proceso Erema", p:"PCU (aglomeradora): tritura, calienta por fricción, seca y aglomera. Extrusora: funde y homogeniza el material. Desgasificación: extrae humedad y volátiles. Filtrado: retiene contaminantes y partículas no fundidas. Peletizado y secado: pellet listo y ensacado con su identificación. [Fuente: Laboratorio 3D de Materiales, pestaña Erema]" },
+    { h:"11.2 Pellet Pegado en Peletizador (obstrucción)", p:"Verificaciones documentadas: temperatura de agua correcta, debe estar bajo los 20 grados; si el flujo de agua es menor, el intercambiador de calor puede estar tapado y debe cambiarse (si sigue bajo el flujo tras cambiarlo, cambiar también la bomba de agua del intercambiador, que también se tapa); presión del cabezal de cuchillas correcta, bajo 1.5 psi — si está muy alta genera roce excesivo con el cabezal, sube la temperatura de la zona e impide el enfriamiento correcto del pellet, haciendo que se adhieran entre sí. [D]" },
+    { h:"11.3 Reciclado Gofrado vs. Respirable", p:"No son intercambiables entre recetas: usar reciclado respirable en una fórmula que no lo requiere es causa documentada de STM (resistencia) bajo. Ante ese síntoma, el procedimiento documentado indica retirar el reciclado respirable de la receta y reemplazarlo por reciclado gofrado; si persiste el problema, retirar completamente el reciclado y operar con receta 100% virgen. [D]" },
+    { h:"11.4 Reciclado como Causa de Hoyos/Geles", p:"El retiro de reciclado de la estructura de materiales es una acción documentada cuando los hoyos o geles persisten tras revisar filtros, temperaturas, tiempo de mezcla y limpieza de labio — es decir, el reciclado se evalúa después de descartar las causas de proceso más comunes, no como primera sospecha. [D]" }
   ],
-  tips: [
-    { title: "Optimización del Gofrado", body: "Si el film está muy frío al llegar al rodillo de gofrado, el patrón será superficial y puede generar microfracturas. Si está muy caliente, el patrón se 'relaja' y pierde definición (spring-back): ajuste temperatura del chill roll y velocidad. Limpie el rodillo de gofrado con solvente adecuado (heptano o similar) al inicio de cada turno." },
-    { title: "Control de MVTR en Proceso", body: "El MVTR depende principalmente de: % CaCO₃, tamaño de partícula CaCO₃, relación de estiraje y temperatura de proceso. Si el MVTR no alcanza el objetivo, revisar en este orden: % CaCO₃ real vs. receta (dosificador), relación de estiraje (MDO/TDO), temperatura en zona de estiraje. Se mide con ASTM E96 o DIN 53122 — validar el método con el cliente antes de iniciar producción." }
+  tips:[],
+  warnings:[],
+  activity:{ title:"Actividad práctica", description:"Explica por qué una presión de cuchillas sobre 1.5 psi en el peletizador termina generando pellets pegados — sigue la cadena causa-efecto completa." },
+  carousel:[
+    {t:"PCU", d:"Tritura, calienta por fricción, seca y aglomera el material."},
+    {t:"Desgasificación", d:"Extrae humedad y volátiles antes del peletizado."},
+    {t:"Temperatura de agua", d:"Debe estar bajo 20°C en el peletizador. [D]"},
+    {t:"Presión de cuchillas", d:"Bajo 1.5 psi — evita pellets pegados. [D]"},
+    {t:"Reciclado ≠ intercambiable", d:"Gofrado y respirable no son la misma receta. [D]"}
   ],
-  warnings: []
+  explore3d:{ label:"Laboratorio 3D — Proceso Erema", url:"3d/laboratorio.html#erema" },
+  simulatorId:null
 },
 {
-  id: 7, code: "M7", icon: "shield-check", color: "34 197 94", duration: "6 horas",
-  title: "Control de Calidad y Autocontrol",
-  subtitle: "Variables críticas y verificación en el puesto de trabajo",
-  summary: "Qué medir, cómo y con qué frecuencia — y el rol irremplazable del autocontrol del operador.",
-  sections: [
-    { h: "7.1 Variables Críticas de Calidad", table: {
-      head: ["Variable","Método de Medición","Frecuencia","Acción si Fuera de Rango"],
-      rows: [
-        ["Gramaje (g/m²)","Scanner en línea + balanza lab","Continuo / Cada 30 min","Ajustar velocidad tornillo o dosificación"],
+  id:12, code:"M12", icon:"search-check", color:"6 182 212", duration:"8 horas", difficulty:DIFFICULTY.intermedio,
+  title:"Control de Calidad y Laboratorio",
+  subtitle:"Variables críticas, scanner y autocontrol del operador",
+  summary:"Qué medir, cómo y con qué frecuencia — y por qué el autocontrol del operador es la primera línea de defensa de la calidad.",
+  competencies:["Nombrar las variables críticas de calidad y su frecuencia de medición","Calibrar/validar el scanner correctamente","Ejecutar el autocontrol en el puesto de trabajo"],
+  sections:[
+    { h:"12.1 Variables Críticas de Calidad", table:{
+      head:["Variable","Método","Frecuencia","Acción si Fuera de Rango"],
+      rows:[
+        ["Gramaje (g/m²)","Scanner en línea + balanza lab","Continuo / c/30 min","Ajustar velocidad tornillo o dosificación"],
         ["Ancho del film (mm)","Sensor óptico en línea","Continuo","Ajustar labios del cabezal o temperatura"],
         ["Opacidad (%)","Opacímetro Lab (D65)","Cada bobina","Revisar % CaCO₃ y TiO₂"],
-        ["Nivel de corona (dyn/cm)","Tinta test (dyne test)","Inicio producción + cada 2h","Ajustar potencia corona"],
-        ["Dureza de bobina (Shore A)","Medidor de dureza bobina","Cada bobina","Ajustar tensión de bobinado"],
-        ["MVTR (g/m²/24h)","ASTM E96 — Laboratorio","Por lote/producto","Revisar CaCO₃, estiraje, temperatura"],
+        ["Nivel de corona (dyn/cm)","Tinta test","Inicio + cada 2h","Ajustar potencia corona"],
+        ["Dureza de bobina (Shore A)","Medidor de dureza","Cada bobina","Ajustar tensión de bobinado"],
+        ["MVTR (g/m²/24h)","ASTM E96 — Laboratorio","Por lote","Revisar CaCO₃, estiraje, temperatura"],
         ["Resistencia al desgarro (N)","Elmendorf Lab","Por lote","Revisar mezcla de resinas"]
-      ]
-    }},
-    { h: "7.2 Autocontrol del Operador", p: "El autocontrol es la capacidad del operador de verificar la calidad del producto directamente en su puesto. Es la primera línea de defensa de la calidad y no puede ser reemplazada por el laboratorio.", list: [
-      "Inspección visual del film: burbujas, líneas, rasgados, variaciones de opacidad o color en el chill roll.",
-      "Verificación de ancho: medir periódicamente con cinta métrica y comparar con set-point.",
-      "Test corona: aplicar tinta de dyne test según frecuencia establecida y documentar resultado.",
-      "Inspección de bobina: al cortar, inspeccionar visualmente bordes, telescopío, superficie y marcar cualquier anomalía."
-    ]}
+      ]}},
+    { h:"12.2 Scanner — Calibración y Validación", p:"Calibrar con muestras de gramaje conocido al inicio de turno y al cambiar de material. Verificar que el booster de scanner no quede encendido en detenciones (puede acelerar demasiado el ajuste de pernos al partir). Si hay dudas del equipo: resetear el scanner y apagarlo completamente, y solicitar a mantenimiento una calibración a cero con la máquina detenida. [M][D]" },
+    { h:"12.3 Autocontrol del Operador", p:"Inspección visual del film (burbujas, líneas, rasgados, variaciones de opacidad/color en el chill roll), verificación de ancho con cinta métrica, test de corona (dyne test) según frecuencia establecida, e inspección de bobina al cortar (bordes, telescopío, superficie). Es la primera línea de defensa de la calidad y no puede ser reemplazada por el laboratorio. [M]" }
   ],
-  tips: [], warnings: []
+  tips:[],
+  warnings:[],
+  activity:{ title:"Actividad práctica", description:"Elabora un checklist de autocontrol de 5 puntos para tu propio puesto de trabajo, basado en este módulo." },
+  carousel:[
+    {t:"Gramaje", d:"Medición continua + cada 30 min con balanza de laboratorio."},
+    {t:"Dyne test", d:"Al inicio de producción y cada 2 horas."},
+    {t:"Booster de scanner", d:"Apagarlo en detenciones — si no, descontrola el arranque. [D]"},
+    {t:"Calibración a cero", d:"La realiza mantenimiento con la máquina detenida. [D]"},
+    {t:"Autocontrol", d:"No puede ser reemplazado por el laboratorio. [M]"}
+  ],
+  explore3d:null,
+  simulatorId:"sim-espesor"
 },
 {
-  id: 8, code: "M8", icon: "search-check", color: "239 68 68", duration: "8 horas",
-  title: "Solución de Problemas en Extrusión Cast",
-  subtitle: "Metodología de diagnóstico y tabla de problemas frecuentes",
-  summary: "El módulo más denso del curso: metodología de 5 pasos, tabla de 10 problemas frecuentes con causas/acciones, y casos prácticos reales.",
-  sections: [
-    { h: "8.1 Metodología de Diagnóstico", p: "Ante cualquier problema en el proceso, siga siempre este método antes de tomar acciones correctivas:", list: [
-      "1. Describir el problema con precisión: ¿Cuándo empezó? ¿En qué zona del film? ¿Es continuo o intermitente?",
-      "2. Revisar los parámetros del proceso en el DCS/sistema de control: ¿Algo cambió recientemente?",
-      "3. Comparar con la última corrida buena del mismo producto: ¿Qué es diferente?",
-      "4. Aplicar una sola corrección a la vez. Espere el tiempo de respuesta del sistema antes de la siguiente.",
+  id:13, code:"M13", icon:"wrench", color:"239 68 68", duration:"12 horas", difficulty:DIFFICULTY.avanzado,
+  title:"Defectos y Solución de Problemas",
+  subtitle:"El módulo más denso: metodología + 20 casos reales documentados de planta",
+  summary:"Metodología de diagnóstico y el compendio completo de fallas reales de Black Clawson Línea 1/2 y líneas SML, con sus verificaciones documentadas en orden.",
+  competencies:["Aplicar la metodología de 5 pasos de diagnóstico","Resolver al menos 10 de los 20 casos documentados sin apoyo","Usar el Centro de Diagnóstico y registrar la acción tomada"],
+  sections:[
+    { h:"13.1 Metodología de Diagnóstico", list:[
+      "1. Describir el problema con precisión: ¿cuándo empezó? ¿en qué zona del film? ¿continuo o intermitente?",
+      "2. Revisar los parámetros del proceso en el DCS/sistema de control: ¿algo cambió recientemente?",
+      "3. Comparar con la última corrida buena del mismo producto: ¿qué es diferente?",
+      "4. Aplicar una sola corrección a la vez. Esperar el tiempo de respuesta del sistema antes de la siguiente.",
       "5. Documentar: problema, acción tomada, resultado y responsable."
-    ]},
-    { h: "8.3 Casos Prácticos — Ejercicios de Diagnóstico", p: "Caso 1 — Aumento súbito de presión de cabezal: durante la corrida de un film gofrado blanco, la presión sube 40 bar en 10 minutos sin cambios de velocidad ni temperatura. Paso 1: verificar ΔP del screen changer → cambiar filtro si es alto. Paso 2: revisar temperatura del cabezal → posible solidificación parcial. Paso 3: reducir velocidad y observar → posible obstrucción puntual. Paso 4: si nada resuelve, parada programada para inspección.\n\nCaso 2 — Film con líneas longitudinales intermitentes cada 10–15 min: diagnóstico — material degradado que se adhiere y despega del labio del cabezal periódicamente. Acción inmediata: reducir temperatura del cabezal 5°C, aumentar temperatura de zona final de extrusora. Acción correctiva: limpiar labios del die con herramienta de cobre y purgar con LDPE a temperatura alta en la próxima parada." }
-  ],
-  tips: [], warnings: [],
-  problemsTable: {
-    head: ["Problema","Posibles Causas","Acción Correctiva"],
-    rows: [
-      ["Líneas longitudinales","Scratches en labios del die; material solidificado en labio","Limpiar labios con herramienta de cobre; revisar temperatura del die"],
-      ["Variación transversal gramaje","Perfil del die no ajustado; thermal bolts desconfigurados","Ajustar perfil de thermal bolts; verificar temperatura zona por zona"],
-      ["Burbujas o puntos en film","Humedad en resina o CaCO₃; temperatura alta generando gases","Verificar secado de materias primas; revisar temperatura extrusora"],
-      ["Film opaco / turbidez excesiva","Chill roll temp. alta; exceso de CaCO₃; nucleante en exceso","Reducir temperatura chill roll; verificar dosificación"],
-      ["Rasgado en cabezal","Temperatura cabezal baja; velocidad alta; MFI del material variable","Aumentar temperatura del cabezal; reducir velocidad; verificar lote de resina"],
-      ["Telescopío en la bobina","Tensión bobinado alta; variación de ancho; winder descalibrado","Reducir tensión winder; verificar perfil en rampa; verificar ancho del film"],
-      ["Baja adhesión tinta (dyne bajo)","Sistema corona apagado/débil; deslizante en superficie; tratado decaído","Verificar potencia y gap del sistema corona; revisar formulación (erucamida)"],
-      ["Geles en el film","Material degradado en zonas muertas del die; temperatura alta","Purgar el sistema; limpiar el die; revisar temperatura y tiempo de residencia"],
-      ["Variación de MVTR entre bobinas","Variación de % CaCO₃; variación en estiraje; temp. no uniforme MDO","Verificar calibración dosificador; verificar uniformidad del MDO"],
-      ["Ruido anormal en extrusora","Material frío o sólido; cuerpo extraño; desgaste de tornillo","Verificar temperatura Z1; reducir velocidad; inspección inmediata si persiste"]
-    ]
-  }
-},
-{
-  id: 9, code: "M9", icon: "sliders-horizontal", color: "59 130 246", duration: "4 horas",
-  title: "Sistemas de Control y Automatización",
-  subtitle: "Lazos PID e integración Black Clawson vs SML",
-  summary: "Comprender el control PID de temperatura/presión/velocidad y las diferencias de automatización entre ambas tecnologías.",
-  sections: [
-    { h: "9.1 Lazo de Control PID", p: "Los sistemas de control de temperatura, presión y velocidad utilizan controladores PID (Proporcional-Integral-Derivativo). Entender su funcionamiento básico permite al operador interpretar el comportamiento del sistema y ajustar correctamente.", list: [
-      "P (Proporcional): respuesta proporcional al error actual. Mayor ganancia P = respuesta más rápida pero puede oscilar.",
-      "I (Integral): corrige el error acumulado en el tiempo. Elimina el error en estado estacionario.",
-      "D (Derivativo): predice el error futuro. Ayuda a frenar una respuesta demasiado rápida y evitar sobreoscilación."
-    ]},
-    { h: "9.2 Integración Black Clawson vs SML", list: [
-      "Black Clawson: controladores de temperatura locales (Eurotherm, Watlow) y un PLC central de velocidades. Requiere más atención del operador.",
-      "SML: DCS integrado (típicamente Siemens S7 con SCADA) centraliza todo el proceso. Menor intervención manual pero mayor necesidad de entendimiento del sistema informático."
     ]}
   ],
-  tips: [
-    { title: "Interpretación de Comportamiento PID", body: "Si una zona de temperatura oscila repetidamente: la ganancia P está demasiado alta o la D demasiado baja. Si una zona nunca llega exactamente al set-point (error permanente): la ganancia I está muy baja. No modifique los parámetros PID sin autorización del área técnica/mantenimiento — identifique el síntoma y repórtelo." }
+  tips:[],
+  warnings:[],
+  caseStudies:[
+    { title:"STM (resistencia) bajo", steps:["Verificar receta de producción vs. programa.","Inspeccionar el labio del cabezal por rayas o contaminación; limpiar si corresponde.","Controlar tipo y calidad del reciclado (cambiar de saca si hay dudas de contaminación/purgas).","Revisar perfil de temperaturas de extrusión según especificación.","Si aplica, retirar reciclado respirable y reemplazar por reciclado gofrado.","Si persiste, retirar completamente el reciclado y operar 100% virgen.","Si no mejora, solicitar autorización de Desarrollo para +2% de alta densidad (Elite 6060) y bajar proporcionalmente el LDPE 722/818."] },
+    { title:"COF (fricción) bajo", steps:["Aumentar presión del rodillo emboss.","Aumentar temperatura del rodillo emboss (+7°C).","Limpiar rodillo emboss.","Limpiar chill roll.","Disminuir % de reciclado dejándolo solo en capa central.","Si continúa, pasar a receta virgen sin reciclado."] },
+    { title:"Tensión máxima pegada (Línea 1 Black Clawson)", steps:["Revisar speed match (valor correcto 1,5 a 3).","Verificar cut boost (15–20 con bobina pequeña / 50–60 con bobina completa).","Verificar Core Size (diámetro de caño).","Verificar W. GAIN (más baja 50–60 en gramajes gruesos, más alta 60–70 en delgados).","Realizar un index del winder.","Resetear el index con reset de equipo drive.","Apagar y encender drives de máquina.","Mantenimiento revisa calibración de celdas de carga con peso patrón."] },
+    { title:"Desviación de gramaje", steps:["Revisar que las MMPP coincidan con la receta de desarrollo ingresada en dosificadores.","Verificar % de baja densidad (722/818) en rango correcto.","Confirmar qué baja densidad se usa; si es 818, avisar a Jefatura para evaluar acción inmediata.","Verificar receta de temperaturas de extrusoras.","Evaluar bajar el carro casting (atrasa cristalización pero reduce ancho utilizable).","Verificar que los aspiradores de resina estén en los contenedores correctos.","Verificar receta de scanner.","Verificar que las MMPP no estén contaminadas.","Realizar GAP de labio con el procedimiento correcto (pernos a 50% de carga, esperar 20 min).","En respirable, verificar NIP de MDO (prueba de la luz).","Verificar que el booster de scanner no quede encendido en detenciones.","Resetear y apagar completamente el scanner.","Solicitar a mantenimiento calibración a cero del scanner (máquina detenida)."] },
+    { title:"Hoyos o geles en el film", steps:["Cambiar filtros de extrusoras.","Aumentar temperaturas de extrusión (si los hoyos son por material no fundido).","Verificar tiempo de mezcla en dosificadores (mínimo 20 s).","Limpiar el labio del cabezal.","Retirar reciclado de la estructura si persiste.","Retirar CaCO₃ si persiste.","Revisar materias primas por contaminación visible y humedad al tacto.","Verificar que las MMPP correspondan a la receta.","Cambiar lote de aditivos o masterbatch blanco.","Verificar que el material no esté rozando en algún punto.","Verificar que el dosificador cargue correctamente.","Limpieza de cabezal y feedblock (detención mayor).","Limpieza de tornillos de extrusión (detención mayor).","Verificar que no se usó una resina alternativa no autorizada (p. ej. 6047 por 4518).","Verificar grado de baja densidad en uso (722 tiene mejor comportamiento que 818 frente a geles/hoyos); si solo hay 818, consultar con Jefatura/Desarrollo bajar su aporte."] },
+    { title:"Desplazamiento en CD (dirección transversal)", steps:["Revisar errores en alguna de las MMPP.","Revisar que la tensión de bobinado sea correcta.","Verificar borde levantado (Lay-on Roll presiona disparejo).","Verificar tiros mal seteados, sobre todo el del Lay-on Roll.","Verificar posición del separador de refil.","Verificar falta de tensión o modo de tensión erróneo.","Revisar celdas de carga descalibradas.","Verificar desviación de gramaje (scanner).","Revisar bordes blandos por mala dispersión de gramaje o autocontrol de pernos sin corregir.","En respirable, verificar NIP de MDO (prueba de la luz)."] },
+    { title:"Corte de tratado y contra-tratado", steps:["Verificar que el material ingrese sin arrugas al rodillo tratador.","Verificar presión pareja del NIP del tratador en ambos lados (o muy baja).","Si subir la presión del NIP no resuelve el contra-tratado, probar bajarla.","Aumentar intensidad de tratado con cuidado (no más de 42 dinas).","Verificar buen estado del rodillo tratador o NIP.","Verificar GAP entre electrodos y rodillo tratador, correcto y parejo (con mantenimiento).","Revisar electrodos sucios (generan arco de tratado inconsistente)."] },
+    { title:"Exceso de aire en el bobinado", steps:["Chequear presión del Lay-on Roll (loading) sin excederla (riesgo de vibraciones).","Subir la tensión levemente.","Verificar las celdas de carga."] },
+    { title:"Deformaciones (cototos) en rollos", steps:["Verificar pernos de scanner encendidos.","Verificar control automático de pernos de scanner encendido.","Verificar que el mapeo sea correcto.","Verificar altura y desplazamiento del carro casting.","Verificar recorrido de lectura del scanner (sin llegar al borde del refil).","Verificar funcionamiento del oscilador.","Verificar carga del Lay-on Roll.","Verificar que los depósitos del dosificador carguen bien.","Verificar que no haya mala mezcla o dosificación equivocada de MMPP.","Verificar buen estado de la goma del emboss.","Verificar presión de emboss (rango 80–120 N/cm).","Regular GAP con laina 6 mm (gofrado) o 0.7 mm (respirable).","Verificar que la materia prima no esté contaminada o húmeda.","Verificar resinas correctas en MMPP y mangueras en posición correcta.","En respirable, verificar temperatura y tiros de MDO correctos.","En respirable, verificar correcto estiramiento de MDO (deben formarse arrugas).","Verificar que el labio esté limpio.","En respirable, verificar NIP de MDO (prueba de la luz)."] },
+    { title:"Cortes de film en máquinas", steps:["En líneas 1 y 2, comprobar que no salpique agua sobre el material extruido a la salida de la matriz.","Confirmar flujo suficiente del cuchillo de agua del rodillo emboss (si no, una zona del emboss sube de temperatura y el material se pega, cortando el film).","Controlar el tiempo de mezcla en dosificador (mínimo 20 s).","Verificar funcionamiento correcto de dosificadores y limpieza/operatividad del sensor de nivel.","Cambiar mallas para descartar hoyos como causa.","Aumentar temperatura en los bordes del cabezal.","Abrir pernos de los extremos del cabezal para mayor espesor en bordes (si quedan muy gruesos y se pegan al emboss, hacer lo contrario: apretar para disminuir espesor).","Confirmar materiales correctos en los contenedores de resina.","Validar receta de materiales del sistema contra la receta física en la máquina.","Revisar exceso de presión del rodillo emboss.","Si hay bajo flujo de agua, revisar y cambiar el intercambiador de calor si está obstruido (prueba: comparar flujo con y sin intercambiador conectado)."] },
+    { title:"Efecto tarro en rollos", steps:["Verificar bordes de bobina (no deben estar levantados).","Verificar que el mapeo esté bien realizado.","Verificar GAP de labio de cabezal.","Retirar deltas de perfil de gramaje al partir una modulación nueva; insertar solo si es necesario.","Si no se resuelve, poner deltas solo en zonas que lo requieran.","Verificar presión y tensión del rodillo en contacto con el rollo (center line).","Pedir alineación del winder y verificar que el Lay-on Roll apriete bien.","Probar bajando levemente tensión y presión del Lay-on Roll (más aire entre capas oculta distorsiones).","En respirable, verificar NIP de MDO (prueba de la luz).","Si nada resuelve, evaluar el estado del rodillo emboss (desgaste, espesor de goma mínimo 5 mm, marcas, rugosidad) y solicitar cambio si corresponde."] },
+    { title:"Efecto estrella en caras de bobinas", steps:["Hacer un mapeo para verificar correcta lectura del scanner en todo el ancho.","Verificar carga/presión del Lay-on Roll en contacto con el rollo.","Evaluar la tensión de bobinado (probar subir y bajar).","Medir espesor aparente en los bordes; si la altura de gofrado difiere, limpiar bordes del chill roll (pueden estar obstruidos).","Si hay bordes muy caídos o levantados tras validar que el scanner mide bien, agregar deltas en los bordes.","Bajar el taper de tensión de bobinado en el winder (alivio de tensión inadecuado).","Revisar desgaste en los bordes del rodillo emboss.","Revisar temperatura de enfriamiento del film tras salir del cabezal (cristalización).","En respirable, verificar NIP de MDO (prueba de la luz).","Verificar si hay deltas instalados y eliminarlos para evaluar si mejoran los rollos (siempre al cambiar medida/gramaje/producto, partir desde cero)."] },
+    { title:"Mapeo del film en líneas SML", steps:["Ir a la opción Producción.","Ir a corrección de alineación en el scanner.","Marcar el film comenzando con el primer perno del mapa (p. ej. perno 3).","Una persona posiciona la mitad del scanner en la marca hecha en el cabezal.","Relacionar en la tabla la medida registrada por el scanner con cada perno sucesivamente.","Realizar el mapeo una sola vez, salvo cambio de MMPP, de medidas de la unidad de cast, o cambio de respirable a gofrado."] },
+    { title:"Bloqueo del film en rollos de PT", steps:["En medidas angostas que van directo a cliente (p. ej. 158 mm), picar al menos 1 rollo por turno cerca del cono y evaluar bloqueo.","Si hay bloqueo, detener la máquina.","Limpieza completa de rodillos tratadores.","Agregar antiblock a la fórmula de materiales.","Bajar parámetros de tensión y presión del Lay-on Roll.","Bajar el tratado al mínimo posible sin salir de especificación."] },
+    { title:"Rayas en el film", steps:["Limpiar el labio del cabezal con paño y pasta de pulir.","Verificar que las materias primas sean las correctas y las mangueras estén en los bins correctos.","Bajar el % de ayuda de proceso (el exceso genera rayas blancas).","Revisar el alta densidad usado (Braskem 3000 documentado como generador de rayas; óptimo HDPE05962).","Si las rayas son transparentes, limpiar labio/cabezal (material degradado) con paño y cera.","Si las rayas son oscuras o blancas, sospechar de un aditivo (p. ej. ayuda de proceso, Braskem 3000).","Revisar suciedad del labio por material degradado acumulado; detener y limpiar ese residuo."] },
+    { title:"Enredos en el emboss", steps:["Verificar temperatura del agua del baño de emboss (si está alta, el film se pega al emboss).","Verificar que el cuchillo de agua entregue suficiente flujo (si está obstruido, sube la temperatura y el film se corta).","Si hay poco flujo, verificar filtros limpios y que el intercambiador de calor no esté tapado."] },
+    { title:"Baja presión de agua — circuito refrigerante extrusora SML (alarma P6)", steps:["Revisar presión del ablandador de agua.","Abrir la llave del circuito del ablandador para comprobar presión.","Si es muy baja, hacer bypass con la llave naranja (agua directa/dura) para salir de la emergencia.","Mantener el bypass hasta completar el ciclo de renovación de agua.","Para acelerar, presionar el botón señalado (aparece un símbolo de llave)."] },
+    { title:"Falla de bomba de vacío (carga de resina a dosificadores)", steps:["Revisar los 2 filtros de la bomba (principal en la bomba, menor sobre el motor).","Revisar el automático de la bomba (puede caerse por temperatura).","Revisar posible pérdida de vacío por tolvas mal cerradas o rejillas.","Revisar que no haya mangueras rotas.","Revisar tolva de baja densidad por trazas/hilachas que obstruyen filtros (LDPE 722/818/853)."] },
+    { title:"Brillo alto en el film", steps:["Aumentar la velocidad de línea.","Aumentar presión en emboss (con precaución).","Subir temperatura del rodillo emboss (ablanda la goma, gofrado más profundo).","Limpiar rodillo emboss.","Cambiar el emboss si la rugosidad está bajo 1 en algún sector."] },
+    { title:"Pellet pegado en recicladora Erema", steps:["Verificar temperatura de agua, debe estar bajo 20°C.","Cambiar intercambiador de calor si el flujo de agua es bajo.","Verificar presión del cabezal de cuchillas (bajo 1.5 psi).","Si el flujo sigue bajo tras cambiar el intercambiador, cambiar también la bomba de agua del intercambiador."] },
+    { title:"Problemas con caras de rollo / bobinado deficiente", steps:["Validar el ancho del refil (uno muy ancho dificulta su estabilidad); ajustarlo antes de la MDO.","Reducir el taper de tensión entre 10% y 20%.","Evaluar el rodillo de apoyo de refil en distintas posiciones.","Verificar que el scanner cubra el 100% del ancho (idealmente algunos cm más del refil).","Revisar espesor del refil y ajustar si está fuera de rango.","Confirmar posición de los deltas; retirarlos ante cambio de formato y evaluar si son necesarios.","Verificar presión uniforme del Lay-on Roll en todo el ancho.","Como última alternativa, ajustar la curvatura de los rodillos banana (con precaución para no desalinear la entrada al winder)."] },
+    { title:"Arrugas en rollos", steps:["Descartar rayas en el film (pueden generar arrugas, sobre todo en gramajes bajos); si las hay, limpiar el cabezal a fondo entre varias personas.","Revisar posición y estiramiento de los rodillos banana.","Verificar tiros aplicador vs. reales.","Verificar tendencia de gramaje del scanner (incluyendo gráfica de los maguire y correcta disposición de MMPP).","Verificar que el scanner se desplace hasta los extremos del material.","Verificar presiones parejas del Lay-on Roll con la línea detenida.","Verificar modo de tensión en modo 1 (Black Clawson).","En respirable, verificar NIP de MDO (prueba de la luz).","Limpieza completa de los rodillos banana hasta su textura natural."] }
   ],
-  warnings: []
+  activity:{ title:"Actividad práctica", description:"Elige 3 de los 20 casos de este módulo y llévalos al Centro de Diagnóstico de la Academia para comparar el flujo. Documenta una diferencia que encuentres entre ambos." },
+  carousel:[
+    {t:"Metodología 5 pasos", d:"Describir → revisar DCS → comparar → una corrección a la vez → documentar."},
+    {t:"20 casos reales", d:"Documentados de Black Clawson Línea 1/2 y líneas SML."},
+    {t:"Prueba de la luz", d:"Aparece en 8+ procedimientos distintos como verificación del NIP de MDO."},
+    {t:"Deltas de scanner", d:"Partir sin ellos en cada cambio de formato."},
+    {t:"Causa raíz vs. síntoma", d:"Varios defectos comparten las mismas causas de fondo."}
+  ],
+  explore3d:{ label:"Ruta del Film — Mapa completo", url:"3d/ruta-del-film.html" },
+  simulatorId:"sim-diagnostico"
 },
 {
-  id: 10, code: "M10", icon: "hard-hat", color: "234 179 8", duration: "3 horas",
-  title: "Organización, Seguridad y Disciplina",
-  subtitle: "Metodología 5S, EPP y gestión del conocimiento",
-  summary: "Cómo mantener el puesto de trabajo ordenado, seguro y con transferencia efectiva de conocimiento entre turnos.",
-  sections: [
-    { h: "10.1 Metodología 5S en el Puesto de Extrusión", table: {
-      head: ["S","Concepto","Aplicación en Extrusión"],
-      rows: [
+  id:14, code:"M14", icon:"hard-hat", color:"234 179 8", duration:"6 horas", difficulty:DIFFICULTY.basico,
+  title:"Seguridad Industrial",
+  subtitle:"Peligros de la extrusión, EPP y conductas subestándar",
+  summary:"Los riesgos reales de la línea — y las medidas de control documentadas. Este módulo se conecta directamente con la app CENTINELA de la planta.",
+  competencies:["Identificar los peligros críticos de una línea de extrusión cast","Aplicar el EPP correcto según la tarea","Reportar condiciones y actos subestándar en CENTINELA"],
+  sections:[
+    { h:"14.1 Peligros Críticos del Proceso", list:[
+      "Quemaduras por contacto con material fundido (200–240°C) en cabezal, extrusora y cambio de filtro.",
+      "Electrocución — sistema corona opera a 10–30 kV; nunca con el encapsulado abierto.",
+      "Exposición a ozono (O₃) del sistema corona — ventilación y detector operativos.",
+      "Atrapamiento en puntos de pellizco: chill roll, emboss, winder, rodillos banana.",
+      "Ruido >85 dB en zonas cercanas a extrusoras.",
+      "Inhalación de polvo (CaCO₃, TiO₂, masterbatch) en bodega y dosificación."
+    ]},
+    { h:"14.2 EPP Mínimo Requerido", list:[
+      "Zapatos de seguridad con punta de acero y suela antideslizante: obligatorio siempre.",
+      "Lentes de seguridad: siempre en el área de producción.",
+      "Tapones auditivos: en zonas con nivel de ruido >85 dB.",
+      "Guantes térmicos: al manipular componentes calientes.",
+      "Careta de protección facial: al cambiar filtros calientes o purgar el cabezal.",
+      "Delantal ignífugo: en limpieza del cabezal con fundido activo."
+    ]},
+    { h:"14.3 Conductas y Condiciones Subestándar", p:"Un acto subestándar es un comportamiento inseguro de una persona; una condición subestándar es un estado inseguro de un equipo o entorno. Ambos se reportan en la app CENTINELA de la planta, con causas, prioridad y seguimiento hasta el cierre." }
+  ],
+  tips:[],
+  warnings:[
+    { title:"Seguridad en cambio de filtro", body:"EPP obligatorio: careta facial completa + guantes térmicos + delantal ignífugo. Nunca abrir el screen changer con presión activa sin despresurizar. [M]" },
+    { title:"Seguridad en tratamiento corona", body:"Ventilación operativa, detector de ozono funcional. Nunca operar con el encapsulado abierto — 10–30 kV, peligro de muerte. [M]" }
+  ],
+  activity:{ title:"Actividad práctica", description:"Entra a CENTINELA (enlace al final de este módulo) y crea un reporte de práctica sobre un riesgo real de tu puesto de trabajo." },
+  carousel:[
+    {t:"EPP térmico", d:"Guantes + careta + delantal ignífugo en zonas de fundido."},
+    {t:"Corona: 10–30 kV", d:"Nunca con el encapsulado abierto."},
+    {t:"Atrapamiento", d:"Chill roll, emboss, winder — puntos de pellizco."},
+    {t:"Ruido >85 dB", d:"Tapones auditivos obligatorios en la zona."},
+    {t:"CENTINELA", d:"Reporta actos y condiciones subestándar con seguimiento hasta el cierre."}
+  ],
+  explore3d:null,
+  simulatorId:null,
+  externalLink:{ label:"Abrir CENTINELA — Seguridad Industrial", url:"../centinela/index.html" }
+},
+{
+  id:15, code:"M15", icon:"clipboard-list", color:"16 185 129", duration:"5 horas", difficulty:DIFFICULTY.basico,
+  title:"Mantenimiento Autónomo",
+  subtitle:"Inspección, limpieza, lubricación y detección temprana",
+  summary:"El mantenimiento autónomo pone al operador como primera línea de detección de anomalías — antes de que se conviertan en fallas mayores.",
+  competencies:["Ejecutar una inspección diaria estructurada","Reconocer señales tempranas de anomalía en el equipo","Documentar correctamente un reporte de falla"],
+  sections:[
+    { h:"15.1 Metodología 5S en el Puesto de Extrusión", table:{
+      head:["S","Concepto","Aplicación en Extrusión"],
+      rows:[
         ["Seiri (Clasificar)","Eliminar lo innecesario","Retirar herramientas no utilizadas del área del cabezal"],
         ["Seiton (Ordenar)","Un lugar para cada cosa","Herramientas de limpieza del die en soporte marcado"],
         ["Seiso (Limpiar)","Limpieza = inspección","Limpieza del chill roll, cableado y guías al inicio del turno"],
         ["Seiketsu (Estandarizar)","Mantener los tres primeros","Check-list de inicio de turno formalizado"],
         ["Shitsuke (Disciplina)","Sostener los cuatro primeros","Auditorías internas periódicas; liderazgo visible"]
-      ]
-    }},
-    { h: "10.2 EPP Mínimo Requerido en Planta de Extrusión", list: [
-      "Zapatos de seguridad con punta de acero y suela antideslizante: obligatorio siempre.",
-      "Lentes de seguridad: siempre en el área de producción.",
-      "Tapones auditivos: en zonas con nivel de ruido >85 dB.",
-      "Guantes térmicos: al manipular componentes calientes (cabezal, extrusora, zona corona).",
-      "Careta de protección facial: al cambiar filtros calientes o al purgar el cabezal.",
-      "Delantal ignífugo: en operaciones de limpieza del cabezal con fundido activo."
-    ]},
-    { h: "10.3 Gestión del Conocimiento y Mejora Continua", p: "El conocimiento técnico en extrusión es altamente tácito: gran parte se adquiere a través de la experiencia práctica.", list: [
-      "Documentar cada incidente y su resolución en el sistema de trazabilidad inmediatamente.",
-      "Participar activamente en el traspaso de turno: comunicar estado de la línea, problemas en curso y acciones tomadas.",
-      "Compartir tips y soluciones con el equipo. La mejora de un turno beneficia a todos los turnos.",
-      "Solicitar recertificación ante cambios significativos de proceso, nuevos materiales o nuevos equipos."
-    ]}
+      ]}},
+    { h:"15.2 Marco General de Inspección Autónoma (needsValidation)", p:"Los siguientes puntos son un marco general de mantenimiento autónomo de la industria y deben ser validados y adaptados con criterios de Mantenimiento de la planta antes de usarse como procedimiento oficial: inspección visual diaria de fugas, ruidos y vibraciones anormales; verificación de puntos de lubricación según plan; reporte inmediato de cualquier anomalía detectada, por menor que parezca; y participación activa en el traspaso de turno, comunicando el estado de la línea." }
   ],
-  tips: [], warnings: []
+  tips:[{ title:"Traspaso de turno", body:"Documentar cada incidente y su resolución inmediatamente, y comunicar en el traspaso de turno el estado de la línea, problemas en curso y acciones tomadas. La mejora de un turno beneficia a todos los turnos. [M]" }],
+  warnings:[],
+  activity:{ title:"Actividad práctica", description:"Completa un check-list de 5S de tu puesto de trabajo usando la tabla de este módulo como base, y marca qué puntos ya cumples y cuáles no." },
+  carousel:[
+    {t:"Seiri", d:"Clasificar — eliminar lo innecesario del área del cabezal."},
+    {t:"Seiso", d:"Limpiar = inspeccionar — limpieza es la primera detección de anomalías."},
+    {t:"Shitsuke", d:"Disciplina para sostener las 4 S anteriores."},
+    {t:"Traspaso de turno", d:"Comunicar estado de línea, problemas en curso, acciones tomadas. [M]"}
+  ],
+  explore3d:null,
+  simulatorId:null
+},
+{
+  id:16, code:"M16", icon:"trending-up", color:"59 130 246", duration:"5 horas", difficulty:DIFFICULTY.avanzado,
+  title:"Optimización y Excelencia Operacional",
+  subtitle:"OEE, scrap, consumo energético y mejora continua",
+  summary:"Cómo convertir el conocimiento técnico de los 15 módulos anteriores en productividad, calidad y seguridad sostenidas en el tiempo.",
+  competencies:["Explicar el concepto de OEE y sus 3 componentes","Relacionar reducción de scrap con las causas vistas en Módulo 13","Proponer una mejora continua basada en datos propios"],
+  sections:[
+    { h:"16.1 OEE — Marco General (needsValidation)", p:"El OEE (Overall Equipment Effectiveness) combina Disponibilidad × Rendimiento × Calidad. Es un marco general de la industria; las metas y fórmulas de cálculo específicas de tu planta (tiempos de cambio, tasas de scrap objetivo, etc.) deben ser confirmadas con Jefatura de Planta antes de usarse como KPI oficial." },
+    { h:"16.2 Reducción de Scrap — Vínculo con Módulo 13", p:"La mayoría de las causas de scrap en extrusión cast están documentadas como casos de diagnóstico en el Módulo 13 (geles, hoyos, desviación de gramaje, cortes de film). Reducir scrap empieza por aplicar sistemáticamente esa metodología de diagnóstico, no por acciones aisladas." },
+    { h:"16.3 Sistemas de Control y PID (contexto)", p:"Entender el lazo de control PID ayuda a interpretar el comportamiento del proceso: ganancia Proporcional alta puede causar oscilación; ganancia Integral baja deja error permanente en el set-point; el Derivativo ayuda a frenar respuestas demasiado rápidas. No modificar parámetros PID sin autorización del área técnica/mantenimiento — identificar el síntoma y reportarlo. [M]" },
+    { h:"16.4 Gestión del Conocimiento", p:"El conocimiento técnico en extrusión es altamente tácito: se adquiere con la experiencia. Documentar cada incidente y su resolución, participar activamente en el traspaso de turno y compartir tips con el equipo son la base de la mejora continua real. [M]" }
+  ],
+  tips:[],
+  warnings:[],
+  activity:{ title:"Actividad práctica", description:"Elige un defecto recurrente de tu línea y describe qué cambiaría en tu forma de documentarlo para que el próximo turno no repita el mismo diagnóstico desde cero." },
+  carousel:[
+    {t:"OEE", d:"Disponibilidad × Rendimiento × Calidad — marco general a validar con Jefatura."},
+    {t:"Scrap", d:"La mayoría de sus causas ya están en el Módulo 13 de diagnóstico."},
+    {t:"PID", d:"No modificar sin autorización — identificar el síntoma y reportarlo. [M]"},
+    {t:"Conocimiento tácito", d:"Se preserva documentando, no solo con la experiencia individual."}
+  ],
+  explore3d:null,
+  simulatorId:null
 }
 ];
 
 /* ---------------------------------------------------------------------
-   CENTRO DE DIAGNÓSTICO — síntomas seleccionables
+   CENTRO DE DIAGNÓSTICO — remapeado a los nuevos ids de módulo (1–16)
    --------------------------------------------------------------------- */
 const DIAGNOSTICS = [
   { id:"geles", label:"Geles en el film", icon:"circle-dot",
-    causes:["Material degradado alojado en zonas muertas del die","Temperatura de proceso excesiva (oxidación / entrecruzamiento)","Tiempo de residencia prolongado en zonas calientes"],
-    critical:["Temperatura de cabezal y extrusora","Tiempo de residencia","ΔP del filtro"],
+    causes:["Material degradado alojado en zonas muertas del die","Temperatura de proceso excesiva","Tiempo de mezcla insuficiente en dosificador (<20 s)","Reciclado o CaCO₃ como causa, tras descartar lo anterior"],
+    critical:["Temperatura de cabezal y extrusora","Tiempo de mezcla en dosificador","Estado de filtros/mallas"],
     priority:"Alta", eta:"30–90 min",
-    actions:["Purgar el sistema con LDPE limpio","Limpiar el die con herramienta de cobre en la próxima parada","Revisar y bajar la temperatura de las zonas calientes 5–10°C","Verificar ΔP del filtro y cambiar si es necesario"],
-    checklist:["¿Hay olor quemado en el cabezal?","¿Cambió recientemente la temperatura de alguna zona?","¿Cuándo fue la última limpieza del die?","¿El ΔP del filtro está dentro de rango?"],
-    module:8
+    actions:["Cambiar filtros/mallas de extrusoras","Aumentar temperaturas de extrusión si son materiales no fundidos","Verificar tiempo de mezcla en dosificador (mínimo 20 s)","Limpiar el labio del cabezal","Retirar reciclado y luego CaCO₃ si persiste, en ese orden"],
+    checklist:["¿Se cambiaron filtros recientemente?","¿El tiempo de mezcla del dosificador es de al menos 20 s?","¿Se verificó que no se usó una resina alternativa no autorizada?","¿Qué grado de baja densidad se está usando (722 u 818)?"],
+    module:13
   },
-  { id:"rayas", label:"Rayas / líneas longitudinales", icon:"minus",
-    causes:["Scratches (rayaduras) en los labios del die","Material solidificado adherido al labio del cabezal"],
-    critical:["Temperatura del die (perfil ±2°C)","Estado superficial de los labios"],
-    priority:"Media", eta:"15–45 min",
-    actions:["Limpiar los labios del die únicamente con herramienta de cobre","Revisar y estabilizar la temperatura del die","Si es intermitente (10–15 min), reducir temp. cabezal 5°C y subir temp. zona final de extrusora"],
-    checklist:["¿Las líneas son continuas o intermitentes?","¿En qué posición transversal aparecen?","¿Se limpiaron los labios en la última parada con herramienta de cobre (no acero)?"],
-    module:8
+  { id:"rayas", label:"Rayas en el film", icon:"minus",
+    causes:["Labio del cabezal sucio o con material degradado","Exceso de ayuda de proceso","Uso de alta densidad Braskem 3000 en vez de HDPE05962"],
+    critical:["Estado superficial del labio","% de ayuda de proceso","Grado de alta densidad en uso"],
+    priority:"Media", eta:"20–60 min",
+    actions:["Limpiar labio del cabezal con paño y pasta de pulir","Bajar % de ayuda de proceso","Revisar si se está usando Braskem 3000 (óptimo documentado: HDPE05962)","Si las rayas son transparentes, limpiar con paño y cera (material degradado)"],
+    checklist:["¿Las rayas son transparentes, oscuras o blancas?","¿Las mangueras de succión están en los bins correctos?","¿Hubo cambio reciente de lote de alta densidad?"],
+    module:13
   },
   { id:"burbujas", label:"Burbujas en el film", icon:"circle",
-    causes:["Humedad en la resina o en el CaCO₃ (>0.1%)","Temperatura de proceso alta generando gases","Sello de vacuum box deteriorado (líneas SML, film <20 μm)"],
+    causes:["Humedad en resina o CaCO₃","Temperatura alta generando gases","Sello de vacuum box deteriorado"],
     critical:["Humedad de materia prima","Temperatura de extrusora","Estado del sello del vacuum box"],
     priority:"Alta", eta:"20–60 min",
-    actions:["Verificar secado de materias primas y del CaCO₃","Revisar temperatura de la extrusora","Inspeccionar el sello del vacuum box si aplica","Almacenar CaCO₃ en condiciones secas (<0.1% humedad)"],
-    checklist:["¿El CaCO₃ se almacenó en condiciones secas?","¿Hubo cambio reciente de lote de resina?","¿El vacuum box tiene el sello en buen estado?"],
-    module:2
+    actions:["Verificar secado de materias primas y CaCO₃","Revisar temperatura de la extrusora","Inspeccionar el sello del vacuum box"],
+    checklist:["¿El CaCO₃ se almacenó en condiciones secas?","¿Hubo cambio reciente de lote de resina?"],
+    module:4
   },
   { id:"roturas", label:"Rotura del film / rasgado en cabezal", icon:"scissors",
-    causes:["Temperatura del cabezal demasiado baja","Velocidad de línea demasiado alta para el material","MFI del lote de resina variable respecto al estándar"],
-    critical:["Temperatura del cabezal (mín. 200°C antes de arrancar)","Velocidad de línea","MFI del lote"],
+    causes:["Temperatura del cabezal demasiado baja","Velocidad de línea demasiado alta","MFI del lote de resina variable"],
+    critical:["Temperatura del cabezal (mín. 200°C)","Velocidad de línea","MFI del lote"],
     priority:"Alta", eta:"10–30 min",
-    actions:["Aumentar la temperatura del cabezal","Reducir la velocidad de línea","Verificar el lote de resina y su MFI real vs especificación"],
-    checklist:["¿La temperatura de todas las zonas del cabezal está sobre 200°C?","¿Se cambió recientemente el lote de resina?","¿La rotura ocurre siempre en la misma zona transversal?"],
-    module:1
+    actions:["Aumentar la temperatura del cabezal","Reducir la velocidad de línea","Verificar el lote de resina y su MFI real"],
+    checklist:["¿La temperatura de todas las zonas del cabezal está sobre 200°C?","¿Se cambió recientemente el lote de resina?"],
+    module:2
   },
-  { id:"corona", label:"Baja corona (dyne bajo)", icon:"zap-off",
-    causes:["Sistema corona apagado o con potencia débil","Deslizante (erucamida) migrado a la superficie","Tratado corona decaído por tiempo transcurrido"],
-    critical:["Potencia del sistema corona (W/m²/min)","Gap electrodo-rodillo","% de erucamida en formulación"],
+  { id:"corona", label:"Baja corona / corte de tratado", icon:"zap-off",
+    causes:["Sistema corona apagado o débil","Material ingresando con arrugas al tratador","NIP de tratador con presión despareja o baja","Intensidad por sobre 42 dinas generando bloqueo"],
+    critical:["Potencia y gap del sistema corona","Presión del NIP del tratador en ambos lados","% de erucamida en formulación"],
     priority:"Media", eta:"15–40 min",
-    actions:["Verificar potencia y gap del sistema corona","Revisar la formulación en busca de exceso de deslizante","Repetir dyne test antes de autorizar despacho","Verificar concentración de ozono y ventilación del área"],
-    checklist:["¿Se realizó el dyne test según frecuencia (cada 2h)?","¿La formulación contiene erucamida sobre 0.15%?","¿Cuánto tiempo pasó desde el tratado hasta la medición?"],
-    module:3
+    actions:["Verificar que el material ingrese sin arrugas al tratador","Verificar presión pareja del NIP en ambos lados (probar subir o bajar)","Aumentar intensidad de tratado con cuidado, sin superar 42 dinas","Revisar electrodos sucios y GAP electrodo-rodillo"],
+    checklist:["¿Se realizó el dyne test según frecuencia (cada 2h)?","¿El material ingresa sin arrugas al tratador?","¿La intensidad de tratado supera las 42 dinas?"],
+    module:8
   },
   { id:"bobinado", label:"Problemas de bobinado / telescopío", icon:"disc",
-    causes:["Tensión de bobinado demasiado alta","Variación de ancho del film","Winder descalibrado (perfil de tensión en rampa incorrecto)"],
-    critical:["Tensión de bobinado (debe decrecer en rampa)","Ancho del film","Dureza de bobina (Shore A)"],
+    causes:["Tensión de bobinado demasiado alta","Variación de ancho del film","Taper (alivio de tensión) inadecuado"],
+    critical:["Tensión de bobinado (rampa)","Ancho del film","Dureza de bobina (Shore A)"],
     priority:"Media", eta:"20–50 min",
-    actions:["Reducir la tensión del winder","Verificar el perfil de tensión en rampa","Verificar el ancho del film con sensor óptico","Medir dureza de bobina (objetivo 30–60 Shore A)"],
-    checklist:["¿La dureza de bobina está entre 30 y 60 Shore A?","¿La tensión decrece a medida que crece el diámetro?","¿El ancho del film es estable?"],
-    module:3
+    actions:["Reducir la tensión del winder","Bajar el taper 10–20%","Verificar el ancho del film con sensor óptico","Medir dureza de bobina (objetivo 30–60 Shore A)"],
+    checklist:["¿La dureza de bobina está entre 30 y 60 Shore A?","¿La tensión decrece a medida que crece el diámetro?"],
+    module:9
   },
   { id:"gramaje", label:"Variación de gramaje", icon:"scale",
-    causes:["Calibración incorrecta del dosificador (volumétrico o gravimétrico)","Perfil del die desajustado (thermal bolts desconfigurados)","Celda de carga con derive (sistemas gravimétricos SML)"],
+    causes:["MMPP no coinciden con receta de desarrollo","% de baja densidad fuera de rango","Perfil del die desajustado","Booster de scanner encendido en detenciones"],
     critical:["Gramaje real vs set-point (±2%)","Calibración del dosificador","Perfil de thermal bolts / tornillos de labio"],
     priority:"Alta", eta:"30–60 min",
-    actions:["Verificar y recalibrar el dosificador con la receta activa","Ajustar el perfil de thermal bolts o tornillos de labio, una zona a la vez","Revisar celdas de carga (SML) si el desvío es del 2–5%"],
-    checklist:["¿Se calibró el dosificador al inicio del turno?","¿El scanner muestra una zona 'alta' o 'baja' específica?","¿Cuándo fue la última revisión de celdas de carga?"],
-    module:3
+    actions:["Verificar MMPP vs receta de desarrollo en dosificadores","Verificar % de baja densidad y qué grado se usa (722/818)","Ajustar el perfil de thermal bolts o tornillos de labio, una zona a la vez","Verificar que el booster de scanner no haya quedado encendido","Resetear y recalibrar el scanner a cero con la máquina detenida"],
+    checklist:["¿Se calibró el dosificador al inicio del turno?","¿El booster de scanner quedó encendido en la última detención?","¿Cuándo fue la última calibración a cero del scanner?"],
+    module:9
   },
-  { id:"degradado", label:"Material degradado", icon:"flame",
-    causes:["Temperatura excesiva o tiempo de residencia prolongado","Zonas muertas en el cabezal donde se acumula material","Termopar descalibrado generando sobrecalentamiento no detectado"],
-    critical:["Temperatura real de cada zona","Tiempo de residencia","Calibración de termopares (revisión mensual)"],
-    priority:"Alta", eta:"30–90 min",
-    actions:["Reducir temperatura de zona 10°C","Aumentar velocidad de tornillo para desalojar material estancado","Purgar con LDPE limpio","Revisar calibración de termopares"],
-    checklist:["¿Hay olor quemado o partes negras/amarillas en el film?","¿Los termopares fueron revisados este mes?","¿Aumentó la presión sin explicación?"],
-    module:1
+  { id:"cototos", label:"Deformaciones (cototos) en rollos", icon:"circle-alert",
+    causes:["Pernos o control automático de scanner apagados","Mapeo incorrecto","Goma de emboss deformada o fuera de rango de presión"],
+    critical:["Presión de emboss (80–120 N/cm)","Estado de la goma del emboss","Mapeo del scanner"],
+    priority:"Media", eta:"30–60 min",
+    actions:["Verificar pernos y control automático de scanner encendidos","Revisar el mapeo","Verificar presión de emboss en rango 80–120 N/cm","Regular GAP con laina 6 mm (gofrado) o 0.7 mm (respirable)","En respirable, verificar NIP de MDO (prueba de la luz)"],
+    checklist:["¿El mapeo se hizo tras el último cambio de formato?","¿La presión del emboss está en 80–120 N/cm?","¿El labio del cabezal está limpio?"],
+    module:9
   },
   { id:"scanner", label:"Scanner fuera de rango", icon:"radar",
-    causes:["Calibración desactualizada del scanner","Muestra de gramaje conocido no verificada al cambiar de material","Falla del sensor (beta, NIR o capacitivo)"],
-    critical:["Fecha de última calibración","Consistencia entre scanner y balanza de laboratorio"],
+    causes:["Calibración desactualizada","Booster quedó encendido en una detención","Falla del sensor"],
+    critical:["Fecha de última calibración","Consistencia scanner vs. balanza de laboratorio"],
     priority:"Media", eta:"20–40 min",
-    actions:["Calibrar con muestras de gramaje conocido","Verificar consistencia contra balanza de laboratorio","Reportar a mantenimiento si el sensor no responde tras calibración"],
-    checklist:["¿Se calibró el scanner al inicio de turno o al cambiar de material?","¿La lectura del scanner coincide con la balanza manual?"],
-    module:3
+    actions:["Calibrar con muestras de gramaje conocido","Apagar el booster si quedó encendido","Resetear y apagar completamente el equipo","Solicitar a mantenimiento calibración a cero (máquina detenida)"],
+    checklist:["¿Se calibró al inicio de turno o al cambiar de material?","¿La lectura coincide con la balanza manual?"],
+    module:12
+  },
+  { id:"bloqueo", label:"Bloqueo del film en rollos de PT", icon:"lock",
+    causes:["Rodillos tratadores sucios","Falta de antiblock en la fórmula","Tensión/presión de Lay-on Roll excesiva"],
+    critical:["Limpieza de rodillos tratadores","% de antiblock","Nivel de tratado"],
+    priority:"Alta", eta:"40–90 min",
+    actions:["Detener la máquina si se confirma bloqueo","Limpieza completa de rodillos tratadores","Agregar antiblock a la fórmula","Bajar tensión y presión del Lay-on Roll","Bajar el tratado al mínimo sin salir de especificación"],
+    checklist:["¿Se picó al menos 1 rollo por turno para evaluar bloqueo (medidas angostas)?","¿Los rodillos tratadores están limpios?"],
+    module:9
   }
 ];
 
 /* ---------------------------------------------------------------------
-   BANCO DE PREGUNTAS — evaluaciones por módulo
-   Tipos: mc (opción múltiple), tf (verdadero/falso)
+   BANCO DE PREGUNTAS — evaluaciones por módulo (ids 1–16)
    --------------------------------------------------------------------- */
 const QUIZZES = {
-  0: [
-    { type:"mc", q:"¿Cuál es la nota mínima de aprobación del curso?", options:["50%","60%","70%","80%"], answer:2 },
-    { type:"tf", q:"La recertificación se realiza cada 6 meses.", answer:true },
-    { type:"mc", q:"¿Qué módulo tiene mayor duración en la malla curricular?", options:["Módulo 1 — Química","Módulo 3 — Equipos del Proceso","Módulo 8 — Solución de Problemas","Módulo 10 — Seguridad"], answer:1 }
-  ],
   1:[
-    { type:"mc", q:"¿Qué mide el Índice de Fluidez (MFI)?", options:["La densidad del polímero","La facilidad de flujo del polímero fundido","La cristalinidad del polímero","El color del film"], answer:1 },
-    { type:"tf", q:"Un polímero pseudoplástico aumenta su viscosidad al aumentar la velocidad de corte.", answer:false },
-    { type:"mc", q:"¿Qué tipo de PE tiene mayor cristalinidad típica?", options:["LDPE","LLDPE","MDPE","HDPE"], answer:3 },
-    { type:"mc", q:"¿Cuál es la temperatura de fundido óptima recomendada para PE en cast?", options:["100–140°C","150–190°C","200–240°C","300–350°C"], answer:2 },
-    { type:"tf", q:"El olor quemado en la boca del cabezal es señal de degradación activa y debe purgarse de inmediato con LDPE limpio.", answer:true }
+    { type:"mc", q:"¿Qué mide el Índice de Fluidez (MFI)?", options:["La densidad del polímero","La facilidad de flujo del polímero fundido","La cristalinidad","El color del film"], answer:1 },
+    { type:"tf", q:"El LDPE 722 tiene, según lo documentado en planta, mejor comportamiento frente a geles y hoyos que el LDPE 818.", answer:true },
+    { type:"mc", q:"¿Qué aditivo migra a la superficie del film y puede afectar el tratado corona?", options:["TiO₂","Erucamida","CaCO₃","Antioxidante primario"], answer:1 },
+    { type:"mc", q:"¿Qué tipo de PE tiene mayor cristalinidad típica?", options:["LDPE","LLDPE","MDPE","HDPE"], answer:3 }
   ],
   2:[
-    { type:"mc", q:"¿Qué función principal cumple el CaCO₃ en el film gofrado/respirable?", options:["Colorante","Opacidad y base de respirabilidad","Sellado térmico","Antiestático"], answer:1 },
-    { type:"tf", q:"La erucamida puede reducir la dyne value del tratado corona con el tiempo.", answer:true },
-    { type:"mc", q:"¿Cuál es el tamaño de partícula típico del CaCO₃ usado en film higiénico?", options:["0.01–0.05 μm","0.7–3.0 μm","10–20 μm","50–100 μm"], answer:1 },
-    { type:"mc", q:"¿Qué capa típica de un film gofrado tiene mayor % de CaCO₃?", options:["Capa A exterior","Capa B core","Capa C interior","Ninguna, se aplica uniforme"], answer:1 }
+    { type:"mc", q:"¿Cuál es la relación L/D típica de las extrusoras de la planta?", options:["10:1 a 15:1","28:1 a 32:1","50:1 a 60:1","5:1 a 8:1"], answer:1 },
+    { type:"tf", q:"Nunca se debe girar el tornillo si alguna zona está por debajo de 160°C para PE.", answer:true },
+    { type:"mc", q:"Un aumento súbito de presión (>50 bar en 5 min) indica típicamente...", options:["Falta de material","Obstrucción de filtro o cabezal","Exceso de velocidad de línea","Baja temperatura ambiente"], answer:1 }
   ],
   3:[
-    { type:"mc", q:"¿Cuál es la relación L/D típica de las extrusoras usadas en estas líneas?", options:["10:1 a 15:1","28:1 a 32:1","50:1 a 60:1","5:1 a 8:1"], answer:1 },
-    { type:"tf", q:"La dosificación gravimétrica es más precisa que la volumétrica.", answer:true },
-    { type:"mc", q:"¿Qué tipo de herramienta debe usarse para limpiar los labios del cabezal plano?", options:["Acero inoxidable","Cobre","Aluminio","Cualquier metal"], answer:1 },
-    { type:"mc", q:"¿Qué principio de medición utiliza el scanner para medir gramaje?", options:["Ultrasonido","Radiación beta","Rayos X duros","Láser de distancia"], answer:1 },
-    { type:"tf", q:"Nunca se debe girar el tornillo si alguna zona está por debajo de 160°C para PE.", answer:true },
-    { type:"mc", q:"¿Qué mesh típico se usa en el filtro para film higiénico?", options:["10–20 mesh","80–150 mesh","400–600 mesh","1–5 mesh"], answer:1 }
+    { type:"mc", q:"¿Con qué laina se regula el GAP del labio para material gofrado?", options:["0.7 mm","2 mm","6 mm","10 mm"], answer:2 },
+    { type:"mc", q:"¿Con qué laina se regula el GAP del labio para material respirable?", options:["0.7 mm","3 mm","6 mm","12 mm"], answer:0 },
+    { type:"tf", q:"Antes de hacer GAP, se deben dejar los pernos con la misma carga (50%) y esperar 20 minutos.", answer:true },
+    { type:"mc", q:"¿Con qué herramienta se debe limpiar el labio del cabezal?", options:["Acero inoxidable","Cobre o bronce","Aluminio","Cualquier metal"], answer:1 }
   ],
   4:[
-    { type:"mc", q:"¿Cuál es la presión de aire mínima requerida para el arranque en Black Clawson?", options:[">2 bar",">4 bar",">6 bar",">10 bar"], answer:2 },
-    { type:"tf", q:"En un cambio de color, se debe purgar con LDPE limpio mínimo 2–3 veces el volumen interno del sistema.", answer:true },
-    { type:"mc", q:"¿Cuál es la presión máxima de operación del cabezal en Black Clawson?", options:["50–100 bar","100–150 bar","250–350 bar","500–600 bar"], answer:2 }
+    { type:"mc", q:"¿Qué efecto tiene una menor temperatura de chill roll sobre la cristalinidad?", options:["La reduce","La aumenta","No tiene efecto","Depende del color"], answer:1 },
+    { type:"tf", q:"Ante la alarma P6 de presión de agua baja en SML, se puede hacer un bypass con la llave naranja para salir de la emergencia.", answer:true }
   ],
   5:[
-    { type:"mc", q:"¿Cuántas recetas puede almacenar el sistema DCS de una línea SML?", options:["10","99","999","Ilimitadas"], answer:2 },
-    { type:"tf", q:"El sistema auto-profile (thermal bolts) estabiliza en 15–20 minutos y no debe encenderse/apagarse repetidamente.", answer:true },
-    { type:"mc", q:"¿Qué es crítico verificar en el vacuum box para films <20 μm?", options:["El color del rodillo","El estado del sello","La velocidad del motor","El voltaje de la corona"], answer:1 }
+    { type:"mc", q:"¿Cuál es el rango de presión de emboss documentado?", options:["10–30 N/cm","40–60 N/cm","80–120 N/cm","150–200 N/cm"], answer:2 },
+    { type:"mc", q:"¿Cuál es el espesor mínimo documentado de la goma del rodillo emboss?", options:["1 mm","5 mm","10 mm","20 mm"], answer:1 },
+    { type:"tf", q:"Si la rugosidad del rodillo emboss está bajo 1 en algún sector, se debe avisar para gestionar su cambio.", answer:true }
   ],
   6:[
-    { type:"mc", q:"¿Qué rango de MVTR corresponde a 'alta respirabilidad'?", options:["<1000 g/m²/24h","1000–3000 g/m²/24h","3000–5000 g/m²/24h",">10000 g/m²/24h"], answer:2 },
-    { type:"tf", q:"Un film demasiado caliente al llegar al rodillo de gofrado pierde definición del patrón (spring-back).", answer:true },
-    { type:"mc", q:"¿Qué norma se usa típicamente para medir MVTR?", options:["ASTM E96","ISO 9001","ASTM D638","ISO 14001"], answer:0 }
+    { type:"mc", q:"¿Qué rango de MVTR corresponde a 'alta respirabilidad'?", options:["<1000","1000–3000","3000–5000",">10000"], answer:2 },
+    { type:"mc", q:"¿Qué verificación aparece repetidamente en los procedimientos de planta para producto respirable?", options:["Color del chill roll","NIP de MDO (prueba de la luz)","Velocidad del winder","Temperatura ambiente"], answer:1 }
   ],
   7:[
-    { type:"mc", q:"¿Con qué frecuencia se debe medir el gramaje según el manual?", options:["Una vez por semana","Continuo / cada 30 min","Una vez por turno","Solo al final del lote"], answer:1 },
-    { type:"tf", q:"El autocontrol del operador puede ser reemplazado completamente por el laboratorio.", answer:false },
-    { type:"mc", q:"¿Qué instrumento se usa para medir resistencia al desgarro?", options:["Opacímetro","Dyne test","Elmendorf","Rhometer"], answer:2 }
+    { type:"mc", q:"¿Cuáles son las 3 etapas de rodillos típicas de una MDO?", options:["Enfriamiento, corte, bobinado","Precalentamiento, estirado, recocido/enfriamiento","Dosificación, mezcla, extrusión","Tratado, corte, embalaje"], answer:1 },
+    { type:"tf", q:"Si pasa luz entre el rodillo NIP y los rodillos metálicos de la MDO, el estiramiento es homogéneo.", answer:false }
   ],
   8:[
-    { type:"mc", q:"¿Cuál es el primer paso de la metodología de diagnóstico?", options:["Aplicar una corrección inmediatamente","Describir el problema con precisión","Llamar a mantenimiento","Detener la línea"], answer:1 },
-    { type:"tf", q:"Se recomienda aplicar varias correcciones a la vez para resolver más rápido un problema.", answer:false },
-    { type:"mc", q:"Geles en el film — ¿cuál es la causa más probable?", options:["Baja tensión de bobinado","Material degradado en zonas muertas del die","Exceso de ventilación","Bajo voltaje de corona"], answer:1 },
-    { type:"mc", q:"Telescopío en la bobina — ¿cuál es una causa típica?", options:["Tensión de bobinado alta","Temperatura de cabezal baja","Exceso de CaCO₃","Filtro sucio"], answer:0 }
+    { type:"mc", q:"¿Cuál es el dyne value típico requerido en materiales higiénicos?", options:["10–15 dyn/cm","20–25 dyn/cm","38–42 dyn/cm","60–70 dyn/cm"], answer:2 },
+    { type:"tf", q:"Se puede subir la intensidad de tratado sin límite para resolver un dyne bajo.", answer:false },
+    { type:"mc", q:"¿Qué verificar primero ante un corte de tratado?", options:["El color del film","Que el material ingrese sin arrugas al tratador","La velocidad de la línea","El tipo de bobina"], answer:1 }
   ],
   9:[
-    { type:"mc", q:"¿Qué componente del PID corrige el error acumulado en el tiempo?", options:["Proporcional (P)","Integral (I)","Derivativo (D)","Ninguno"], answer:1 },
-    { type:"tf", q:"Si una zona de temperatura oscila repetidamente, la ganancia proporcional podría estar demasiado alta.", answer:true },
-    { type:"mc", q:"¿Qué sistema de control es típico en líneas SML modernas?", options:["Relés electromecánicos","DCS con Siemens S7 / SCADA","Solo controladores locales Eurotherm","Ninguno, es manual"], answer:1 }
+    { type:"mc", q:"En tensión máxima pegada (Black Clawson Línea 1), ¿qué valor de speed match es correcto?", options:["0.1 a 0.5","1,5 a 3","10 a 15","50 a 100"], answer:1 },
+    { type:"mc", q:"¿Qué cut boost corresponde a un cambio de bobina pequeña?", options:["15–20","50–60","100–120","200"], answer:0 },
+    { type:"tf", q:"Al cambiar de formato (medida, gramaje o producto), se deben eliminar los deltas y partir desde cero.", answer:true },
+    { type:"mc", q:"¿Qué es el taper en el bobinado?", options:["El diámetro del core","El alivio/caída de la tensión de bobinado","La velocidad del winder","El ancho del refil"], answer:1 }
   ],
   10:[
-    { type:"mc", q:"¿Qué significa la 'S' de Seiso en la metodología 5S?", options:["Clasificar","Ordenar","Limpiar","Disciplina"], answer:2 },
+    { type:"mc", q:"¿Cuál es el tiempo mínimo de mezcla documentado en dosificador?", options:["5 segundos","20 segundos","60 segundos","5 minutos"], answer:1 },
+    { type:"tf", q:"La dosificación gravimétrica es más precisa que la volumétrica.", answer:true },
+    { type:"mc", q:"¿Cuántos filtros tiene la bomba de vacío que alimenta los dosificadores?", options:["1","2","3","4"], answer:1 }
+  ],
+  11:[
+    { type:"mc", q:"¿Bajo qué temperatura debe estar el agua en el peletizador Erema?", options:["10°C","20°C","35°C","50°C"], answer:1 },
+    { type:"mc", q:"¿Cuál es la presión máxima documentada del cabezal de cuchillas del peletizador?", options:["0.5 psi","1.5 psi","5 psi","10 psi"], answer:1 },
+    { type:"tf", q:"El reciclado gofrado y el reciclado respirable son intercambiables entre recetas.", answer:false }
+  ],
+  12:[
+    { type:"mc", q:"¿Con qué frecuencia se debe medir el gramaje según el manual?", options:["Una vez por semana","Continuo / cada 30 min","Una vez por turno","Solo al final del lote"], answer:1 },
+    { type:"tf", q:"El autocontrol del operador puede ser reemplazado completamente por el laboratorio.", answer:false }
+  ],
+  13:[
+    { type:"mc", q:"¿Cuál es el primer paso de la metodología de diagnóstico?", options:["Aplicar una corrección inmediatamente","Describir el problema con precisión","Llamar a mantenimiento","Detener la línea"], answer:1 },
+    { type:"tf", q:"Se recomienda aplicar varias correcciones a la vez para resolver más rápido.", answer:false },
+    { type:"mc", q:"Ante STM bajo, si persiste tras retirar todo el reciclado, ¿qué ajuste de fórmula requiere autorización de Desarrollo?", options:["Bajar temperatura de cabezal","Subir 2% de alta densidad (Elite 6060)","Cambiar el color del masterbatch","Aumentar la velocidad de línea"], answer:1 },
+    { type:"mc", q:"¿Cuál es la primera verificación documentada ante una tensión máxima pegada en Black Clawson Línea 1?", options:["Cambiar el motor","Speed match","Color del film","Temperatura del chill roll"], answer:1 }
+  ],
+  14:[
+    { type:"mc", q:"¿A qué voltaje opera el sistema de tratamiento corona?", options:["1–5 V","10–30 kV","100–200 V","1–5 kV"], answer:1 },
     { type:"tf", q:"Los tapones auditivos son necesarios en zonas con nivel de ruido superior a 85 dB.", answer:true },
     { type:"mc", q:"¿Qué EPP es obligatorio al purgar el cabezal con fundido activo?", options:["Solo lentes de seguridad","Delantal ignífugo y careta facial","Ninguno si el proceso es corto","Solo guantes de algodón"], answer:1 }
+  ],
+  15:[
+    { type:"mc", q:"¿Qué significa la 'S' de Seiso en la metodología 5S?", options:["Clasificar","Ordenar","Limpiar","Disciplina"], answer:2 },
+    { type:"tf", q:"El traspaso de turno debe comunicar el estado de la línea y problemas en curso.", answer:true }
+  ],
+  16:[
+    { type:"mc", q:"¿Qué componentes combina el OEE?", options:["Costo, tiempo y personal","Disponibilidad, rendimiento y calidad","Ventas, producción y logística","Temperatura, presión y velocidad"], answer:1 },
+    { type:"tf", q:"La mayoría de las causas de scrap en extrusión cast ya están documentadas como casos del Módulo 13.", answer:true }
   ]
 };
 
 /* ---------------------------------------------------------------------
-   EXTRUSION AI — base de conocimiento de respuestas (simulada en cliente)
+   EXTRUSION AI — base de conocimiento (ampliada con los 20 casos del docx)
    --------------------------------------------------------------------- */
 const AI_KNOWLEDGE = [
-  { k:["gel","geles"], a:"Los geles se forman por material degradado (oxidación, escisión de cadenas o entrecruzamiento) que se aloja en zonas muertas del cabezal o por temperatura/tiempo de residencia excesivos. Acción inmediata: reducir temperatura 10°C, purgar con LDPE limpio y, en la próxima parada, limpiar el die con herramienta de cobre. Revisa el Centro de Diagnóstico → 'Geles en el film' para el checklist completo." },
-  { k:["gramaje","cambia el gramaje","varía el gramaje","variación de gramaje"], a:"La variación de gramaje suele originarse en: (1) calibración del dosificador (volumétrico o gravimétrico), (2) perfil del die/thermal bolts desajustado, o (3) celdas de carga con derive en sistemas gravimétricos SML. Verifica primero la calibración del dosificador con la receta activa — es la causa más común según el manual." },
-  { k:["scanner","calibrar el scanner","calibración del scanner"], a:"El scanner se calibra con muestras de gramaje conocido al inicio de cada turno y al cambiar de material. Mide gramaje por absorción de radiación beta, composición por infrarrojo NIR y espesor por método capacitivo. Si la lectura no coincide con la balanza de laboratorio, repite la calibración antes de sospechar de una falla de sensor." },
-  { k:["gofrado","mejorar el gofrado","optimizar el gofrado"], a:"Para optimizar el gofrado: mantén el rodillo entre 40–70°C (muy frío = patrón superficial y microfracturas; muy caliente = pérdida de definición o 'spring-back'). Ajusta la presión de gofrado para controlar la profundidad del patrón y limpia el rodillo con solvente adecuado (heptano o similar) al inicio de cada turno." },
-  { k:["presion","presión","aumento de presión","sube la presión"], a:"Un aumento súbito de presión en el cabezal (>50 bar en 5 min) indica típicamente obstrucción del filtro o del cabezal plano, o inicio de degradación con gelificación parcial. Metodología: 1) revisa el ΔP del screen changer, 2) revisa temperatura del cabezal, 3) reduce velocidad y observa la respuesta, 4) si nada resuelve, programa una parada para inspección." },
-  { k:["burbuja","burbujas"], a:"Las burbujas se originan casi siempre por humedad: en la resina, en el CaCO₃ (debe almacenarse con <0.1% de humedad) o por un sello deteriorado del vacuum box en films delgados (<20 μm) de líneas SML. Verifica el secado de materias primas como primer paso." },
-  { k:["mvtr","respirabilidad","respirable"], a:"El MVTR depende principalmente de: % de CaCO₃, tamaño de partícula del CaCO₃, relación de estiraje (MDO/TDO) y temperatura de proceso. Si el MVTR no alcanza el objetivo, revisa en este orden: % CaCO₃ real vs. receta, relación de estiraje, y temperatura en la zona de estiraje. Se mide con ASTM E96 o DIN 53122." },
-  { k:["corona","dyne","tratado corona"], a:"El tratamiento de corona aumenta la energía superficial (dyne value) del film mediante descarga eléctrica de alta frecuencia. El valor típico requerido en materiales higiénicos es 38–42 dyn/cm. El tratado decae con el tiempo, especialmente si hay erucamida (deslizante) en la formulación — siempre verifica el dyne antes del despacho. Precaución: el sistema genera ozono y opera a 10–30 kV; nunca lo operes con el encapsulado abierto." },
-  { k:["temperatura","que temperatura","qué temperatura"], a:"La temperatura de fundido óptima para PE en cast está entre 200–240°C, y no debería superar 260°C para evitar degradación oxidativa (salvo casos excepcionales de máquinas con desgaste mayor de tornillo). El cabezal plano opera típicamente entre 220–240°C con un perfil plano de ±2°C a lo largo de toda la longitud." },
-  { k:["degrada","degradación","degradado"], a:"El polietileno se degrada por oxidación (amarillamiento), escisión de cadenas (mayor fluidez) o entrecruzamiento (geles). Señales: olor quemado, partes negras/amarillas en el film o aumento inexplicable de presión. Acción inmediata: bajar temperatura 10°C, aumentar RPM para desalojar material y purgar con LDPE limpio." },
-  { k:["mfi","indice de fluidez", "índice de fluidez"], a:"El MFI (Melt Flow Index) mide la facilidad de flujo del fundido a 190°C/2.16 kg (g/10 min). Valores más bajos (<1) requieren más presión y dan mayor resistencia mecánica; valores altos (>8) fluyen fácilmente pero dan menor resistencia. Al mezclar resinas de distinto MFI, el MFI efectivo de la mezcla no es un simple promedio lineal." },
-  { k:["black clawson"], a:"Las líneas Black Clawson usan perfiles térmicos más planos (protegen formulaciones con alto CaCO₃), dosificación volumétrica en modelos más antiguos (calibrar cada turno) y ajuste manual del perfil de gramaje con tornillos de labio en incrementos de 1/4 de vuelta." },
-  { k:["sml"], a:"Las líneas SML destacan por su DCS (Siemens S7/SCADA) con hasta 999 recetas, dosificación gravimétrica de alta precisión (±0.1–0.5%), thermal bolts con auto-profile y control en lazo cerrado de gramaje usando el feedback del scanner." },
-  { k:["arranque","arrancar la línea","secuencia de arranque"], a:"La secuencia de arranque de Black Clawson tiene 10 pasos: verificar auxiliares (agua >3 bar, aire >6 bar), calentar zonas, esperar 45–60 min de estabilización térmica, verificar filtro, girar tornillo a 5–10 RPM, subir velocidad en pasos de 5 RPM/min, purgar el cordón inicial, enhebrar en chill roll/winder, ajustar gramaje y activar corona. Ver Módulo 4 para el detalle completo." },
+  { k:["stm bajo","resistencia baja","stm"], a:"Para STM bajo, sigue este orden documentado: 1) verifica la receta vs. el programa de producción, 2) inspecciona el labio del cabezal por rayas/contaminación, 3) controla el tipo y calidad del reciclado (cambia de saca si hay dudas), 4) revisa el perfil de temperaturas, 5) retira el reciclado respirable si aplica (reemplázalo por gofrado), 6) si persiste, retira todo el reciclado y opera 100% virgen, 7) como última instancia, solicita autorización de Desarrollo para +2% de alta densidad Elite 6060. Ver Módulo 13." },
+  { k:["cof bajo","friccion baja","coeficiente de friccion"], a:"Para COF bajo: aumenta presión del emboss, sube temperatura del emboss (+7°C), limpia emboss y chill roll, baja % de reciclado dejándolo solo en capa central, y si persiste pasa a receta virgen. Ver Módulo 5 y 13." },
+  { k:["tension maxima","tension pegada","winder pegado"], a:"Si la tensión máxima queda 'pegada' (Línea 1 Black Clawson): revisa speed match (1,5 a 3), cut boost (15–20 en bobina pequeña, 50–60 en completa), Core Size, W.GAIN (50–60 en gramajes gruesos, 60–70 en delgados), haz un index del winder, resetea el drive, y si nada resuelve pide a mantenimiento calibrar las celdas de carga. Ver Módulo 9." },
+  { k:["gel","geles"], a:"Los geles se forman por material degradado en zonas muertas del die o temperatura/tiempo de residencia excesivos. Acciones documentadas: cambiar filtros, subir temperatura si son no-fundidos, verificar tiempo de mezcla (≥20s), limpiar labio, y si persiste retirar reciclado y luego CaCO₃. Revisa también si se usó una resina alternativa no autorizada. Ver Módulo 13." },
+  { k:["gramaje","desviacion de gramaje","variacion de gramaje"], a:"La desviación de gramaje tiene muchas causas posibles documentadas: MMPP vs receta en dosificadores, % de baja densidad, receta de temperaturas, posición del carro casting, receta de scanner, GAP de labio, NIP de MDO en respirable, y el booster de scanner quedando encendido en detenciones. Revisa en ese orden. Ver Módulo 9 y 13." },
+  { k:["gofrado","mejorar el gofrado","cof","brillo alto"], a:"Rango de presión de emboss documentado: 80–120 N/cm. Rugosidad mínima del rodillo: no puede estar bajo 1. Espesor mínimo de goma: 5 mm. Para brillo alto (no deseado): sube velocidad de línea, presión y temperatura del emboss (con cuidado), limpia el rodillo, y si no resuelve, gestiona su cambio. Ver Módulo 5." },
+  { k:["presion","aumento de presion"], a:"Un aumento súbito de presión en el cabezal (>50 bar en 5 min) indica típicamente obstrucción del filtro o del cabezal. Revisa el ΔP del screen changer primero. Ver Módulo 3." },
+  { k:["burbuja","burbujas"], a:"Las burbujas se originan por humedad en la resina o el CaCO₃, o por un sello deteriorado del vacuum box en film delgado. Ver Módulo 4 y 6." },
+  { k:["mvtr","wvtr","respirabilidad","respirable"], a:"El MVTR/WVTR depende de %CaCO₃, tamaño de partícula, relación de estiraje y temperatura. En todo producto respirable se debe verificar el NIP de MDO con la 'prueba de la luz': si pasa luz entre el NIP y los rodillos metálicos, el estiramiento no es homogéneo. Ver Módulo 6 y 7." },
+  { k:["corona","dyne","tratado","corte de tratado","contra tratado"], a:"El dyne objetivo en materiales higiénicos es 38–42 dyn/cm, sin superar las 42 dinas por riesgo de bloqueo. Para corte de tratado/contra-tratado: verifica que el material ingrese sin arrugas al tratador, revisa la presión del NIP (pareja en ambos lados), y el estado de los electrodos. Ver Módulo 8." },
+  { k:["temperatura","que temperatura"], a:"La temperatura de fundido óptima para PE en cast está entre 200–240°C. El cabezal opera típicamente 220–240°C con perfil plano ±2°C. Nunca girar el tornillo con una zona bajo 160°C. Ver Módulo 2 y 3." },
+  { k:["degrada","degradación","degradado"], a:"Señales: olor quemado, partes negras/amarillas, aumento inexplicable de presión. Acción inmediata: bajar temperatura 10°C, subir RPM para desalojar material, purgar con LDPE limpio. Ver Módulo 2." },
+  { k:["mfi","indice de fluidez"], a:"El MFI mide la facilidad de flujo del fundido a 190°C/2.16 kg. El LDPE 722 muestra mejor comportamiento frente a geles/hoyos que el LDPE 818. Ver Módulo 1." },
+  { k:["rayas"], a:"Para rayas en el film: limpia el labio del cabezal con paño y pasta de pulir, revisa el % de ayuda de proceso (el exceso genera rayas blancas), y verifica si se está usando Braskem 3000 (el óptimo documentado es HDPE05962). Si son transparentes, es material degradado en el labio. Ver Módulo 13." },
+  { k:["cototos","deformaciones en rollos"], a:"Para cototos revisa en orden: pernos y control automático de scanner, mapeo, altura del carro casting, recorrido del scanner, oscilador, carga del Lay-on Roll, estado de la goma del emboss, presión de emboss (80–120 N/cm), GAP de labio, y NIP de MDO en respirable. Ver Módulo 9 y 13." },
+  { k:["efecto tarro","efecto estrella"], a:"Efecto tarro: revisa bordes de bobina, mapeo, GAP de labio, deltas (retíralos al partir modulación nueva), tensión/presión del Lay-on Roll, y en última instancia el estado del rodillo emboss. Efecto estrella: mapeo completo del scanner, tensión de bobinado, espesor en bordes, taper, y desgaste del emboss. Ver Módulo 9." },
+  { k:["bloqueo","bloqueo del film","bloqueo de rollos"], a:"Para bloqueo del film en rollos de PT: detén la máquina, limpieza completa de rodillos tratadores, agrega antiblock a la fórmula, baja tensión/presión del Lay-on Roll y baja el tratado al mínimo sin salir de especificación. Ver Módulo 9." },
+  { k:["erema","reciclaje","reciclado","pellet pegado"], a:"El proceso Erema tiene 5 etapas: PCU (tritura/aglomera), extrusora, desgasificación, filtrado y peletizado. Si el pellet se pega en el peletizador: verifica que el agua esté bajo 20°C, revisa el intercambiador de calor, y que la presión del cabezal de cuchillas esté bajo 1.5 psi. El reciclado gofrado y el respirable no son intercambiables entre recetas. Ver Módulo 11." },
+  { k:["dosificacion","dosificador","bomba de vacio"], a:"El tiempo de mezcla en dosificador debe ser de al menos 20 segundos. Si falla la bomba de vacío: revisa sus 2 filtros, el automático (puede caerse por temperatura), tolvas mal cerradas, mangueras rotas, y las hilachas en la tolva de baja densidad (722/818/853) que obstruyen filtros. Ver Módulo 10." },
+  { k:["mapeo","mapa del film"], a:"El mapeo en líneas SML se hace en Producción → corrección de alineación del scanner: marca el film desde el primer perno (ej. perno 3), posiciona el scanner en esa marca, y relaciona la medida en la tabla. Se hace una sola vez, salvo cambio de MMPP, medidas o producto (respirable/gofrado). Ver Módulo 9." },
+  { k:["arrugas"], a:"Antes de nada, descarta rayas en el film (generan arrugas, sobre todo en gramajes bajos). Luego revisa rodillos banana, tiros, tendencia de gramaje del scanner, presiones del Lay-on Roll, modo de tensión (modo 1 en Black Clawson), y NIP de MDO en respirable. Ver Módulo 9 y 13." },
+  { k:["black clawson","sml"], a:"Black Clawson Línea 1 tiene procedimientos propios documentados (speed match, cut boost, modo de tensión 1). Las líneas SML tienen DCS, dosificación gravimétrica y el procedimiento de mapeo del scanner. Ver Módulos 2, 3 y 9." },
 ];
-const AI_FALLBACK = "No tengo esa respuesta validada en la base de conocimiento del curso todavía. Te recomiendo revisar el módulo correspondiente en 'Módulos' o consultar el Centro de Diagnóstico. Prueba preguntando sobre: geles, gramaje, presión, burbujas, corona, MVTR, temperatura, degradación, MFI, arranque, Black Clawson o SML.";
+const AI_FALLBACK = "No tengo esa respuesta validada en la base de conocimiento de la academia todavía. Revisa el Módulo 13 (Defectos y Solución de Problemas) o el Centro de Diagnóstico. Prueba preguntando sobre: STM bajo, COF bajo, geles, gramaje, gofrado, corona, respirabilidad, cototos, efecto tarro/estrella, bloqueo, Erema, dosificación, mapeo o arrugas.";
 
 /* ---------------------------------------------------------------------
-   NIVELES DE CERTIFICACIÓN
+   NIVELES DE CERTIFICACIÓN (1–5, según brief)
    --------------------------------------------------------------------- */
 const LEVELS = [
-  { id:1, name:"Operador Junior", color:"34 197 94", emoji:"🟢", desc:"Fundamentos del proceso y de los polímeros.", xpRequired:0 },
-  { id:2, name:"Operador Avanzado", color:"0 102 255", emoji:"🔵", desc:"Operación completa de líneas Black Clawson y SML.", xpRequired:400 },
-  { id:3, name:"Técnico Especialista", color:"168 85 247", emoji:"🟣", desc:"Diagnóstico y ajuste fino del proceso.", xpRequired:900 },
-  { id:4, name:"Supervisor de Extrusión", color:"249 115 22", emoji:"🟠", desc:"Gestión integral del proceso y del equipo.", xpRequired:1500 },
-  { id:5, name:"Instructor Certificado", color:"239 68 68", emoji:"🔴", desc:"Capacidad para formar nuevos operadores.", xpRequired:2200 }
+  { id:1, name:"Nivel 1 — Fundamentos", color:"34 197 94", emoji:"🟢", desc:"Módulos 1 y 2 aprobados: química de polímeros y fundamentos del proceso.", xpRequired:0 },
+  { id:2, name:"Nivel 2 — Operador en Formación", color:"0 102 255", emoji:"🔵", desc:"Módulos 3 a 8 aprobados: cast, enfriamiento, gofrado, respirables, MDO y corona.", xpRequired:500 },
+  { id:3, name:"Nivel 3 — Operador Competente", color:"168 85 247", emoji:"🟣", desc:"Módulos 9 a 12 aprobados: bobinado, dosificación, reciclaje y calidad.", xpRequired:1100 },
+  { id:4, name:"Nivel 4 — Operador Avanzado", color:"249 115 22", emoji:"🟠", desc:"Módulo 13 aprobado: diagnóstico experto de los 20 casos documentados.", xpRequired:1800 },
+  { id:5, name:"Nivel 5 — Especialista de Proceso", color:"239 68 68", emoji:"🔴", desc:"Los 16 módulos aprobados: seguridad, mantenimiento autónomo y excelencia operacional.", xpRequired:2600 }
 ];
 
-return { INSTRUCTOR, MODULES, DIAGNOSTICS, QUIZZES, AI_KNOWLEDGE, AI_FALLBACK, LEVELS };
+return { INSTRUCTOR, DIFFICULTY, MODULES, DIAGNOSTICS, QUIZZES, AI_KNOWLEDGE, AI_FALLBACK, LEVELS };
 })();

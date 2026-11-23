@@ -24,12 +24,12 @@
   <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
     <a href="index.html" class="flex items-center gap-2">
       <i data-lucide="atom" class="w-6 h-6 text-cyan-300" style="filter:drop-shadow(0 0 6px #00f3ff)"></i>
-      <span class="nav-logo text-white text-sm sm:text-base">EXTRUSIÓN <span class="text-cyan-300">CAST</span></span>
+      <span class="nav-logo text-white text-sm sm:text-base">ACADEMIA <span class="text-cyan-300">4.0</span></span>
     </a>
     <div class="hidden lg:flex items-center gap-6">
       <a href="index.html" class="nav-link">Inicio</a>
       <a href="modulos.html" class="nav-link active">Módulos</a>
-      <a href="simulador.html" class="nav-link">Simulador</a>
+      <a href="simuladores.html" class="nav-link">Simuladores</a>
       <a href="diagnostico.html" class="nav-link">Diagnóstico</a>
       <a href="evaluaciones.html" class="nav-link">Evaluaciones</a>
       <a href="biblioteca.html" class="nav-link">Biblioteca</a>
@@ -44,7 +44,7 @@
   <div id="mobile-menu" class="lg:hidden px-4 pb-3 flex flex-col gap-3 border-t border-cyan-500/10">
     <a href="index.html" class="nav-link">Inicio</a>
     <a href="modulos.html" class="nav-link">Módulos</a>
-    <a href="simulador.html" class="nav-link">Simulador</a>
+    <a href="simuladores.html" class="nav-link">Simuladores</a>
     <a href="diagnostico.html" class="nav-link">Diagnóstico de Problemas</a>
     <a href="evaluaciones.html" class="nav-link">Evaluaciones</a>
     <a href="biblioteca.html" class="nav-link">Biblioteca Técnica</a>
@@ -58,7 +58,7 @@
 </main>
 
 <footer class="border-t border-cyan-500/10 py-8 text-center text-xs text-slate-500 no-print">
-  © 2026 Academia Extrusión Cast — Contenido desarrollado por Luis Vicencio.
+  © 2026 Academia Industrial de Extrusión 4.0 — Contenido desarrollado por Luis Vicencio.
 </footer>
 
 <script src="assets/course-data.js"></script>
@@ -69,10 +69,10 @@
   const create=(t,c)=>{const e=document.createElement(t); if(c) e.className=c; return e;};
   const params = new URLSearchParams(location.search);
   let id = parseInt(params.get('id'),10);
-  if(isNaN(id)) id = 0;
+  if(isNaN(id)) id = 1;
   const modules = window.COURSE.MODULES;
   const mod = modules.find(m=>m.id===id) || modules[0];
-  document.title = `${mod.code} — ${mod.title} · Academia Extrusión Cast`;
+  document.title = `${mod.code} — ${mod.title} · Academia Industrial de Extrusión 4.0`;
 
   function tableHTML(t){
     return `<div class="overflow-x-auto glass p-0 my-3"><table class="data-table">
@@ -105,12 +105,42 @@
 
   let bodyHTML = mod.sections.map(sectionHTML).join('');
   if(mod.problemsTable){
-    bodyHTML += `<h3 class="text-white font-bold text-lg mt-6 mb-2 flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>8.2 Tabla de Problemas Frecuentes</h3>`;
+    bodyHTML += `<h3 class="text-white font-bold text-lg mt-6 mb-2 flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>Tabla de Problemas Frecuentes</h3>`;
     bodyHTML += tableHTML(mod.problemsTable);
     bodyHTML += `<p class="text-xs text-slate-500 mt-1">¿Necesitas resolver uno de estos problemas ahora? Visita el <a href="diagnostico.html" class="text-cyan-300 underline">Centro de Diagnóstico</a>.</p>`;
   }
+  if(mod.caseStudies){
+    bodyHTML += `<h3 class="text-white font-bold text-lg mt-6 mb-3 flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>Casos Documentados de Planta (${mod.caseStudies.length})</h3>`;
+    bodyHTML += `<div class="space-y-2" id="case-studies-wrap">` + mod.caseStudies.map((cs,i)=>`
+      <details class="glass p-0 overflow-hidden" style="background:rgba(255,255,255,.02)">
+        <summary class="cursor-pointer px-4 py-3 text-white font-semibold text-sm flex items-center gap-2 select-none">
+          <span class="chip" style="font-size:.6rem">${i+1}</span> ${cs.title}
+        </summary>
+        <div class="px-4 pb-4 pt-1">
+          <ol class="space-y-1.5">${cs.steps.map((s,j)=>`<li class="text-slate-300 text-sm leading-relaxed flex gap-2"><span class="text-red-400 font-orbitron font-bold text-xs flex-shrink-0 mt-0.5">${j+1}</span><span>${s}</span></li>`).join('')}</ol>
+        </div>
+      </details>`).join('') + `</div>`;
+    bodyHTML += `<p class="text-xs text-slate-500 mt-2">Casos reales documentados de planta — también disponibles en el <a href="diagnostico.html" class="text-cyan-300 underline">Centro de Diagnóstico</a>.</p>`;
+  }
   const tipsHTML = mod.tips.map(t=>calloutHTML('tip', t)).join('');
   const warnHTML = mod.warnings.map(w=>calloutHTML('warning', w)).join('');
+  const competenciesHTML = mod.competencies ? `<div class="flex flex-wrap gap-2 mt-3">${mod.competencies.map(c=>`<span class="chip"><i data-lucide="target" class="w-3 h-3 inline mr-1"></i>${c}</span>`).join('')}</div>` : '';
+  const carouselHTML = mod.carousel ? `
+    <h3 class="text-white font-bold text-sm mt-8 mb-3 flex items-center gap-2"><i data-lucide="layers" class="w-4 h-4 text-cyan-300"></i> Conocimiento rápido</h3>
+    <div class="marquee py-1"><div class="marquee-track" style="animation-duration:${mod.carousel.length*5}s">${mod.carousel.concat(mod.carousel).map(c=>`
+      <div class="marquee-card glass p-3" style="width:210px">
+        <div class="text-cyan-300 font-bold text-xs mb-1">${c.t}</div>
+        <div class="text-slate-400 text-[0.7rem] leading-snug">${c.d}</div>
+      </div>`).join('')}</div></div>` : '';
+  const activityHTML = mod.activity ? `
+    <div class="glass p-5 mt-6" style="border-left:3px solid rgb(${mod.color})">
+      <h3 class="text-white font-bold text-sm mb-1.5 flex items-center gap-2"><i data-lucide="pencil-ruler" class="w-4 h-4" style="color:rgb(${mod.color})"></i> ${mod.activity.title}</h3>
+      <p class="text-slate-300 text-sm leading-relaxed">${mod.activity.description}</p>
+    </div>` : '';
+  const linkButtons = [];
+  if(mod.explore3d) linkButtons.push(`<a href="${mod.explore3d.url}" class="btn btn-outline"><i data-lucide="box" class="w-4 h-4"></i> ${mod.explore3d.label}</a>`);
+  if(mod.simulatorId) linkButtons.push(`<a href="simuladores.html?sim=${mod.simulatorId}" class="btn btn-outline"><i data-lucide="sliders-horizontal" class="w-4 h-4"></i> Ir al Simulador</a>`);
+  if(mod.externalLink) linkButtons.push(`<a href="${mod.externalLink.url}" class="btn btn-outline"><i data-lucide="external-link" class="w-4 h-4"></i> ${mod.externalLink.label}</a>`);
 
   const root = $('#module-root');
   root.innerHTML = `
@@ -125,10 +155,12 @@
           <div class="flex items-center gap-2 mb-2">
             <span class="cat-badge" style="background:rgb(${mod.color} / .18); color:rgb(${mod.color}); border:1px solid rgb(${mod.color} / .4)">${mod.code}</span>
             <span class="chip"><i data-lucide="clock" class="w-3 h-3 inline mr-1"></i>${mod.duration}</span>
+            ${mod.difficulty ? `<span class="chip"><i data-lucide="gauge" class="w-3 h-3 inline mr-1"></i>${mod.difficulty}</span>` : ''}
             ${done ? '<span class="chip" style="border-color:rgba(34,255,159,.5);color:#7dffc4"><i data-lucide="check" class="w-3 h-3 inline mr-1"></i>Completado</span>' : ''}
           </div>
           <h1 class="section-title text-2xl sm:text-3xl text-white mb-2">${mod.title}</h1>
           <p class="text-cyan-200/80 text-sm">${mod.subtitle}</p>
+          ${competenciesHTML}
         </div>
         <div class="mod-icon w-14 h-14 flex items-center justify-center rounded-2xl flex-shrink-0" style="background:rgb(${mod.color} / .15); border:1px solid rgb(${mod.color} / .45)">
           <i data-lucide="${mod.icon}" class="w-7 h-7" style="color:rgb(${mod.color})"></i>
@@ -140,18 +172,22 @@
           <i data-lucide="${done?'refresh-ccw':'check-circle'}" class="w-4 h-4"></i> ${done?'Ya completado — repasar':'Marcar módulo como completado'}
         </button>
         ${quizAvail ? `<a href="evaluaciones.html?modulo=${mod.id}" class="btn btn-outline"><i data-lucide="clipboard-check" class="w-4 h-4"></i> Rendir evaluación</a>` : ''}
+        ${linkButtons.join('\n')}
         <button id="btn-download" class="btn btn-outline"><i data-lucide="download" class="w-4 h-4"></i> Descargar ficha (PDF)</button>
       </div>
     </div>
 
     <article class="glass p-6 sm:p-8 mt-6 fade-up in">
       ${bodyHTML}
+      ${activityHTML}
     </article>
 
     ${tipsHTML || warnHTML ? `<div class="grid md:grid-cols-2 gap-4 mt-6">
       <div>${tipsHTML}</div>
       <div>${warnHTML}</div>
     </div>` : ''}
+
+    ${carouselHTML}
 
     <div class="flex items-center justify-between mt-10 gap-3 no-print">
       ${prev ? `<a href="modulo.html?id=${prev.id}" class="btn btn-outline"><i data-lucide="arrow-left" class="w-4 h-4"></i> ${prev.code}</a>` : '<span></span>'}

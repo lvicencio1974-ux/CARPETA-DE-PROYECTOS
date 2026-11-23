@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Módulos del Curso — Academia Extrusión Cast</title>
+<title>Módulos del Curso — Academia Industrial de Extrusión 4.0</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/lucide@0.460.0"></script>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
@@ -23,12 +23,12 @@
   <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
     <a href="index.html" class="flex items-center gap-2">
       <i data-lucide="atom" class="w-6 h-6 text-cyan-300" style="filter:drop-shadow(0 0 6px #00f3ff)"></i>
-      <span class="nav-logo text-white text-sm sm:text-base">EXTRUSIÓN <span class="text-cyan-300">CAST</span></span>
+      <span class="nav-logo text-white text-sm sm:text-base">ACADEMIA <span class="text-cyan-300">4.0</span></span>
     </a>
     <div class="hidden lg:flex items-center gap-6">
       <a href="index.html" class="nav-link">Inicio</a>
       <a href="modulos.html" class="nav-link">Módulos</a>
-      <a href="simulador.html" class="nav-link">Simulador</a>
+      <a href="simuladores.html" class="nav-link">Simuladores</a>
       <a href="diagnostico.html" class="nav-link">Diagnóstico</a>
       <a href="evaluaciones.html" class="nav-link">Evaluaciones</a>
       <a href="biblioteca.html" class="nav-link">Biblioteca</a>
@@ -43,7 +43,7 @@
   <div id="mobile-menu" class="lg:hidden px-4 pb-3 flex flex-col gap-3 border-t border-cyan-500/10">
     <a href="index.html" class="nav-link">Inicio</a>
     <a href="modulos.html" class="nav-link">Módulos</a>
-    <a href="simulador.html" class="nav-link">Simulador</a>
+    <a href="simuladores.html" class="nav-link">Simuladores</a>
     <a href="diagnostico.html" class="nav-link">Diagnóstico de Problemas</a>
     <a href="evaluaciones.html" class="nav-link">Evaluaciones</a>
     <a href="biblioteca.html" class="nav-link">Biblioteca Técnica</a>
@@ -56,7 +56,7 @@
 <header class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-6">
   <div class="section-kicker mb-2">Malla Curricular Completa</div>
   <h1 class="section-title text-3xl sm:text-4xl text-white mb-3 holo-text">Módulos del Curso</h1>
-  <p class="text-slate-400 max-w-2xl">11 módulos oficiales del manual — desde la química del polímero hasta la evaluación final y certificación. Cada módulo abre una página independiente con contenido, tips del instructor, advertencias de seguridad y una evaluación.</p>
+  <p class="text-slate-400 max-w-2xl">16 módulos — desde la química del polímero hasta la excelencia operacional. Cada módulo es una experiencia completa: contenido técnico, casos reales de planta, actividad práctica, simulador o exploración 3D cuando corresponde, y evaluación.</p>
 
   <div class="mt-5 flex flex-wrap gap-2" id="progress-summary"></div>
 </header>
@@ -74,7 +74,7 @@
 </main>
 
 <footer class="border-t border-cyan-500/10 py-8 text-center text-xs text-slate-500">
-  © 2026 Academia Extrusión Cast — Contenido desarrollado por Luis Vicencio.
+  © 2026 Academia Industrial de Extrusión 4.0 — Contenido desarrollado por Luis Vicencio.
 </footer>
 
 <script src="assets/course-data.js"></script>
@@ -102,8 +102,12 @@
         ${done ? '<i data-lucide="check-circle-2" class="w-4 h-4 text-green-400 flex-shrink-0"></i>' : ''}
       </div>
       <p class="text-slate-400 text-xs mb-3 leading-snug">${m.summary}</p>
+      <div class="flex items-center gap-2 mb-2">
+        <span class="chip" style="font-size:.58rem"><i data-lucide="clock" class="w-3 h-3 inline mr-1"></i>${m.duration}</span>
+        ${m.difficulty ? `<span class="chip" style="font-size:.58rem">${m.difficulty}</span>` : ''}
+      </div>
       <div class="flex items-center justify-between text-[0.65rem] text-cyan-300/80">
-        <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3 h-3"></i> ${m.duration}</span>
+        <span></span>
         <span class="explore-link inline-flex items-center gap-1 font-semibold">Abrir módulo <i data-lucide="arrow-right" class="w-3 h-3"></i></span>
       </div>`;
     grid.appendChild(card);
