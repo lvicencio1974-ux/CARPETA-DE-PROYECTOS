@@ -1047,7 +1047,7 @@
     // guardó en localStorage + el mes que traen los datos cargados (Supabase / Excel).
     // Al cambiar de mes, el mes recién terminado queda como torre cerrada COMPLETA
     // y el mes nuevo parte como torre "en curso" con contorno punteado de proyección.
-    var MONTH_STORE = 'ext_monthly_v1';
+    var MONTH_STORE = 'ext_monthly_v2';   // v2: descarta registros mal asignados por el arrastre del último turno
     function mKey(y,m){ return y+'-'+(m<10?'0':'')+m; }
     function mLabel(k){ return MESES_ES[parseInt(k.slice(5,7),10)-1]+' '+k.slice(2,4); }
     function daysIn(k){ return new Date(Date.UTC(parseInt(k.slice(0,4),10), parseInt(k.slice(5,7),10), 0)).getUTCDate(); }
@@ -1057,11 +1057,28 @@
     try{ stored = JSON.parse(localStorage.getItem(MONTH_STORE)||'{}') || {}; }catch(_e){ stored = {}; }
     Object.keys(stored).forEach(function(k){ if(stored[k] && stored[k].kg>0 && !(hist[k] && hist[k].src==='base') && !(hist[k] && hist[k].src==='prov' && stored[k].kg<hist[k].kg)) hist[k] = stored[k]; });
     var g = data && data.global;
-    if(g && g.periodoFin && g.kgFabricados>0){
-      var dk = g.periodoFin.slice(0,7), dDia = parseInt(g.periodoFin.slice(8,10),10), prevR = hist[dk];
+    // MES DE LOS DATOS = el mes con más kilos en la producción diaria (no la fecha final):
+    // un Excel de noviembre puede traer registros del 1-dic (último turno que cruza la
+    // medianoche) y eso NO debe convertir el total de noviembre en "diciembre".
+    var dataMonth = null, dataKg = 0, dataDia = 0;
+    if(g && g.kgFabricados>0 && (g.periodoFin || g.periodoInicio)){
+      var byM = {};
+      (data.daily||[]).forEach(function(d){ if(d && d.fecha){ var mk=d.fecha.slice(0,7); byM[mk]=(byM[mk]||0)+(d.kg||0); } });
+      var mks = Object.keys(byM).sort(function(a,b){ return byM[b]-byM[a]; });
+      dataMonth = mks.length && byM[mks[0]]>0 ? mks[0] : (g.periodoInicio||g.periodoFin).slice(0,7);
+      var otros = 0; Object.keys(byM).forEach(function(mk){ if(mk!==dataMonth) otros += byM[mk]; });
+      dataKg = Math.max(g.kgFabricados - otros, 0);
+      var finTxt = g.periodoFin || '';
+      if(finTxt.slice(0,7)===dataMonth) dataDia = parseInt(finTxt.slice(8,10),10);
+      else if(finTxt > dataMonth) dataDia = daysIn(dataMonth);        // los datos llegan hasta el mes siguiente → mes completo
+      else dataDia = 1;
+    }
+    if(dataMonth && dataKg>0){
+      var dk = dataMonth, dDia = dataDia, prevR = hist[dk];
+      g = {kgFabricados:dataKg, periodoFin:g.periodoFin, periodoInicio:g.periodoInicio};
       // nunca retroceder: queda el registro que cubre más días (o, a igual día, más kilos);
       // un mes ya escrito en MONTHLY_KG no se toca
-      var mejor = !prevR || (prevR.src==='prov' ? g.kgFabricados>prevR.kg : (prevR.src!=='base' && (dDia>(prevR.dia||0) || (dDia===(prevR.dia||0) && g.kgFabricados>prevR.kg))));
+      var mejor = !prevR || (prevR.src==='prov' ? (g.kgFabricados>prevR.kg || dDia>=daysIn(dk)) : (prevR.src!=='base' && (dDia>(prevR.dia||0) || (dDia===(prevR.dia||0) && g.kgFabricados>prevR.kg))));
       if(mejor){
         hist[dk] = {kg:g.kgFabricados, dia:dDia, src:'data'};
         stored[dk] = hist[dk];
@@ -1089,9 +1106,9 @@
     // mes en curso: acumulado real si los datos son de este mes; si aún no llegan datos
     // (inicio de mes), la proyección usa el ritmo diario del último mes cerrado
     var cr = hist[curKey];
-    var gCur = !!(g && g.periodoFin && g.periodoFin.slice(0,7)===curKey && g.kgFabricados>0);
-    var cur = { m:curLabel, key:curKey, kg: gCur ? g.kgFabricados : ((cr && cr.src==='data') ? cr.kg : null), dia: gCur ? parseInt(g.periodoFin.slice(8,10),10) : ((cr && cr.src==='data') ? cr.dia : null), proj:null, projBase:'' };
-    if(cur.kg!=null && g && g.periodoFin && g.periodoFin.slice(0,7)===curKey){
+    var gCur = !!(dataMonth===curKey && dataKg>0);
+    var cur = { m:curLabel, key:curKey, kg: gCur ? dataKg : ((cr && cr.src==='data') ? cr.kg : null), dia: gCur ? dataDia : ((cr && cr.src==='data') ? cr.dia : null), proj:null, projBase:'' };
+    if(cur.kg!=null && gCur){
       var pr = computeProjection(data);
       if(pr && pr.valid && pr.year===parseInt(curY,10) && pr.month===curM){ cur.proj = pr.kgProyectado; cur.projBase = 'ritmo del mes'; }
     }
