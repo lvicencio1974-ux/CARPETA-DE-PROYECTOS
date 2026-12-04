@@ -1232,8 +1232,8 @@
             '<animate attributeName="cy" values="'+(baseline-8)+';'+(top-4).toFixed(1)+'" dur="'+(2.4+sq*.4).toFixed(2)+'s" begin="'+(sq*.5).toFixed(2)+'s" repeatCount="indefinite"/>'+
             '<animate attributeName="opacity" values="0;1;0" dur="'+(2.4+sq*.4).toFixed(2)+'s" begin="'+(sq*.5).toFixed(2)+'s" repeatCount="indefinite"/></circle>';
         }
-        (top1Idx===i+1 ? [[-tw*1.0,-76,22,0.3],[-tw*2.3,-100,22,0.95]] : (top1Idx===i-1 ? [[tw*1.0,-76,22,0.3],[tw*2.3,-100,22,0.95]] : [[-tw*1.0,-76,22,0.3],[tw*0.95,-72,24,0.95]])).forEach(function(b){ extra += bigFireworkSVG(cx+b[0], Math.max(refTop+b[1], 20), b[2], b[3], FW_COLS); });
-        var pw2 = 150, py2 = top-46, p2x = cx - (prevBest ? 28 : 0);
+        (top1Idx===i+1 ? [[-tw*1.9,-92,20,0.3],[-tw*2.9,-118,20,0.95]] : (top1Idx===i-1 ? [[tw*1.9,-92,20,0.3],[tw*2.9,-118,20,0.95]] : [[-tw*1.9,-92,20,0.3],[tw*1.9,-96,22,0.95]])).forEach(function(b){ extra += bigFireworkSVG(cx+b[0], Math.max(refTop+b[1], 20), b[2], b[3], FW_COLS); });
+        var pw2 = 150, py2 = top-58, p2x = cx - (prevBest ? 28 : 0);
         extra += '<g><rect x="'+(p2x-pw2/2).toFixed(1)+'" y="'+py2.toFixed(1)+'" width="'+pw2+'" height="22" rx="11" fill="rgba(255,200,60,.16)" stroke="#FFD966" stroke-width="1.3"/>'+
           '<text x="'+p2x.toFixed(1)+'" y="'+(py2+15).toFixed(1)+'" font-size="11" font-weight="800" fill="#FFE9A0" text-anchor="middle" letter-spacing="1">'+(prevBest?'★ MEJOR ANTERIOR':'★ 2º MEJOR MES')+'</text></g>';
         valTxt = '<text x="'+cx.toFixed(1)+'" y="'+(top-12).toFixed(1)+'" font-size="14" font-weight="900" fill="#FFE9A0" text-anchor="middle" style="filter:drop-shadow(0 0 7px rgba(255,200,60,.85))">'+fmt(it.kg)+'</text>';
