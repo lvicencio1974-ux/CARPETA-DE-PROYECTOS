@@ -26,63 +26,45 @@ let warnTimer = null, wakeLock = null;
 
 const ASSET_BASE = (()=>{ const sc = document.currentScript && document.currentScript.src; return sc ? sc.replace(/[^/]*$/, '') : 'assets/'; })();
 
-/* ===================== AMBIENT SOUND (Web Audio, low volume) ===================== */
+/* ===================== MÚSICA DEL RECORRIDO =====================
+   Pista de fondo estilo "manual técnico": assets/audio/recorrido.mp3 (loop).
+   Para cambiarla, reemplaza ese archivo por otro .mp3 con el mismo nombre.
+   Baja sola de volumen (ducking) mientras SENTINEL habla o suena un video. */
 const Amb = {
   on: store.get('snt_amb_on') !== '0',
-  ctx: null, master: null, want: false, timer: null,
-  vol: .16,
+  el: null, want: false, timer: null,
+  vol: .32, duck: .12, cur: 0,
   build(){
-    const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return false;
-    const ctx = this.ctx = new AC();
-    const master = this.master = ctx.createGain(); master.gain.value = 0;
-    const comp = ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
-    // dark pad: detuned saws through a slowly breathing low-pass
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420; lp.Q.value = 3; lp.connect(master);
-    const lfo = ctx.createOscillator(); lfo.frequency.value = .05; const lfoG = ctx.createGain(); lfoG.gain.value = 180; lfo.connect(lfoG); lfoG.connect(lp.frequency); lfo.start();
-    [[55,-6],[55,7],[82.41,0],[110,4]].forEach(([f,d])=>{ const o = ctx.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = d; const g = ctx.createGain(); g.gain.value = .045; o.connect(g); g.connect(lp); o.start(); });
-    // airy shimmer
-    const sh = ctx.createGain(); sh.gain.value = .012; sh.connect(master);
-    [659.25, 987.77].forEach(f=>{ const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f; const t = ctx.createGain(); t.gain.value = .5; const tl = ctx.createOscillator(); tl.frequency.value = .11 + Math.random()*.1; const tg = ctx.createGain(); tg.gain.value = .5; tl.connect(tg); tg.connect(t.gain); tl.start(); o.connect(t); t.connect(sh); o.start(); });
-    // filtered noise "air handling"
-    const len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
-    for(let i=0;i<len;i++) d[i] = Math.random()*2 - 1;
-    const n = ctx.createBufferSource(); n.buffer = buf; n.loop = true;
-    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = .6;
-    const ng = ctx.createGain(); ng.gain.value = .018; n.connect(bp); bp.connect(ng); ng.connect(master); n.start();
-    return true;
+    try{ const a = this.el = new Audio(ASSET_BASE + 'audio/recorrido.mp3'); a.loop = true; a.preload = 'auto'; a.volume = 0; return true; }
+    catch(e){ return false; }
   },
-  blip(){
-    if(!this.ctx || !this.want) return;
-    const ctx = this.ctx, t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = 'sine'; o.frequency.setValueAtTime([1318.5, 1567.98, 1760, 2093][Math.floor(Math.random()*4)], t);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.035, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .9);
-    let out = g; if(ctx.createStereoPanner){ const p = ctx.createStereoPanner(); p.pan.value = Math.random()*1.6 - .8; g.connect(p); out = p; }
-    o.connect(g); out.connect(this.master); o.start(t); o.stop(t + 1);
+  target(){ if(!this.want || !this.on) return 0; return (talking || videoTalking) ? this.duck : this.vol; },
+  loop(){
+    clearInterval(this.timer);
+    this.timer = setInterval(()=>{
+      if(!this.el) return;
+      const t = this.target(); this.cur += (t - this.cur) * .12;
+      if(Math.abs(t - this.cur) < .004) this.cur = t;
+      try{ this.el.volume = Math.max(0, Math.min(1, this.cur)); }catch(e){}
+      if(this.cur === 0 && !this.want){ try{ this.el.pause(); }catch(e){} clearInterval(this.timer); this.timer = null; }
+    }, 60);
   },
   start(){
     this.want = true;
     if(!this.on) return;
-    try{
-      if(!this.ctx && !this.build()) return;
-      if(this.ctx.state === 'suspended') this.ctx.resume().catch(()=>{});
-      const t = this.ctx.currentTime; this.master.gain.cancelScheduledValues(t);
-      this.master.gain.setValueAtTime(this.master.gain.value, t); this.master.gain.linearRampToValueAtTime(this.vol, t + 2.5);
-      clearInterval(this.timer); this.timer = setInterval(()=> this.blip(), 4200);
-    }catch(e){}
+    if(!this.el && !this.build()) return;
+    const p = this.el.play(); if(p && p.catch) p.catch(()=>{});
+    this.loop();
   },
-  stop(){
-    this.want = false; clearInterval(this.timer);
-    if(!this.ctx) return;
-    const t = this.ctx.currentTime; this.master.gain.cancelScheduledValues(t);
-    this.master.gain.setValueAtTime(this.master.gain.value, t); this.master.gain.linearRampToValueAtTime(0, t + 1.2);
-  },
+  stop(){ this.want = false; if(this.el) this.loop(); },
   toggle(){
     this.on = !this.on; store.set('snt_amb_on', this.on ? '1' : '0');
-    if(this.on && (mode === 'tour' || mode === 'present')) this.start(); else { const w = this.want; this.stop(); this.want = w; }
+    if(this.on && (mode === 'tour' || mode === 'present')) this.start(); else if(this.el) this.loop();
     paintCtls();
   },
   unlock(){ if(this.want && this.on) this.start(); }
 };
+let videoTalking = false;
 
 /* ===================== AVATAR (minimal energy core) ===================== */
 let avSeq = 0;
@@ -381,8 +363,8 @@ function setVoiceOn(on){ Voice.on = on; store.set('snt_voice_on', on?'1':'0'); i
 function paintCtls(){
   const v = $('#snt-c-voice'), a = $('#snt-c-amb'), m = $('#snt-m-amb');
   if(v){ v.innerHTML = Voice.on ? '<i data-lucide="volume-2"></i><span>Voz</span>' : '<i data-lucide="volume-x"></i><span>Voz apagada</span>'; v.setAttribute('aria-pressed', String(Voice.on)); v.classList.toggle('off', !Voice.on); }
-  if(a){ a.innerHTML = Amb.on ? '<i data-lucide="waves"></i><span>Ambiente</span>' : '<i data-lucide="volume-x"></i><span>Ambiente apagado</span>'; a.setAttribute('aria-pressed', String(Amb.on)); a.classList.toggle('off', !Amb.on); }
-  if(m){ m.innerHTML = Amb.on ? '<i data-lucide="waves"></i>Apagar sonido ambiente' : '<i data-lucide="music"></i>Encender sonido ambiente'; }
+  if(a){ a.innerHTML = Amb.on ? '<i data-lucide="music"></i><span>Música</span>' : '<i data-lucide="volume-x"></i><span>Música apagada</span>'; a.setAttribute('aria-pressed', String(Amb.on)); a.classList.toggle('off', !Amb.on); }
+  if(m){ m.innerHTML = Amb.on ? '<i data-lucide="volume-x"></i>Apagar música del recorrido' : '<i data-lucide="music"></i>Encender música del recorrido'; }
   icons();
 }
 function paintMute(){ paintStatus(); paintCtls(); const b = $('#snt-m-mute'); if(b){ b.innerHTML = Voice.on ? '<i data-lucide="volume-x"></i>Silenciar' : '<i data-lucide="volume-2"></i>Activar voz'; icons(); } }
@@ -422,12 +404,19 @@ async function lockScreen(on){
 function setCard(st, i){
   const c = $('#snt-card'); if(!c) return;
   c.classList.remove('swap'); void c.offsetWidth; c.classList.add('swap');
-  c.classList.remove('has-photo');
+  c.classList.remove('has-photo','has-full');
   if(!st){ c.innerHTML = `<div class="k">Planta 1 · Extrusión cast</div><h2>De la resina al rollo terminado</h2><div class="snt-chips"><span>${TOUR.stages.length} etapas</span><span>Líneas Black Clawson y SML</span></div>`; return; }
-  c.innerHTML = `${st.photo ? `<figure class="snt-photo"><img src="${st.photo}" alt="Foto real: ${st.title}" loading="eager"><figcaption><i></i>Foto real · Planta 1</figcaption></figure>` : ''}
+  const media = st.fullVideo
+      ? `<figure class="snt-photo snt-vid full"><video src="${st.fullVideo}" muted playsinline preload="auto"${st.poster ? ` poster="${st.poster}"` : ''}></video><figcaption><i></i>Video real · Línea SML</figcaption></figure>`
+    : st.video
+      ? `<figure class="snt-photo snt-vid"><video src="${st.video}" muted autoplay loop playsinline preload="auto"></video><figcaption><i></i>Video real · Línea SML</figcaption></figure>`
+    : st.photo ? `<figure class="snt-photo"><img src="${st.photo}" alt="Foto real: ${st.title}" loading="eager"><figcaption><i></i>Foto real · Planta 1</figcaption></figure>` : '';
+  c.innerHTML = `${media}
     <div class="k">Etapa ${String(i+1).padStart(2,'0')} de ${TOUR.stages.length}${st.module?`<span class="mod">Módulo ${String(st.module).padStart(2,'0')}</span>`:''}</div>
     <h2>${st.title}</h2><div class="snt-chips">${st.chips.map(x=>`<span>${x}</span>`).join('')}</div>`;
-  c.classList.toggle('has-photo', !!st.photo);
+  c.classList.toggle('has-photo', !!(st.photo || st.video || st.fullVideo));
+  c.classList.toggle('has-full', !!st.fullVideo);
+  const v = c.querySelector('video'); if(v){ const p = v.play(); if(p && p.catch) p.catch(()=>{}); }
   const lab = $('#snt-callout-lab'); if(lab) lab.textContent = st.title;
 }
 function setProgress(i){
@@ -475,6 +464,7 @@ async function runTour(g){
           if(cu.label){ const lab = $('#snt-callout-lab'); if(lab) lab.textContent = cu.label; }
         }
       }); if(g !== gen) return;
+      if(st.fullVideo){ await playFull(g); if(g !== gen) return; }
       const left = CFG.STAGE_MIN_MS - (Date.now() - t0);
       await sleep(Math.max(CFG.STAGE_GAP_MS, left));
     }
@@ -484,6 +474,17 @@ async function runTour(g){
   }
 }
 
+/* Video completo de la Línea SML: se reproduce entero (sin audio; suena la música). */
+function playFull(g){
+  const v = $('#snt-card video'); if(!v) return Promise.resolve();
+  return new Promise(res=>{
+    let done = false; const fin = ()=>{ if(done) return; done = true; clearInterval(chk); res(); };
+    const chk = setInterval(()=>{ if(g !== gen || v.ended || !v.isConnected) fin(); }, 300);
+    v.addEventListener('ended', fin, { once:true }); v.addEventListener('error', fin, { once:true });
+    setTimeout(fin, ((v.duration && isFinite(v.duration)) ? v.duration : 90) * 1000 + 6000);
+    if(v.paused){ const p = v.play(); if(p && p.catch) p.catch(fin); }
+  });
+}
 function startPresent(){
   gen++; const g = gen; Voice.cancel(); mode = 'present';
   if(window.Sentinel3D) Sentinel3D.stop(); Amb.start();

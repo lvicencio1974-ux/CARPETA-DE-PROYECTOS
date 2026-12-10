@@ -59,21 +59,24 @@ window.SENTINEL_TOUR = {
     { node:"mdo", module:6, photo:"assets/planta/mdo.jpg", title:"MDO: unidad de recorrido",
       chips:["CaCO₃ 40–65 % en peso","Microporos → WVTR","Prueba de la luz en el NIP"],
       say:"En el film respirable, la MDO estira el film entre rodillos que giran cada vez más rápido. Al estirarse, el polímero se despega del carbonato y se abren microporos, que dejan pasar el vapor pero no el agua líquida. Eso se mide como WVTR. Verifica siempre el NIP de la MDO: si pasa luz entre los rodillos, el estiramiento no es homogéneo. Y respeta las protecciones: es una zona con riesgo de atrapamiento." },
-    { node:"cor", module:8, photo:"assets/planta/tratadora.jpg", title:"Tratadora corona",
+    { node:"cor", module:8, video:"assets/video/clip-sml-corona.mp4", photo:"assets/planta/tratadora.jpg", title:"Tratadora corona",
       chips:["38–42 dyn/cm","No superar 42 dinas","Encapsulado siempre cerrado"],
       say:"En la tratadora, una descarga eléctrica activa la superficie del film, para que tintas y adhesivos anclen en el proceso del cliente. El valor típico va entre treinta y ocho y cuarenta y dos dinas. No subas de cuarenta y dos, porque puede generar bloqueo en los rollos. Y nunca operes con el encapsulado abierto." },
-    { node:"scan", module:12, photo:"assets/planta/scanner.jpg", title:"Scanner y control de calidad",
+    { node:"scan", module:12, video:"assets/video/clip-sml-scanner.mp4", photo:"assets/planta/scanner.jpg", title:"Scanner y control de calidad",
       chips:["Gramaje: continuo + lab c/30 min","Cubre el 100 % del ancho","Autocontrol del operador"],
       say:"El scanner recorre el film de lado a lado y mide el gramaje en línea, en todo el ancho. El laboratorio lo complementa con opacidad, nivel de corona, dureza de bobina y WVTR. Pero la primera línea de defensa de la calidad eres tú: el autocontrol del operador en su puesto de trabajo." },
     { node:"dim", module:9, photo:"assets/planta/dimensionado.jpg", title:"Dimensionado y refile",
       chips:["Cuchillas: anchos del cliente","Refile de bordes → reciclado","Revisar ancho y separador de refil"],
       say:"En el dimensionado, las cuchillas cortan el film en los anchos que necesita el cliente y separan el refile de los bordes. Un refile muy ancho dificulta su estabilidad, y la posición del separador de refil debe verificarse. Ese refile no se pierde: va directo a reciclado." },
-    { node:"win", module:9, photo:"assets/planta/winder.jpg", title:"Bobinado (winder)",
+    { node:"win", module:9, video:"assets/video/clip-sml-winder.mp4", photo:"assets/planta/winder.jpg", title:"Bobinado (winder)",
       chips:["Tensión en rampa (taper)","Dureza 30–60 Shore A","Lay-on Roll"],
       say:"El winder bobina el film con una tensión que disminuye a medida que crece el diámetro, para evitar el telescopío. El Lay-on Roll acompaña el rollo con una presión que no se debe exceder. La calidad del bobinado impacta directamente al cliente: es la etapa con más casos documentados en planta." },
     { node:"rec", module:11, photo:"assets/planta/erema.jpg", title:"Reciclado EREMA",
       chips:["PCU (aglomeradora)","Extrusión · filtrado · peletizado","Reciclado gofrado ≠ respirable"],
-      say:"Los refiles y el scrap llegan a la recicladora EREMA. La PCU, o aglomeradora, tritura, calienta y aglomera el material. Luego se extruye, se desgasifica, se filtra y se convierte en pellet, que vuelve a la zona de materias primas cerrando el ciclo. Ojo: el reciclado gofrado y el respirable no son intercambiables entre recetas." }
+      say:"Los refiles y el scrap llegan a la recicladora EREMA. La PCU, o aglomeradora, tritura, calienta y aglomera el material. Luego se extruye, se desgasifica, se filtra y se convierte en pellet, que vuelve a la zona de materias primas cerrando el ciclo. Ojo: el reciclado gofrado y el respirable no son intercambiables entre recetas." },
+    { node:"win", module:9, fullVideo:"assets/video/sml-recorrido-tratadora-winder.mp4", poster:"assets/video/poster-sml-recorrido.jpg", title:"Recorrido real · Línea SML",
+      chips:["Tratadora corona: electrodos","Bobinado: winder y núcleos","Panel del winder"],
+      say:"Ahora mira el recorrido real en la Línea SML. Primero, la tratadora corona con sus electrodos. Luego el film avanza hacia el winder, donde se bobina sobre los núcleos. Y al final, el panel de operación del winder. Todo el detalle está en la Videoteca SML de la plataforma." }
   ]
 };
 
@@ -91,6 +94,8 @@ window.SENTINEL_PRESENT = {
       say:"En el Centro de Diagnóstico eliges el síntoma que ves en la línea y recibes las causas probables y las acciones correctivas documentadas en planta." },
     { href:"evaluaciones.html", icon:"clipboard-check", title:"Evaluaciones",
       say:"En Evaluaciones mides lo aprendido en cada módulo. Con setenta por ciento o más, el módulo queda aprobado y sumas experiencia." },
+    { href:"videoteca.html", icon:"clapperboard", title:"Videoteca SML",
+      say:"En la Videoteca SML tienes videos reales de la línea, ordenados en una matriz de capacitación por módulo: los ves, los marcas como vistos y sumas experiencia." },
     { href:"biblioteca.html", icon:"library", title:"Biblioteca técnica",
       say:"La Biblioteca técnica te permite buscar cualquier tema del curso en segundos." },
     { href:"dashboard.html", icon:"gauge", title:"Panel del alumno",

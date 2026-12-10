@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Videoteca SML — Academia Industrial de Extrusión 4.0</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@0.460.0"></script>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  .vt-player{ position:relative; border-radius:16px; overflow:hidden; border:1px solid rgba(0,243,255,.35); background:#03060c; aspect-ratio:16/9; }
+  .vt-player video{ width:100%; height:100%; display:block; background:#03060c; }
+  .vt-list button{ width:100%; text-align:left; display:flex; gap:.7rem; align-items:center; padding:.55rem; border-radius:12px; border:1px solid transparent; background:transparent; color:#cbd5e1; cursor:pointer; }
+  .vt-list button:hover{ background:rgba(0,243,255,.06); }
+  .vt-list button.on{ border-color:rgba(0,243,255,.55); background:rgba(0,243,255,.08); color:#fff; }
+  .vt-thumb{ position:relative; flex:none; width:96px; aspect-ratio:16/9; border-radius:8px; overflow:hidden; background:#0b1220; border:1px solid rgba(0,243,255,.2); }
+  .vt-thumb img{ width:100%; height:100%; object-fit:cover; }
+  .vt-thumb .d{ position:absolute; right:3px; bottom:3px; font-size:.6rem; background:rgba(0,0,0,.75); color:#fff; padding:0 4px; border-radius:4px; }
+  .vt-thumb .ok{ position:absolute; left:3px; top:3px; width:16px; height:16px; border-radius:50%; background:#22ff9f; color:#022; font-size:.6rem; font-weight:800; display:flex; align-items:center; justify-content:center; }
+  .mx{ border-collapse:separate; border-spacing:0; width:100%; font-size:.78rem; }
+  .mx th, .mx td{ padding:.45rem .4rem; border-bottom:1px solid rgba(0,243,255,.1); text-align:center; white-space:nowrap; }
+  .mx th{ font-family:'Orbitron',sans-serif; font-size:.6rem; letter-spacing:.06em; color:#7dd3fc; font-weight:700; position:sticky; top:0; background:rgba(5,10,20,.96); }
+  .mx td.t{ text-align:left; white-space:normal; min-width:230px; color:#e2e8f0; }
+  .mx tr.row{ cursor:pointer; } .mx tr.row:hover td{ background:rgba(0,243,255,.05); }
+  .mx .dot{ display:inline-block; width:12px; height:12px; border-radius:50%; background:rgba(0,243,255,.85); box-shadow:0 0 8px rgba(0,243,255,.6); }
+  .mx .dot.sec{ background:rgba(123,92,255,.85); box-shadow:0 0 8px rgba(123,92,255,.6); }
+  .mx .st{ font-weight:700; }
+  .mx tr.seen td.t{ color:#86efac; }
+  .lvl{ font-size:.62rem; padding:1px 8px; border-radius:999px; border:1px solid rgba(0,243,255,.35); color:#a5f3fc; }
+  .lvl.lider{ border-color:rgba(168,85,247,.5); color:#d8b4fe; }
+  .vt-bar{ height:8px; border-radius:6px; background:rgba(255,255,255,.08); overflow:hidden; }
+  .vt-bar i{ display:block; height:100%; background:linear-gradient(90deg,#00f3ff,#22ff9f); width:0; transition:width .6s; }
+</style>
+<link rel="stylesheet" href="assets/sentinel.css">
+</head>
+<body>
+<div id="bg-grid-glow"></div><div id="bg-particles"></div><div id="bg-scanline"></div>
+
+<nav id="site-nav">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+    <a href="index.html" class="flex items-center gap-2">
+      <i data-lucide="atom" class="w-6 h-6 text-cyan-300" style="filter:drop-shadow(0 0 6px #00f3ff)"></i>
+      <span class="nav-logo text-white text-sm sm:text-base">ACADEMIA <span class="text-cyan-300">4.0</span></span>
+    </a>
+    <div class="hidden lg:flex items-center gap-6">
+      <a href="index.html" class="nav-link">Inicio</a>
+      <a href="modulos.html" class="nav-link">Módulos</a>
+      <a href="simuladores.html" class="nav-link">Simuladores</a>
+      <a href="diagnostico.html" class="nav-link">Diagnóstico</a>
+      <a href="evaluaciones.html" class="nav-link">Evaluaciones</a>
+      <a href="biblioteca.html" class="nav-link">Biblioteca</a>
+      <a href="videoteca.html" class="nav-link active">Videoteca SML</a>
+      <a href="dashboard.html" class="nav-link">Panel del Alumno</a>
+      <a href="certificado.html" class="nav-link">Certificación</a>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="dashboard.html" class="hidden sm:flex items-center gap-2 chip"><i data-lucide="zap" class="w-3.5 h-3.5 text-cyan-300"></i><span data-xp-value>0</span> XP</a>
+      <button id="nav-toggle" class="lg:hidden text-cyan-200" aria-label="Abrir menú"><i data-lucide="menu" class="w-6 h-6"></i></button>
+    </div>
+  </div>
+  <div id="mobile-menu" class="lg:hidden px-4 pb-3 flex flex-col gap-3 border-t border-cyan-500/10">
+    <a href="index.html" class="nav-link">Inicio</a>
+    <a href="modulos.html" class="nav-link">Módulos</a>
+    <a href="simuladores.html" class="nav-link">Simuladores</a>
+    <a href="diagnostico.html" class="nav-link">Diagnóstico de Problemas</a>
+    <a href="evaluaciones.html" class="nav-link">Evaluaciones</a>
+    <a href="biblioteca.html" class="nav-link">Biblioteca Técnica</a>
+    <a href="videoteca.html" class="nav-link active">Videoteca SML</a>
+    <a href="dashboard.html" class="nav-link">Panel del Alumno</a>
+    <a href="certificado.html" class="nav-link">Certificación</a>
+    <a href="contacto.html" class="nav-link">Contacto</a>
+  </div>
+</nav>
+
+<header class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 pb-6">
+  <div class="section-kicker mb-2">Matriz de Capacitación · Extrusión 4.0</div>
+  <h1 class="section-title text-3xl sm:text-4xl text-white mb-3 holo-text">Videoteca SML</h1>
+  <p class="text-slate-400 max-w-3xl">Videos reales de la Línea SML, conectados con los módulos del curso. Mira cada video, revisa sus puntos clave y queda registrado como visto en tu avance (+10 XP por video).</p>
+  <div class="glass p-4 mt-5 max-w-xl">
+    <div class="flex items-center justify-between text-sm mb-2"><span class="text-white font-bold">Tu avance en la videoteca</span><span class="text-cyan-300" id="vt-count">0 / 0</span></div>
+    <div class="vt-bar"><i id="vt-bar"></i></div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 pb-20">
+  <section class="grid lg:grid-cols-3 gap-5 mb-10">
+    <div class="lg:col-span-2">
+      <div class="vt-player"><video id="vt-video" controls playsinline preload="metadata"></video></div>
+      <div class="glass p-5 mt-4">
+        <div class="flex flex-wrap items-center gap-2 mb-1 text-xs text-slate-400"><span id="vt-series"></span><span>·</span><span id="vt-dur"></span><span id="vt-level" class="lvl"></span></div>
+        <h2 class="text-white font-bold text-xl mb-3" id="vt-title"></h2>
+        <ul class="text-slate-300 text-sm space-y-1.5 mb-4" id="vt-points"></ul>
+        <div class="flex flex-wrap gap-2 mb-4" id="vt-mods"></div>
+        <div class="flex flex-wrap gap-2">
+          <button class="btn btn-outline" type="button" id="vt-prev"><i data-lucide="skip-back" class="w-4 h-4"></i> Anterior</button>
+          <button class="btn btn-green" type="button" id="vt-mark"><i data-lucide="check" class="w-4 h-4"></i> Marcar como visto</button>
+          <button class="btn btn-primary" type="button" id="vt-next">Siguiente <i data-lucide="skip-forward" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+    </div>
+    <aside class="glass p-3 vt-list" id="vt-list" style="max-height:78vh; overflow:auto"></aside>
+  </section>
+
+  <section class="glass p-5 fade-up">
+    <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
+      <div>
+        <div class="section-kicker mb-1">Matriz video × módulo</div>
+        <h2 class="section-title text-xl text-white">Matriz de Capacitación en Video · Línea SML</h2>
+        <p class="text-slate-400 text-sm mt-1">Cada fila es un video; las columnas son los módulos del curso que complementa. Toca una fila para reproducirla.</p>
+      </div>
+      <div class="flex items-center gap-4 text-xs text-slate-400"><span><span class="mx"><span class="dot" style="width:10px;height:10px;display:inline-block;border-radius:50%;background:#00f3ff"></span></span> Módulo principal</span><span><span style="width:10px;height:10px;display:inline-block;border-radius:50%;background:#7b5cff"></span> Complementa</span></div>
+    </div>
+    <div style="overflow:auto; max-height:70vh"><table class="mx" id="vt-matrix"></table></div>
+  </section>
+</main>
+
+<footer class="border-t border-cyan-500/10 py-8 text-center text-xs text-slate-500">
+  © 2026 Academia Industrial de Extrusión 4.0 — Contenido desarrollado por Luis Vicencio.
+</footer>
+
+<script src="assets/course-data.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/videos-data.js"></script>
+<script src="assets/sentinel-data.js"></script>
+<script src="assets/sentinel.js"></script>
+<script>
+(function(){
+  const $ = s=>document.querySelector(s);
+  const KEY = 'sml_videos_v1';
+  const load = ()=>{ try{ return JSON.parse(localStorage.getItem(KEY) || '{}'); }catch(e){ return {}; } };
+  const save = s=>{ try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} };
+  let seen = load();
+  const D = window.SML_VIDEOS, MODS = window.COURSE.MODULES;
+  const all = []; D.series.forEach(s=> s.items.forEach(it=> all.push(Object.assign({ series:s.title }, it))));
+  const esc = t=> String(t).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  let cur = 0;
+
+  function progress(){
+    const n = all.filter(v=>seen[v.id]).length;
+    $('#vt-count').textContent = `${n} / ${all.length} videos vistos`;
+    $('#vt-bar').style.width = (n/all.length*100) + '%';
+  }
+  function markSeen(v){
+    if(seen[v.id]) return;
+    seen[v.id] = { date: new Date().toISOString() }; save(seen);
+    if(window.App && App.addXP) App.addXP(10, 'Video visto: ' + v.title);
+    renderList(); renderMatrix(); progress(); paintMark();
+  }
+  function paintMark(){
+    const v = all[cur], b = $('#vt-mark');
+    b.innerHTML = seen[v.id] ? '<i data-lucide="check-circle-2" class="w-4 h-4"></i> Visto' : '<i data-lucide="check" class="w-4 h-4"></i> Marcar como visto';
+    b.disabled = !!seen[v.id]; b.style.opacity = seen[v.id] ? .7 : 1;
+    if(window.lucide) lucide.createIcons();
+  }
+  function select(i, play){
+    cur = (i + all.length) % all.length; const v = all[cur];
+    const el = $('#vt-video'); el.src = v.file; if(v.poster) el.poster = v.poster; else el.removeAttribute('poster');
+    el.muted = !!v.clip; el.loop = false;
+    if(play){ const p = el.play(); if(p && p.catch) p.catch(()=>{}); }
+    $('#vt-series').textContent = v.series; $('#vt-dur').textContent = v.dur;
+    const lv = $('#vt-level'); lv.textContent = v.level; lv.classList.toggle('lider', /l[ií]der/i.test(v.level));
+    $('#vt-title').textContent = v.title;
+    $('#vt-points').innerHTML = v.points.map(p=>`<li class="flex gap-2"><i data-lucide="chevron-right" class="w-4 h-4 text-cyan-300 flex-shrink-0 mt-0.5"></i><span>${esc(p)}</span></li>`).join('');
+    $('#vt-mods').innerHTML = v.modules.map(id=>{ const m = MODS.find(x=>x.id===id); return m ? `<a class="chip" href="modulo.html?id=${m.id}">${m.code} · ${esc(m.title)}</a>` : ''; }).join('');
+    history.replaceState(null, '', '#' + v.id);
+    renderList(); paintMark();
+  }
+  function renderList(){
+    let html = '';
+    D.series.forEach(s=>{
+      html += `<div class="text-[0.62rem] uppercase tracking-widest text-cyan-300 font-orbitron px-2 pt-3 pb-1">${esc(s.title)}</div>`;
+      s.items.forEach(it=>{
+        const i = all.findIndex(x=>x.id===it.id);
+        html += `<button type="button" data-i="${i}" class="${i===cur?'on':''}"><span class="vt-thumb">${it.poster?`<img src="${it.poster}" alt="" loading="lazy">`:''}<span class="d">${it.dur}</span>${seen[it.id]?'<span class="ok">✓</span>':''}</span><span class="text-sm leading-snug">${esc(it.title)}</span></button>`;
+      });
+    });
+    $('#vt-list').innerHTML = html;
+  }
+  function renderMatrix(){
+    const used = [...new Set(all.flatMap(v=>v.modules))].sort((a,b)=>a-b);
+    const cols = MODS.filter(m=>used.includes(m.id));
+    let h = `<thead><tr><th style="text-align:left">Video</th><th>Nivel</th><th>Dur.</th>${cols.map(m=>`<th title="${esc(m.title)}">${m.code}</th>`).join('')}<th>Estado</th></tr></thead><tbody>`;
+    all.forEach((v,i)=>{
+      h += `<tr class="row ${seen[v.id]?'seen':''}" data-i="${i}"><td class="t">${esc(v.title)}</td><td><span class="lvl ${/l[ií]der/i.test(v.level)?'lider':''}">${esc(v.level)}</span></td><td>${v.dur}</td>`;
+      h += cols.map(m=>{ const k = v.modules.indexOf(m.id); return `<td>${k===0?'<span class="dot"></span>':k>0?'<span class="dot sec"></span>':''}</td>`; }).join('');
+      h += `<td class="st" style="color:${seen[v.id]?'#22ff9f':'#64748b'}">${seen[v.id]?'✓ Visto':'Pendiente'}</td></tr>`;
+    });
+    h += `</tbody><tfoot><tr><td class="t" style="color:#7dd3fc">Videos por módulo</td><td></td><td></td>${cols.map(m=>`<td style="color:#7dd3fc">${all.filter(v=>v.modules.includes(m.id)).length}</td>`).join('')}<td></td></tr></tfoot>`;
+    $('#vt-matrix').innerHTML = h;
+  }
+
+  $('#vt-list').addEventListener('click', e=>{ const b = e.target.closest('[data-i]'); if(b) select(+b.dataset.i, true); });
+  $('#vt-matrix').addEventListener('click', e=>{ const r = e.target.closest('tr.row'); if(r){ select(+r.dataset.i, true); window.scrollTo({ top:0, behavior:'smooth' }); } });
+  $('#vt-prev').addEventListener('click', ()=> select(cur-1, true));
+  $('#vt-next').addEventListener('click', ()=> select(cur+1, true));
+  $('#vt-mark').addEventListener('click', ()=> markSeen(all[cur]));
+  const vid = $('#vt-video');
+  vid.addEventListener('timeupdate', ()=>{ if(vid.duration && vid.currentTime / vid.duration > .9) markSeen(all[cur]); });
+  vid.addEventListener('ended', ()=>{ markSeen(all[cur]); if(cur < all.length-1 && all[cur+1].series === all[cur].series) setTimeout(()=> select(cur+1, true), 1200); });
+  // la música/voz de SENTINEL no compite con el video
+  vid.addEventListener('play', ()=>{ if(window.SENTINEL && SENTINEL.stopSpeaking) SENTINEL.stopSpeaking(); if(window.SENTINEL && SENTINEL.hold) SENTINEL.hold(true); });
+  ['pause','ended'].forEach(ev=> vid.addEventListener(ev, ()=>{ if(window.SENTINEL && SENTINEL.hold) SENTINEL.hold(false); }));
+
+  const start = all.findIndex(v=>'#'+v.id === location.hash);
+  renderMatrix(); progress(); select(start >= 0 ? start : 0, false);
+  if(window.lucide) lucide.createIcons();
+})();
+</script>
+</body>
+</html>
