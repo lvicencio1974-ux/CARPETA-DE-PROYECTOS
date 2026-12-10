@@ -24,6 +24,7 @@
     .cert-frame *{ color:#000 !important; text-shadow:none !important; }
   }
 </style>
+<link rel="stylesheet" href="assets/sentinel.css">
 </head>
 <body>
 <div id="bg-grid-glow"></div><div id="bg-particles"></div><div id="bg-scanline"></div>
@@ -64,10 +65,27 @@
 <header class="max-w-5xl mx-auto px-4 sm:px-6 pt-10 pb-4 no-print">
   <div class="section-kicker mb-2">Certificación Profesional</div>
   <h1 class="section-title text-3xl sm:text-4xl text-white mb-3 holo-text">Tu Certificado</h1>
-  <p class="text-slate-400 max-w-2xl text-sm">Completa los 16 módulos del curso para desbloquear tu certificado profesional en PDF con código QR, número único y firma del instructor.</p>
+  <p class="text-slate-400 max-w-2xl text-sm">Cada módulo aprobado te entrega un <strong class="text-white">informe de estudios aprobados</strong> y un <strong class="text-white">diploma</strong> en PDF, listos para imprimir. Al completar los 17 módulos se desbloquea tu <strong class="text-white">diploma de especialización</strong> con código QR, número único y firma del instructor.</p>
 </header>
 
 <main class="max-w-3xl mx-auto px-4 sm:px-6 pb-20">
+  <section id="por-modulo" class="mb-10 no-print">
+    <div class="glass p-5 mb-5">
+      <label for="cert-name-input" class="text-white font-bold text-sm flex items-center gap-2"><i data-lucide="user-pen" class="w-4 h-4 text-cyan-300"></i> Nombre que aparecerá en tus certificados</label>
+      <div class="flex flex-wrap items-center gap-3 mt-3">
+        <input id="cert-name-input" type="text" autocomplete="name" placeholder="Nombre y apellido" class="flex-1 min-w-[220px] bg-slate-900/70 border border-cyan-500/30 rounded-lg px-3 py-2.5 text-base text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400">
+        <span id="cert-name-ok" class="text-xs text-green-300"></span>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-end justify-between gap-2 mb-3">
+      <div><h2 class="section-title text-xl text-white">Certificados por módulo</h2>
+      <p class="text-slate-400 text-sm">Aprueba la evaluación de un módulo (70% o más) para descargar su informe y su diploma.</p></div>
+      <span id="cert-count" class="chip"></span>
+    </div>
+    <div id="cert-modules" class="grid sm:grid-cols-2 gap-3"></div>
+  </section>
+
+  <h2 class="section-title text-xl text-white mb-3 no-print">Diploma de especialización</h2>
   <div id="progress-gate" class="glass p-5 mb-6 no-print"></div>
 
   <div class="relative">
@@ -83,7 +101,8 @@
   </div>
 
   <div class="flex flex-wrap gap-3 justify-center mt-6 no-print">
-    <button id="btn-print" class="btn btn-primary"><i data-lucide="printer" class="w-4 h-4"></i> Imprimir / Descargar PDF</button>
+    <button id="btn-print" class="btn btn-primary"><i data-lucide="download" class="w-4 h-4"></i> Descargar diploma (PDF)</button>
+    <button id="btn-print2" class="btn btn-outline"><i data-lucide="printer" class="w-4 h-4"></i> Imprimir</button>
     <a href="dashboard.html" class="btn btn-outline"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Ver mi panel</a>
   </div>
 </main>
@@ -94,8 +113,9 @@
 
 <script src="assets/course-data.js"></script>
 <script src="assets/site.js"></script>
-<script src="assets/sentinel-tour.js"></script>
+<script src="assets/sentinel-data.js"></script>
 <script src="assets/sentinel.js"></script>
+<script src="assets/certs.js"></script>
 <script>
 (function(){
   const $=(s,c=document)=>c.querySelector(s);
@@ -185,7 +205,52 @@
     }
   }
 
-  $('#btn-print').addEventListener('click', ()=> window.print());
+  $('#btn-print').addEventListener('click', ()=>{ if(!needName()) Certs.general('save'); });
+  $('#btn-print2').addEventListener('click', ()=>{ if(!needName()) Certs.general('print'); });
+  if(!eligible){ const b2 = $('#btn-print2'); b2.setAttribute('disabled','true'); b2.style.opacity = '.4'; b2.style.pointerEvents = 'none'; }
+
+  /* ---------- per-module certificates ---------- */
+  const nameInput = $('#cert-name-input');
+  nameInput.value = (state.name && state.name !== 'Alumno Invitado') ? state.name : '';
+  function needName(){
+    if(nameInput.value.trim()) return false;
+    nameInput.focus(); nameInput.scrollIntoView({behavior:'smooth', block:'center'});
+    window.App && App.showToast('Escribe tu nombre para emitir tus certificados', 'user-pen');
+    return true;
+  }
+  nameInput.addEventListener('change', ()=>{
+    state.name = nameInput.value.trim() || 'Alumno Invitado';
+    localStorage.setItem('ecast_academy_v1', JSON.stringify(state));
+    const cn = $('#cert-name'); if(cn) cn.textContent = state.name;
+    $('#cert-name-ok').textContent = nameInput.value.trim() ? '✓ Guardado' : '';
+  });
+  const esc = v => String(v).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const grid = $('#cert-modules');
+  let passedCount = 0;
+  grid.innerHTML = window.COURSE.MODULES.map(m=>{
+    const rec = Certs.passRecord(m.id); if(rec) passedCount++;
+    const date = rec ? new Date(rec.date).toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'numeric'}) : '';
+    return `<div class="glass p-4 flex flex-col gap-2" style="border-color:${rec ? 'rgba(34,255,159,.35)' : 'rgba(148,163,184,.18)'}">
+      <div class="flex items-center gap-2">
+        <span class="chip" style="color:rgb(${m.color});border-color:rgb(${m.color} / .45)">${m.code}</span>
+        ${rec ? `<span class="chip" style="color:#7dffc4;border-color:rgba(34,255,159,.45)"><i data-lucide="check" class="w-3 h-3 inline mr-1"></i>Aprobado ${rec.pct}%</span>` : '<span class="chip">Pendiente</span>'}
+      </div>
+      <p class="text-white font-bold text-sm leading-snug">${esc(m.title)}</p>
+      ${rec ? `<p class="text-slate-500 text-xs">Aprobado el ${date}</p>
+      <div class="flex flex-wrap gap-2 mt-auto">
+        <button class="btn btn-outline btn-sm" type="button" data-k="informe" data-id="${m.id}"><i data-lucide="file-text" class="w-3.5 h-3.5"></i> Informe</button>
+        <button class="btn btn-green btn-sm" type="button" data-k="diploma" data-id="${m.id}"><i data-lucide="award" class="w-3.5 h-3.5"></i> Diploma</button>
+        <button class="btn btn-outline btn-sm" type="button" data-k="print" data-id="${m.id}" aria-label="Imprimir diploma ${m.code}"><i data-lucide="printer" class="w-3.5 h-3.5"></i></button>
+      </div>` : `<a class="btn btn-outline btn-sm mt-auto self-start" href="evaluaciones.html?modulo=${m.id}"><i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i> Rendir evaluación</a>`}
+    </div>`;
+  }).join('');
+  $('#cert-count').textContent = `${passedCount}/${window.COURSE.MODULES.length} aprobados`;
+  grid.addEventListener('click', e=>{
+    const b = e.target.closest('[data-k]'); if(!b) return;
+    if(needName()) return;
+    const id = +b.dataset.id;
+    if(b.dataset.k === 'print') Certs.module('diploma', id, 'print'); else Certs.module(b.dataset.k, id, 'save');
+  });
   if(window.lucide) lucide.createIcons();
 })();
 </script>

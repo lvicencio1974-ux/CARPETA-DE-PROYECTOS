@@ -104,6 +104,11 @@ function markModuleComplete(id){
 function recordQuizScore(moduleId, score, total){
   const pct = Math.round((score/total)*100);
   state.quizScores[moduleId] = { score, total, pct, date: new Date().toISOString() };
+  if(pct >= 70){
+    state.passed = state.passed || {};
+    const best = state.passed[moduleId];
+    if(!best || pct > best.pct) state.passed[moduleId] = { score, total, pct, date: new Date().toISOString() };
+  }
   saveState();
   const xpGain = 20 + Math.round(pct*0.8);
   addXP(xpGain, `Evaluación módulo ${moduleId} (${pct}%)`);

@@ -1,5 +1,5 @@
 /* =========================================================================
-   ACADEMIA INDUSTRIAL DE EXTRUSIÓN 4.0 — Base de conocimiento (v2, 16 módulos)
+   ACADEMIA INDUSTRIAL DE EXTRUSIÓN 4.0 — Base de conocimiento (v3, 17 módulos)
    Fuentes:
      [M] Manual "Curso Extrusión Cast v2 Ilustrado — marzo 2026" (Luis Vicencio)
      [D] "Problemas y soluciones" — guía de troubleshooting de planta
@@ -27,6 +27,7 @@ const DIFFICULTY = { basico:"Básico", intermedio:"Intermedio", avanzado:"Avanza
 const MODULES = [
 {
   id:1, code:"M01", icon:"atom", color:"0 200 255", duration:"8 horas", difficulty:DIFFICULTY.basico,
+  reflection:"Todo gran film empieza con una buena materia prima. Y toda gran persona empieza con algo parecido: ganas de aprender. Hoy diste ese primer paso.",
   title:"Fundamentos de Polímeros y Materias Primas",
   subtitle:"Química del polietileno, aditivos y lectura de fichas técnicas",
   summary:"La base de todo lo demás: qué es un polímero, las familias de PE usadas en film higiénico, el índice de fluidez, y los aditivos/cargas que definen el producto final.",
@@ -67,6 +68,7 @@ const MODULES = [
 },
 {
   id:2, code:"M02", icon:"cog", color:"0 102 255", duration:"10 horas", difficulty:DIFFICULTY.basico,
+  reflection:"La extrusora funde, mezcla y empuja con presión constante. Tú también: cada día transformas tu esfuerzo en algo valioso. Sigue avanzando, con calma y sin detenerte.",
   title:"Fundamentos del Proceso de Extrusión",
   subtitle:"La extrusora: tornillo, zonas térmicas, presión y caudal",
   summary:"Cómo una extrusora funde, homogeniza y presuriza el polímero — la base física de todo lo que ocurre aguas abajo en el cabezal y la línea.",
@@ -96,6 +98,7 @@ const MODULES = [
 },
 {
   id:3, code:"M03", icon:"layout-panel-top", color:"0 102 255", duration:"10 horas", difficulty:DIFFICULTY.intermedio,
+  reflection:"Un cabezal bien ajustado entrega una cortina pareja de lado a lado. Así es un buen equipo: cuando cada uno hace su parte con cuidado, el resultado es uniforme y de calidad.",
   title:"Extrusión Cast y Cabezal Plano",
   subtitle:"Air gap, die gap, distribución de capas y control de perfil",
   summary:"Cómo el cabezal plano transforma el fundido en una cortina de espesor uniforme, y cómo se ajusta el perfil transversal del film.",
@@ -121,6 +124,7 @@ const MODULES = [
 },
 {
   id:4, code:"M04", icon:"snowflake", color:"34 211 238", duration:"6 horas", difficulty:DIFFICULTY.intermedio,
+  reflection:"El enfriamiento le da forma y firmeza al film. En la vida también: mantener la calma en los momentos calientes es lo que nos da firmeza. Respira, piensa y actúa.",
   title:"Sistemas de Enfriamiento y Rodillos",
   subtitle:"Chill Roll, Vacuum Box y circuito de agua",
   summary:"El enfriamiento define cristalinidad, transparencia y propiedades mecánicas del film — y es una de las causas raíz más frecuentes de defectos.",
@@ -145,12 +149,13 @@ const MODULES = [
 },
 {
   id:5, code:"M05", icon:"grid-3x3", color:"249 115 22", duration:"6 horas", difficulty:DIFFICULTY.intermedio,
+  reflection:"El gofrado le da al film su textura y su carácter. Tu experiencia hace lo mismo contigo: cada aprendizaje te deja una huella que te hace único.",
   title:"Extrusión Gofrada",
   subtitle:"Nip de gofrado, presión, temperatura y defectos de superficie",
   summary:"El gofrado da al film su tacto, aspecto mate y manejo en la máquina del cliente. Es también la fuente de varios de los defectos más reportados en planta.",
   competencies:["Explicar cómo se forma el relieve del gofrado","Diagnosticar COF bajo, brillo alto y enredos en el emboss","Aplicar el rango de presión de emboss documentado"],
   sections:[
-    { h:"5.1 ¿Qué es el Gofrado?", p:"Imprime un patrón tridimensional entre el chill roll y el winder mediante un rodillo grabado (emboss). Mejora el tacto, aumenta la suavidad percibida y colabora con la distribución de fluidos. Temperatura del rodillo 40–70°C; muy frío da gofrado superficial con microfracturas, muy caliente relaja el patrón (spring-back). [M]" },
+    { h:"5.1 ¿Qué es el Gofrado?", p:"Imprime un patrón tridimensional en el film justo donde cae la cortina desde el cabezal: el fundido entra al nip formado por el rodillo emboss (de goma) presionado contra el chill roll, y en ese mismo punto se enfría y recibe su textura. Luego el film continúa al rodillo secundario C2 con su NIP. Mejora el tacto, aumenta la suavidad percibida y colabora con la distribución de fluidos. Temperatura del rodillo 40–70°C; muy frío da gofrado superficial con microfracturas, muy caliente relaja el patrón (spring-back). [M]" },
     { h:"5.2 Rango de Presión Documentado", p:"Presión de emboss: rango entre 80 N/cm y 120 N/cm. La rugosidad del rodillo emboss no puede estar bajo 1 (en ningún sector) — si lo está, se debe avisar para gestionar el cambio de rodillo. El espesor mínimo de goma del rodillo es 5 mm; con desgaste, marcas superficiales o baja rugosidad mayores, corresponde solicitar el cambio del rodillo. [D]" },
     { h:"5.3 COF (Coeficiente de Fricción) Bajo", p:"Acciones documentadas: aumentar presión del rodillo emboss; aumentar temperatura del rodillo emboss (+7 grados); limpiar rodillo emboss; limpiar chill roll; disminuir % de reciclado dejándolo solo en capa central; si persiste, pasar a receta virgen sin reciclado. [D]" },
     { h:"5.4 Brillo Alto en el Film (no deseado)", p:"Acciones documentadas en orden: aumentar velocidad de línea; aumentar presión en emboss (con precaución); subir temperatura del rodillo emboss (ablanda la goma, gofrado más profundo); limpiar rodillo emboss; si no resuelve, cambio de emboss. [D]" },
@@ -171,6 +176,7 @@ const MODULES = [
 },
 {
   id:6, code:"M06", icon:"wind", color:"20 184 166", duration:"6 horas", difficulty:DIFFICULTY.intermedio,
+  reflection:"Un film respirable deja pasar el vapor pero detiene el agua. Aprende de él: deja pasar lo que no importa y protege lo que sí vale: tu salud, tu familia y tu paz.",
   title:"Películas Respirables",
   subtitle:"Microporos, CaCO₃ y control de WVTR/MVTR",
   summary:"Cómo un film impermeable al agua líquida deja pasar el vapor — y cómo se controla esa propiedad en proceso.",
@@ -200,6 +206,7 @@ const MODULES = [
 },
 {
   id:7, code:"M07", icon:"move-horizontal", color:"168 85 247", duration:"6 horas", difficulty:DIFFICULTY.avanzado,
+  reflection:"Para estirar el film sin romperlo se necesita temperatura, paciencia y control. Crecer como persona es igual: estírate de a poco, sin romperte, y llegarás más lejos.",
   title:"Sistemas de Estiramiento MDO",
   subtitle:"Precalentamiento, estirado y recocido en sentido máquina",
   summary:"La unidad MDO (Machine Direction Orientation) estira el film entre rodillos de distinta velocidad: adelgaza, orienta y — en respirables — abre los microporos.",
@@ -228,6 +235,7 @@ const MODULES = [
 },
 {
   id:8, code:"M08", icon:"zap", color:"168 85 247", duration:"5 horas", difficulty:DIFFICULTY.intermedio,
+  reflection:"El tratamiento corona prepara la superficie para que todo se adhiera mejor. Prepararte, estudiar y practicar hace lo mismo contigo: que lo bueno se quede.",
   title:"Tratamiento Corona",
   subtitle:"Energía superficial, dyne value y defectos de tratado",
   summary:"El tratamiento corona activa la superficie del film para que adhesivos y tintas anclen correctamente en el proceso del cliente.",
@@ -252,6 +260,7 @@ const MODULES = [
 },
 {
   id:9, code:"M09", icon:"disc", color:"34 197 94", duration:"10 horas", difficulty:DIFFICULTY.avanzado,
+  reflection:"Un buen rollo se construye vuelta a vuelta, con la tensión justa. Tu vida también se construye así: día a día, sin exceso de presión, con constancia.",
   title:"Sistemas de Bobinado",
   subtitle:"Winder, tensión, taper y defectos de rollo — el módulo con más casos documentados",
   summary:"La calidad del bobinado impacta directamente la conversión del cliente. Es, por lejos, la etapa con más procedimientos de troubleshooting documentados en planta.",
@@ -295,6 +304,7 @@ const MODULES = [
 },
 {
   id:10, code:"M10", icon:"scale", color:"234 179 8", duration:"6 horas", difficulty:DIFFICULTY.intermedio,
+  reflection:"Una buena receta depende de la dosis exacta de cada material. Tu bienestar también: un poco de trabajo, un poco de descanso, mucho de familia. Busca tu equilibrio.",
   title:"Sistemas de Dosificación y Alimentación",
   subtitle:"Dosificadores, mezcla, vacío y trazabilidad de materiales",
   summary:"El sistema de dosificación controla la consistencia del gramaje y la composición del producto — un error aquí se propaga a toda la línea.",
@@ -319,6 +329,7 @@ const MODULES = [
 },
 {
   id:11, code:"M11", icon:"recycle", color:"132 204 22", duration:"6 horas", difficulty:DIFFICULTY.intermedio,
+  reflection:"En reciclaje nada se pierde: lo que parecía desecho vuelve a ser valioso. Recuerda que tus errores también pueden transformarse en aprendizaje.",
   title:"Reciclaje y Recuperación de Polímeros",
   subtitle:"Sistema Erema: aglomeración, extrusión, filtrado y peletizado",
   summary:"Los refiles y el scrap no se pierden: vuelven a ser pellet y se reincorporan como materia prima, cerrando el ciclo del material.",
@@ -344,6 +355,7 @@ const MODULES = [
 },
 {
   id:12, code:"M12", icon:"search-check", color:"6 182 212", duration:"8 horas", difficulty:DIFFICULTY.intermedio,
+  reflection:"La calidad empieza en el autocontrol de cada operador. Confía en tus ojos, en tu criterio y en tu experiencia: eres la primera línea de la calidad.",
   title:"Control de Calidad y Laboratorio",
   subtitle:"Variables críticas, scanner y autocontrol del operador",
   summary:"Qué medir, cómo y con qué frecuencia — y por qué el autocontrol del operador es la primera línea de defensa de la calidad.",
@@ -378,6 +390,7 @@ const MODULES = [
 },
 {
   id:13, code:"M13", icon:"wrench", color:"239 68 68", duration:"12 horas", difficulty:DIFFICULTY.avanzado,
+  reflection:"Cada problema resuelto te hace más fuerte y más sabio. No le temas a las fallas: obsérvalas, analízalas y vuelve a intentarlo. Así se forman los expertos.",
   title:"Defectos y Solución de Problemas",
   subtitle:"El módulo más denso: metodología + 20 casos reales documentados de planta",
   summary:"Metodología de diagnóstico y el compendio completo de fallas reales de Black Clawson Línea 1/2 y líneas SML, con sus verificaciones documentadas en orden.",
@@ -430,6 +443,7 @@ const MODULES = [
 },
 {
   id:14, code:"M14", icon:"hard-hat", color:"234 179 8", duration:"6 horas", difficulty:DIFFICULTY.basico,
+  reflection:"Ningún rollo, ninguna meta y ninguna urgencia vale más que tu vida. Tu familia te espera en casa: cuídate, cuida a tus compañeros y vuelve siempre entero.",
   title:"Seguridad Industrial",
   subtitle:"Peligros de la extrusión, EPP y conductas subestándar",
   summary:"Los riesgos reales de la línea — y las medidas de control documentadas. Este módulo se conecta directamente con la app CENTINELA de la planta.",
@@ -472,6 +486,7 @@ const MODULES = [
 },
 {
   id:15, code:"M15", icon:"clipboard-list", color:"16 185 129", duration:"5 horas", difficulty:DIFFICULTY.basico,
+  reflection:"Cuidar la máquina es cuidarte a ti y a tus compañeros. Lo que limpias, inspeccionas y reportas a tiempo evita accidentes y detenciones. Tu atención hace la diferencia.",
   title:"Mantenimiento Autónomo",
   subtitle:"Inspección, limpieza, lubricación y detección temprana",
   summary:"El mantenimiento autónomo pone al operador como primera línea de detección de anomalías — antes de que se conviertan en fallas mayores.",
@@ -502,6 +517,7 @@ const MODULES = [
 },
 {
   id:16, code:"M16", icon:"trending-up", color:"59 130 246", duration:"5 horas", difficulty:DIFFICULTY.avanzado,
+  reflection:"La excelencia no es un evento, es un hábito. Cada pequeña mejora que haces suma. Siéntete orgulloso de ser parte de un equipo que siempre busca hacerlo mejor.",
   title:"Optimización y Excelencia Operacional",
   subtitle:"OEE, scrap, consumo energético y mejora continua",
   summary:"Cómo convertir el conocimiento técnico de los 15 módulos anteriores en productividad, calidad y seguridad sostenidas en el tiempo.",
@@ -521,6 +537,96 @@ const MODULES = [
     {t:"PID", d:"No modificar sin autorización — identificar el síntoma y reportarlo. [M]"},
     {t:"Conocimiento tácito", d:"Se preserva documentando, no solo con la experiencia individual."}
   ],
+  explore3d:null,
+  simulatorId:null
+
+},
+{
+  id:17, code:"M17", icon:"heart-handshake", color:"236 72 153", duration:"4 horas", difficulty:DIFFICULTY.basico,
+  reflection:"Cada persona importa. Cada vida tiene valor. Y todos merecemos trabajar, crecer y vivir mejor. Tú eres capaz, eres valioso y no estás solo. Cuídate, quiérete y sigue adelante: tu familia, tus compañeros y esta planta están orgullosos de ti.",
+  title:"Desarrollo Personal: la persona primero",
+  subtitle:"Autoestima, descanso, respeto, propósito, familia y bienestar",
+  summary:"Cada persona importa. Cada vida tiene valor. Y todos merecemos trabajar, crecer y vivir mejor. Este módulo no habla de máquinas: habla de ti. Te entrega herramientas simples para creer en ti, descansar mejor, cuidar a tu familia y sentirte orgulloso de quien eres.",
+  competencies:["Reconocer mis capacidades y sentir orgullo por mis logros","Organizar mi descanso para enfrentar mejor los turnos de noche","Comunicarme con respeto y empatía con cualquier compañero","Conectar mi trabajo diario con un propósito y con mi familia","Usar una pausa de respiración para bajar el estrés"],
+  sections:[
+    { h:"17.1 Cada persona importa", p:"Antes que operador, líder o supervisor, eres una persona. Detrás de cada casco hay una historia, una familia y sueños que merecen ser cuidados. Un buen trabajo no se forma solo con técnica: las personas que descansan bien, se sienten respetadas y creen en sí mismas trabajan más seguras, se equivocan menos y disfrutan más su vida. Queremos que vuelvas a casa entero, tranquilo y orgulloso de lo que haces." },
+    { h:"17.2 Creer en nosotros mismos", p:"La autoestima no es creerse más que nadie: es reconocer tu propio valor. Todo lo que hoy sabes hacer, alguna vez no lo sabías. Aprendiste, te equivocaste, volviste a intentarlo y lo lograste. Eso es lo que eres: alguien capaz de superar dificultades.", list:[
+      "Reconoce tus capacidades: escribe tres cosas que haces bien en tu trabajo y tres en tu vida.",
+      "Háblate con respeto: cambia «soy un desastre» por «me equivoqué y voy a aprender de esto».",
+      "Recuerda tus batallas ganadas: si superaste momentos difíciles antes, puedes volver a hacerlo.",
+      "Siente orgullo por tus logros, grandes y pequeños: cada turno seguro y cada rollo bien hecho es tuyo.",
+      "Tus hijos aprenden a quererse viendo cómo te quieres tú."
+    ]},
+    { h:"17.3 Disciplina: hacer lo correcto aunque no haya ganas", p:"La motivación va y viene; la disciplina se queda. Disciplina no es castigo: es cumplir lo que te prometiste a ti mismo. En la planta la ves todos los días: usar el EPP aunque nadie mire, hacer el checklist completo, registrar la detención aunque estés cansado.", list:[
+      "Empieza pequeño: un hábito de 2 minutos que puedas cumplir todos los días.",
+      "Ponle hora y lugar: «después del almuerzo, salgo a caminar 10 minutos».",
+      "No rompas la cadena dos veces seguidas: si fallas un día, retoma al siguiente.",
+      "Celebra el progreso, no la perfección."
+    ]},
+    { h:"17.4 Aprender a descansar en turnos de noche", p:"Trabajar de noche va contra el reloj natural del cuerpo, que está hecho para dormir cuando está oscuro. Por eso los trabajadores nocturnos suelen dormir menos y peor. La buena noticia: hay hábitos simples, recomendados por especialistas en salud ocupacional, que ayudan mucho.", list:[
+      "Prioriza dormir: al llegar a casa, ve directo a la cama. No uses la mañana para trámites; es tu mejor momento para dormir.",
+      "Oscuridad total: cortinas blackout o antifaz. La luz le dice al cuerpo que es de día y te despierta.",
+      "Silencio: tapones para los oídos o ruido blanco. Acuerda con tu familia tus horas de sueño.",
+      "Protégete de la luz de la mañana: usa lentes oscuros en el camino a casa y evita luces fuertes en la segunda mitad del turno.",
+      "Cafeína con horario: su efecto dura muchas horas, evítala en las últimas horas del turno.",
+      "Evita el alcohol para dormir: hace que te quedes dormido, pero despiertas antes y duermes peor.",
+      "Una siesta antes de entrar al turno de noche ayuda a mantenerte alerta.",
+      "Comidas livianas durante la noche y una rutina relajante antes de acostarte.",
+      "Si sientes mucho sueño al salir, no manejes: pide que te lleven o descansa antes de conducir."
+    ]},
+    { h:"17.5 La familia siempre es primero, sin descuidar la excelencia", p:"Trabajar bien y estar presente en casa no son enemigos: se potencian. Ser excelente en el trabajo le da estabilidad a tu familia, y una familia unida te da la energía para rendir.", list:[
+      "Disfruta cada minuto con tus hijos: comer juntos sin pantallas y preguntarles cómo les fue vale más que cualquier regalo.",
+      "Cumple lo que prometes en casa con la misma seriedad que cumples el programa de producción.",
+      "Avisa tus turnos con anticipación y planifica en familia los días libres.",
+      "Cuando estés en casa, está en casa: deja los problemas del turno en el turno."
+    ]},
+    { h:"17.6 Hábitos saludables: el cuerpo es tu herramienta de trabajo", p:"Tu cuerpo es la herramienta más valiosa que tienes: cuídalo como cuidas la máquina.", list:[
+      "Come sano: más agua, verduras, frutas y comida casera; menos bebidas azucaradas, frituras y ultraprocesados. Lleva tu colación al turno.",
+      "Muévete: 30 minutos de caminata al día ya hacen la diferencia. Haz pausas activas en el turno.",
+      "Hidrátate siempre, sobre todo en zonas de calor como extrusión y cabezal.",
+      "Un adulto necesita 7 horas de sueño o más."
+    ]},
+    { h:"17.7 Respeto entre las personas", p:"El respeto no depende del cargo. El operador nuevo, el líder, el mecánico, el auxiliar de aseo y el jefe de planta merecen exactamente la misma dignidad. Una planta donde las personas se respetan es una planta más segura: la gente se atreve a avisar un riesgo, a preguntar y a pedir ayuda.", list:[
+      "Saluda y llama a las personas por su nombre.",
+      "Escucha hasta el final antes de responder; pregunta «¿cómo lo ves tú?».",
+      "Critica el problema, nunca a la persona. Corrige en privado y reconoce en público.",
+      "Ponte en el lugar del otro: no sabes qué batalla está dando en su casa.",
+      "Entrega el turno como te gustaría recibirlo: ordenado, limpio y con la información completa.",
+      "Las bromas que humillan no son bromas. Si ves una falta de respeto, no la celebres."
+    ]},
+    { h:"17.8 Soltar resentimientos y odios", p:"El resentimiento es como tomar veneno esperando que le haga daño al otro: el que más sufre eres tú. Soltar no significa justificar lo que pasó ni olvidarlo: significa dejar de cargarlo. Enfócate en lo que sí controlas: tu actitud, tu esfuerzo y tus decisiones. Da cabida a lo positivo: avanzar, aprender, mejorar y disfrutar tus logros con quienes quieres." },
+    { h:"17.9 Finanzas personales: tranquilidad para tu familia", p:"Ordenar tu dinero no depende de cuánto ganas, sino de cómo lo administras. Estos son consejos generales; para decisiones específicas, conversa con un asesor financiero.", list:[
+      "Haz un presupuesto: la regla 50/30/20 es un buen punto de partida (50 % necesidades, 30 % gustos, 20 % ahorro o pago de deudas).",
+      "Págate primero: separa el ahorro apenas recibes el sueldo, no con lo que sobra.",
+      "Arma un fondo de emergencia de 3 a 6 meses de gastos, para que un imprevisto no se convierta en deuda.",
+      "Cuidado con los gastos hormiga: $2.000 diarios son más de $700.000 al año.",
+      "Antes de endeudarte, compara la CAE (Carga Anual Equivalente) entre ofertas y evita pagar solo el mínimo de la tarjeta."
+    ]},
+    { h:"17.10 Motivación y propósito", p:"Tu trabajo tiene valor. Los films que fabricamos terminan en pañales y productos que cuidan a bebés, adultos mayores y familias en todo el país. Cada rollo bien hecho llega a la casa de alguien. Y detrás de cada trabajador hay una familia que lo espera: ese es el propósito más grande de trabajar seguro. Cuando sientas que tu esfuerzo no se ve, recuerda: se ve en tu casa, se ve en tus compañeros y se ve en cada producto que sale de esta planta.", list:[
+      "Ponle nombre a tu propósito: ¿por quién te levantas cada día?",
+      "Ponte metas concretas: un nuevo conocimiento, un ahorro, un logro con tu familia.",
+      "Celebra tus logros con tus seres queridos: un módulo aprobado, un mes sin accidentes o un peso ahorrado merecen celebrarse."
+    ]},
+    { h:"17.11 Pausas para la mente: meditación guiada", p:"Más abajo tienes dos meditaciones guiadas por SENTINEL: una de 3 minutos, ideal para antes de un turno o en una pausa, y otra de 5 minutos para cuando llegas a casa. Solo necesitas sentarte, respirar y seguir la voz." }
+  ],
+  tips:[
+    { title:"La regla de los 2 minutos", body:"Si un hábito nuevo te cuesta, achícalo hasta que tome 2 minutos: «leer una página», «caminar hasta la esquina», «guardar $1.000». Lo importante es empezar y no fallar dos días seguidos." },
+    { title:"Pregunta mágica para tus hijos", body:"Cambia el «¿cómo te fue?» por «¿qué fue lo mejor y lo más difícil de tu día?». Abre conversaciones de verdad." },
+    { title:"Tu dormitorio, tu cueva", body:"Oscuro, fresco y silencioso. Si al acostarte no puedes ver tu mano frente a los ojos, la oscuridad es la correcta para dormir de día." }
+  ],
+  warnings:[
+    { title:"Pedir ayuda es de valientes", body:"Si el estrés, la tristeza o la preocupación te superan, no lo cargues solo: conversa con tu jefatura, con Prevención de Riesgos o con un profesional de la salud. Cuidarte también es parte de trabajar seguro." }
+  ],
+  activity:{ title:"Actividad práctica", description:"Completa «Mis fortalezas» y la Rueda de equilibrio. Elige el área con menor puntaje y define UN hábito pequeño para ella, con hora y lugar. Regístralo 7 días en «Mi semana saludable» y, al final, celébralo con alguien que quieras." },
+  carousel:[
+    {t:"Cada persona importa", d:"Detrás de cada casco hay una familia y una vida."},
+    {t:"Creer en ti", d:"Todo lo que hoy sabes hacer, alguna vez no lo sabías."},
+    {t:"Descanso", d:"Oscuridad, silencio y rutina: tu sueño también es seguridad."},
+    {t:"Respeto", d:"El respeto no depende del cargo."},
+    {t:"Propósito", d:"Cada rollo bien hecho llega a la casa de alguien."},
+    {t:"Soltar", d:"El resentimiento pesa: suéltalo y avanza."}
+  ],
+  personal:true,
   explore3d:null,
   simulatorId:null
 }
@@ -613,7 +719,7 @@ const DIAGNOSTICS = [
 ];
 
 /* ---------------------------------------------------------------------
-   BANCO DE PREGUNTAS — evaluaciones por módulo (ids 1–16)
+   BANCO DE PREGUNTAS — evaluaciones por módulo (ids 1–17)
    --------------------------------------------------------------------- */
 const QUIZZES = {
   1:[
@@ -693,6 +799,18 @@ const QUIZZES = {
   16:[
     { type:"mc", q:"¿Qué componentes combina el OEE?", options:["Costo, tiempo y personal","Disponibilidad, rendimiento y calidad","Ventas, producción y logística","Temperatura, presión y velocidad"], answer:1 },
     { type:"tf", q:"La mayoría de las causas de scrap en extrusión cast ya están documentadas como casos del Módulo 13.", answer:true }
+  ],
+  17:[
+    { type:"mc", q:"Según este módulo, la autoestima es...", options:["Creerse más que los demás","Reconocer tu propio valor y tus capacidades","No equivocarse nunca","Depender de lo que opinen otros"], answer:1 },
+    { type:"mc", q:"Después de un turno de noche, ¿qué es lo más recomendable?", options:["Hacer trámites y dormir en la tarde","Ir directo a dormir, en una pieza muy oscura y silenciosa","Tomar alcohol para dormir más rápido","Dormir con la luz y la tele encendidas"], answer:1 },
+    { type:"tf", q:"Usar lentes oscuros en el camino a casa después del turno de noche ayuda a dormir mejor.", answer:true },
+    { type:"tf", q:"El alcohol ayuda a tener un sueño profundo y reparador.", answer:false },
+    { type:"mc", q:"¿Cuál es la mejor forma de corregir un error de un compañero?", options:["Gritarle frente a todos","Hablar del problema en privado, con respeto, sin atacar a la persona","Comentarlo con otros a sus espaldas","Ignorarlo"], answer:1 },
+    { type:"tf", q:"El respeto que merece una persona depende de su cargo.", answer:false },
+    { type:"mc", q:"¿Qué propone la regla 50/30/20?", options:["50% ahorro, 30% gustos, 20% necesidades","50% necesidades, 30% gustos, 20% ahorro o deudas","50% deudas, 30% ahorro, 20% gustos","Gastar todo y ahorrar lo que sobre"], answer:1 },
+    { type:"mc", q:"¿Qué es más importante para formar un hábito nuevo?", options:["La motivación del momento","La constancia en acciones pequeñas","Hacer todo de una vez","Esperar a que sea lunes"], answer:1 },
+    { type:"tf", q:"Soltar un resentimiento significa justificar lo que nos hicieron.", answer:false },
+    { type:"mc", q:"¿Cuál de estas acciones te ayuda a estar presente con tus hijos?", options:["Revisar el celular mientras te hablan","Comer juntos sin pantallas y preguntarles por su día","Prometer tiempo para «algún día»","Dejar todo para las vacaciones"], answer:1 }
   ]
 };
 
@@ -733,7 +851,7 @@ const LEVELS = [
   { id:2, name:"Nivel 2 — Operador en Formación", color:"0 102 255", emoji:"🔵", desc:"Módulos 3 a 8 aprobados: cast, enfriamiento, gofrado, respirables, MDO y corona.", xpRequired:500 },
   { id:3, name:"Nivel 3 — Operador Competente", color:"168 85 247", emoji:"🟣", desc:"Módulos 9 a 12 aprobados: bobinado, dosificación, reciclaje y calidad.", xpRequired:1100 },
   { id:4, name:"Nivel 4 — Operador Avanzado", color:"249 115 22", emoji:"🟠", desc:"Módulo 13 aprobado: diagnóstico experto de los 20 casos documentados.", xpRequired:1800 },
-  { id:5, name:"Nivel 5 — Especialista de Proceso", color:"239 68 68", emoji:"🔴", desc:"Los 16 módulos aprobados: seguridad, mantenimiento autónomo y excelencia operacional.", xpRequired:2600 }
+  { id:5, name:"Nivel 5 — Especialista de Proceso", color:"239 68 68", emoji:"🔴", desc:"Los 17 módulos aprobados: seguridad, mantenimiento autónomo, excelencia operacional y desarrollo personal.", xpRequired:2600 }
 ];
 
 return { INSTRUCTOR, DIFFICULTY, MODULES, DIAGNOSTICS, QUIZZES, AI_KNOWLEDGE, AI_FALLBACK, LEVELS };

@@ -17,6 +17,7 @@
   .qnum{ width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'Orbitron',sans-serif; font-size:.65rem; font-weight:800; background:rgba(0,243,255,.12); border:1px solid rgba(0,243,255,.4); color:#7fe8ff; flex-shrink:0; }
   .score-ring{ width:150px; height:150px; }
 </style>
+<link rel="stylesheet" href="assets/sentinel.css">
 </head>
 <body>
 <div id="bg-grid-glow"></div><div id="bg-particles"></div><div id="bg-scanline"></div>
@@ -71,8 +72,9 @@
 
 <script src="assets/course-data.js"></script>
 <script src="assets/site.js"></script>
-<script src="assets/sentinel-tour.js"></script>
+<script src="assets/sentinel-data.js"></script>
 <script src="assets/sentinel.js"></script>
+<script src="assets/certs.js"></script>
 <script>
 (function(){
   const $=(s,c=document)=>c.querySelector(s);
@@ -194,6 +196,14 @@
           <a href="modulo.html?id=${mod.id}" class="btn btn-outline"><i data-lucide="book-open" class="w-4 h-4"></i> Repasar módulo</a>
           <a href="dashboard.html" class="btn btn-primary"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Ver mi panel</a>
         </div>
+        ${passed ? `<div class="glass p-4 mt-5 text-left" style="border-color:rgba(34,255,159,.35)">
+          <p class="text-white font-bold text-sm mb-1 flex items-center gap-2"><i data-lucide="award" class="w-4 h-4 text-green-300"></i> Tus certificados de este módulo están listos</p>
+          <p class="text-slate-400 text-xs mb-3">Descarga tu informe de estudios aprobados y tu diploma en PDF para imprimirlos.</p>
+          <div class="flex flex-wrap gap-2">
+            <button class="btn btn-green btn-sm" type="button" data-cert="informe"><i data-lucide="file-text" class="w-4 h-4"></i> Informe de estudios (PDF)</button>
+            <button class="btn btn-green btn-sm" type="button" data-cert="diploma"><i data-lucide="award" class="w-4 h-4"></i> Diploma del módulo (PDF)</button>
+            <a class="btn btn-outline btn-sm" href="certificado.html#por-modulo"><i data-lucide="folder-open" class="w-4 h-4"></i> Todos mis certificados</a>
+          </div></div>` : ''}
       </div>`;
 
     const reviewWrap = $('#review-wrap');
@@ -206,6 +216,10 @@
     });
 
     $('#q-retry').addEventListener('click', ()=> startQuiz(mod.id));
+    runner.querySelectorAll('[data-cert]').forEach(b=> b.addEventListener('click', ()=>{
+      if(window.Certs && !Certs.studentName()){ location.href = 'certificado.html#por-modulo'; return; }
+      window.Certs && Certs.module(b.dataset.cert, mod.id);
+    }));
     if(window.lucide) lucide.createIcons();
     runner.scrollIntoView({behavior:'smooth'});
   }
