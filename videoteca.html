@@ -156,7 +156,7 @@
   function select(i, play){
     cur = (i + all.length) % all.length; const v = all[cur];
     const el = $('#vt-video'); el.src = v.file; if(v.poster) el.poster = v.poster; else el.removeAttribute('poster');
-    el.muted = !!v.clip; el.loop = false;
+    el.muted = false; el.loop = false;
     if(play){ const p = el.play(); if(p && p.catch) p.catch(()=>{}); }
     $('#vt-series').textContent = v.series; $('#vt-dur').textContent = v.dur;
     const lv = $('#vt-level'); lv.textContent = v.level; lv.classList.toggle('lider', /l[ií]der/i.test(v.level));
