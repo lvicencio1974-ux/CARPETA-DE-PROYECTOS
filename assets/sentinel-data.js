@@ -81,7 +81,7 @@ window.SENTINEL_TOUR = {
 };
 
 window.SENTINEL_PRESENT = {
-  intro: "Hola, soy SENTINEL, la inteligencia artificial de Planta 1. Te presento la Academia Industrial de Extrusión 4.0, tu plataforma para capacitarte en el proceso de extrusión cast.",
+  intro: "Hola, soy SENTINEL, la inteligencia artificial de Planta 1. Te presento la Academia Industrial de Extrusión 4.0, tu plataforma para capacitarte en el proceso de extrusión cast. Fue creada por Luis Vicencio, con más de treinta años en extrusión y la puesta en marcha de las líneas Black Clawson, SML y la planta de reciclado EREMA.",
   outro: "Elige por dónde comenzar. Si me necesitas, estaré aquí en la esquina.",
   steps: [
     { href:"modulos.html", icon:"layers", title:"Módulos del curso",
